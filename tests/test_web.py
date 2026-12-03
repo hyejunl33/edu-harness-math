@@ -38,8 +38,28 @@ def test_generate_lesson_and_slides_endpoint() -> None:
     assert len(data["trace"]) >= 1
     assert "p5.min.js" in data["slides_html"]
     assert "배움 확인 계획" in data["lesson_plan_markdown"]
-    assert "<table" in data["lesson_plan_html"]
+    assert "cover-page" in data["lesson_plan_html"]
+    assert "retrieval_strategy" in data
     assert data["outline"]["is_pattern_focus"] is False
+
+
+def test_pdf_download_endpoint_returns_valid_pdf() -> None:
+    client = TestClient(create_app())
+    resp = client.post(
+        "/api/lesson-plan/pdf",
+        json={
+            "grade": 2,
+            "unit": "시계 보기와 규칙 찾기",
+            "topic": "몇 시 몇 분을 알고 시계로 나타내기",
+            "lesson_number": "2/6",
+            "textbook_pages": "94~97쪽",
+            "focus_misconception": "2시 55분을 3시 55분으로 잘못 읽는 시침 경계 오류",
+            "widget_focus": "clock",
+        },
+    )
+    assert resp.status_code == 200
+    assert resp.headers["content-type"] == "application/pdf"
+    assert resp.content[:4] == b"%PDF"
 
 
 def test_benchmark_endpoint_returns_metrics() -> None:

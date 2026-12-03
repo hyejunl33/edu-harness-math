@@ -1,4 +1,4 @@
-"""Pydantic schemas for interactive presentation slides with embedded p5.js widgets."""
+"""Pydantic schemas for interactive 1440x900 pastel slides with 3D/2D p5.js widgets."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 
 class ClockWidgetConfig(BaseModel):
-    """Configuration for the p5.js gear-coupled model clock widget."""
+    """Configuration for the p5.js 2D gear-coupled model clock widget."""
 
     widget_type: Literal["clock"] = "clock"
     hour: int = Field(default=3, ge=1, le=12)
@@ -27,15 +27,25 @@ class ClockWidgetConfig(BaseModel):
     target_minute: int | None = Field(default=None, ge=0, le=59)
 
 
+class Clock3DWidgetConfig(BaseModel):
+    """Configuration for the p5.js WEBGL 3D gear-coupled model clock."""
+
+    widget_type: Literal["clock3d"] = "clock3d"
+    hour: int = Field(default=2, ge=1, le=12)
+    minute: int = Field(default=15, ge=0, le=59)
+    show_gears: bool = True
+    show_5min_bands: bool = True
+
+
 class PatternWidgetConfig(BaseModel):
-    """Configuration for the p5.js pattern-finding block widget."""
+    """Configuration for the p5.js 2D pattern-finding block widget."""
 
     widget_type: Literal["pattern"] = "pattern"
     pattern_type: Literal["shape_color", "number_sequence", "clock_sequence"] = (
         "shape_color"
     )
     sequence: list[str] = Field(
-        ..., min_length=3, description="규칙 배열 항목 (예: ['circle:red', 'square:blue', ...])"
+        ..., min_length=3, description="규칙 배열 항목"
     )
     hidden_indices: list[int] = Field(
         default_factory=list, description="학생이 맞출 빈칸 인덱스"
@@ -45,20 +55,34 @@ class PatternWidgetConfig(BaseModel):
     )
 
 
+class Pattern3DWidgetConfig(BaseModel):
+    """Configuration for the p5.js WEBGL 3D geometric block pattern widget."""
+
+    widget_type: Literal["pattern3d"] = "pattern3d"
+    sequence: list[str] = Field(..., min_length=3)
+    hidden_indices: list[int] = Field(default_factory=list)
+    options: list[str] = Field(default_factory=list)
+
+
 P5WidgetConfig = Annotated[
-    Union[ClockWidgetConfig, PatternWidgetConfig],
+    Union[ClockWidgetConfig, Clock3DWidgetConfig, PatternWidgetConfig, Pattern3DWidgetConfig],
     Field(discriminator="widget_type"),
 ]
 
 
 class Slide(BaseModel):
-    """Single presentation slide optionally paired with a live p5.js manipulative."""
+    """Single presentation slide aligned with a LessonPlanSchema phase."""
 
     slide_number: int = Field(..., ge=1)
-    phase: Literal["배움 열기", "배움 펼치기", "배움 나누기"]
+    slide_kind: Literal["cover", "opener", "objectives", "activity", "summary"] = "activity"
+    phase: Literal["표지", "배움 열기", "배움 펼치기", "배움 나누기"]
+    badge: str = ""
     title: str = Field(..., min_length=2)
+    subtitle: str = ""
     teacher_script: str = Field(..., min_length=5, description="교사 발문/진행 대본")
     bullet_points: list[str] = Field(default_factory=list)
+    expected_responses: list[str] = Field(default_factory=list)
+    teaching_tip: str = ""
     p5_widget: P5WidgetConfig | None = None
 
 
@@ -68,4 +92,7 @@ class SlideDeckSchema(BaseModel):
     deck_title: str = Field(..., min_length=2)
     unit: str = Field(..., min_length=2)
     topic: str = Field(..., min_length=2)
+    lesson_number: str = "2/6"
+    grade: int = 2
+    core_idea: str = ""
     slides: list[Slide] = Field(..., min_length=1)

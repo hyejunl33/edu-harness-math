@@ -23,6 +23,24 @@ def _sample_good_plan() -> LessonPlanSchema:
             "5분 색띠로 작은 눈금을 묶어 세어 볼까요?",
             "2시 55분일 때 짧은바늘은 어디쯤 있나요?",
             "p5.js 모형시계로 3시 15분을 맞춰 볼까요?",
+        ],
+        expected_student_responses=[
+            "긴바늘이 한 바퀴 돌면 짧은바늘이 한 칸 움직입니다.",
+            "짧은바늘이 아직 3을 지나지 않았으므로 2시 55분입니다.",
+        ],
+        materials=["p5.js 기어 연동 모형시계", "실물 모형시계"],
+        teaching_notes=[
+            "구체적 조작기 특성에 맞게 직접 조작 후 5분 색띠를 연결한다.",
+            "시침 경계 오류를 스스로 발견하도록 기다린다.",
+        ],
+    )
+    act5 = LearningActivity(
+        core_content="모형시계 조작으로 몇 시 몇 분 탐구하기",
+        teacher_prompts=[
+            "긴바늘을 돌리면 짧은바늘이 어떻게 되나요?",
+            "5분 색띠로 작은 눈금을 묶어 세어 볼까요?",
+            "2시 55분일 때 짧은바늘은 어디쯤 있나요?",
+            "p5.js 모형시계로 3시 15분을 맞춰 볼까요?",
             "왜 3시 55분이 아니라 2시 55분일까요?",
         ],
         expected_student_responses=[
@@ -30,7 +48,10 @@ def _sample_good_plan() -> LessonPlanSchema:
             "짧은바늘이 아직 3을 지나지 않았으므로 2시 55분입니다.",
         ],
         materials=["p5.js 기어 연동 모형시계", "실물 모형시계"],
-        teaching_notes=["구체적 조작기 특성에 맞게 직접 조작 후 5분 색띠를 연결한다."],
+        teaching_notes=[
+            "구체적 조작기 특성에 맞게 직접 조작 후 5분 색띠를 연결한다.",
+            "시침 경계 오류를 스스로 발견하도록 기다린다.",
+        ],
     )
     return LessonPlanSchema(
         grade=2,
@@ -44,10 +65,11 @@ def _sample_good_plan() -> LessonPlanSchema:
         learning_objectives=[
             LearningObjective(domain="지식·이해", statement="긴바늘과 짧은바늘의 관계를 이해한다."),
             LearningObjective(domain="과정·기능", statement="모형시계로 시각을 바르게 나타낸다."),
+            LearningObjective(domain="가치·태도", statement="생활 속 시각에 관심을 갖고 친구 풀이를 존중한다."),
         ],
         phases=[
             LessonPhase(phase_name="배움 열기", minutes=5, activities=[act]),
-            LessonPhase(phase_name="배움 펼치기", minutes=30, activities=[act, act]),
+            LessonPhase(phase_name="배움 펼치기", minutes=30, activities=[act5, act]),
             LessonPhase(phase_name="배움 나누기", minutes=5, activities=[act]),
         ],
         board_plan=BoardPlan(

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EduHarness Math · 초등 1~2학년 배움중심수업안 & p5.js 교구 에이전트</title>
+  <title>EduHarness Math · 초등 1~2학년 배움중심수업안(PDF) & 3D/2D p5.js 슬라이드</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Pretendard', -apple-system, sans-serif; background: #F1F5F9; color: #0F172A; }
@@ -15,7 +15,7 @@
     header p { margin: 4px 0 0; font-size: 13px; color: #94A3B8; }
     .container {
       display: grid; grid-template-columns: 360px 1fr; gap: 20px;
-      max-width: 1440px; margin: 20px auto; padding: 0 20px;
+      max-width: 1480px; margin: 20px auto; padding: 0 20px;
     }
     @media (max-width: 980px) { .container { grid-template-columns: 1fr; } }
     .panel {
@@ -28,9 +28,10 @@
       font-size: 14px; font-family: inherit;
     }
     .btn {
-      width: 100%; margin-top: 14px; padding: 12px; border: none; border-radius: 10px;
-      background: #2563EB; color: white; font-weight: 700; font-size: 15px; cursor: pointer;
+      width: 100%; margin-top: 12px; padding: 11px; border: none; border-radius: 10px;
+      background: #2563EB; color: white; font-weight: 700; font-size: 14px; cursor: pointer;
     }
+    .btn.pdf { background: #059669; margin-top: 8px; }
     .btn.secondary { background: #0F172A; margin-top: 8px; }
     .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
     .preset-chip {
@@ -45,32 +46,35 @@
     .tab-btn.active { background: #2563EB; color: white; border-color: #2563EB; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
-    iframe { width: 100%; height: 640px; border: 1px solid #CBD5E1; border-radius: 12px; background: #0F172A; }
+    iframe { width: 100%; height: 670px; border: 1px solid #CBD5E1; border-radius: 12px; background: #0F172A; }
+    iframe.hwp-preview { background: #FFFFFF; height: 700px; }
     pre {
       background: #0F172A; color: #E2E8F0; padding: 16px; border-radius: 10px;
       overflow-x: auto; white-space: pre-wrap; line-height: 1.55; font-size: 13px;
     }
-    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .metric-card { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; }
     .metric-card strong { display: block; font-size: 22px; color: #2563EB; }
     .rag-item { border-left: 4px solid #2563EB; background: #F8FAFC; padding: 10px 14px; border-radius: 6px; margin-bottom: 10px; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #DBEAFE; color: #1E40AF; }
+    .strategy-box { background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 10px; padding: 14px; margin-bottom: 16px; font-size: 13px; line-height: 1.6; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #DBEAFE; color: #1E40AF; margin-right: 4px; }
+    .badge.tier { background: #DCFCE7; color: #166534; }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>EduHarness Math · 초등 1~2학년 교육철학 RAG + Critic 하네스</h1>
-      <p>교대 수학교육론(구체적 조작기·브루너 EIS) FT-RAG · 배움중심수업안 Critic 루프 · p5.js 인터랙티브 교구 슬라이드</p>
+      <h1>EduHarness Math · 초등 1~2학년 교육론·AI-Hub 71855 RAG + HWP PDF & 3D/2D p5.js 에이전트</h1>
+      <p>검증된 교육론·2022 교육과정·AI-Hub 71855 3단계 리랭킹 · HWP 규범 하네스(PDF 출력) · 1440×900 파스텔 3D/2D 슬라이드</p>
     </div>
-    <span class="badge" style="background:#10B981;color:#ECFDF5;">Prototype v0.1</span>
+    <span class="badge" style="background:#10B981;color:#ECFDF5;">Prototype v0.2</span>
   </header>
 
   <div class="container">
     <aside class="panel">
       <div class="preset-row">
-        <button class="preset-chip" type="button" onclick="applyPreset('clock')">예시1: 몇 시 몇 분(시침 경계)</button>
-        <button class="preset-chip" type="button" onclick="applyPreset('pattern')">예시2: 규칙 찾기(반복 마디)</button>
+        <button class="preset-chip" type="button" onclick="applyPreset('clock')">예시1: 몇 시 몇 분(3D 기어+경계)</button>
+        <button class="preset-chip" type="button" onclick="applyPreset('pattern')">예시2: 규칙 찾기(3D 블록+시각)</button>
       </div>
       <label>학년</label>
       <select id="grade"><option value="1">1학년</option><option value="2" selected>2학년</option></select>
@@ -93,36 +97,38 @@
       <label>p5.js 교구 위젯</label>
       <select id="widget_focus">
         <option value="auto" selected>자동 선택</option>
-        <option value="clock">기어 연동 모형시계</option>
-        <option value="pattern">규칙 찾기 패턴 블록</option>
+        <option value="clock">3D/2D 기어 연동 모형시계</option>
+        <option value="pattern">3D/2D 규칙 찾기 패턴 블록</option>
       </select>
 
-      <button class="btn" id="run-btn" type="button" onclick="runHarness()">하네스 실행 (수업안 + p5.js 생성)</button>
-      <button class="btn secondary" type="button" onclick="openHtmlPopup(latestSlidesHtml)">p5.js 슬라이드 새 창으로 열기</button>
-      <button class="btn secondary" type="button" onclick="openHtmlPopup(latestPlanHtml)">배움중심수업안 인쇄용 HTML 열기</button>
+      <button class="btn" id="run-btn" type="button" onclick="runHarness()">하네스 실행 (수업안 + 3D/2D 슬라이드 생성)</button>
+      <button class="btn pdf" id="pdf-btn" type="button" onclick="downloadPdf()">HWP 양식 배움중심수업안 PDF 다운로드</button>
+      <button class="btn secondary" type="button" onclick="openHtmlPopup(latestSlidesHtml)">수업 발표 슬라이드 새 창 전체화면 열기</button>
       <button class="btn secondary" type="button" onclick="loadBenchmarks()">3-Way ML 벤치마크 조회</button>
     </aside>
 
     <section class="panel">
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('slides', this)">1. p5.js 인터랙티브 슬라이드</button>
-        <button class="tab-btn" onclick="switchTab('plan', this)">2. 배움중심수업안 (HWP 양식)</button>
-        <button class="tab-btn" onclick="switchTab('trace', this)">3. FT-RAG 출처 & Critic 검증 루프</button>
+        <button class="tab-btn active" onclick="switchTab('slides', this)">1. 3D/2D p5.js 수업 발표자료</button>
+        <button class="tab-btn" onclick="switchTab('plan-hwp', this)">2. HWP 양식 수업안 미리보기 (PDF 원본)</button>
+        <button class="tab-btn" onclick="switchTab('trace', this)">3. 교육론·AI-Hub 71855 & Retrieval 전략</button>
         <button class="tab-btn" onclick="switchTab('bench', this)">4. ML 정량 벤치마크</button>
       </div>
 
       <div id="tab-slides" class="tab-pane active">
-        <iframe id="slides-frame" title="p5.js Interactive Slides"></iframe>
+        <iframe id="slides-frame" title="p5.js 3D/2D Interactive Slides"></iframe>
       </div>
-      <div id="tab-plan" class="tab-pane">
-        <pre id="plan-md">실행 버튼을 누르면 배움중심수업안이 생성됩니다.</pre>
+      <div id="tab-plan-hwp" class="tab-pane">
+        <iframe id="hwp-frame" class="hwp-preview" title="HWP Format Lesson Plan Preview"></iframe>
       </div>
       <div id="tab-trace" class="tab-pane">
         <div id="critic-cards" class="card-grid"></div>
-        <h3>Critic Refinement 루프 로그</h3>
-        <div id="trace-list"></div>
-        <h3>FT-RAG 검색 근거</h3>
+        <h3>3-Stage 교육론·AI-Hub 71855 Retrieval 전략</h3>
+        <div id="strategy-box" class="strategy-box"></div>
+        <h3>검색된 근거 문헌 (Provenance & Trust Tier)</h3>
         <div id="rag-list"></div>
+        <h3>HWP 규범 · Critic Refinement 루프 로그</h3>
+        <div id="trace-list"></div>
       </div>
       <div id="tab-bench" class="tab-pane">
         <pre id="bench-md">왼쪽 '3-Way ML 벤치마크 조회' 버튼을 눌러 정량 비교 결과를 확인하세요.</pre>
@@ -132,7 +138,18 @@
 
   <script>
     let latestSlidesHtml = "";
-    let latestPlanHtml = "";
+
+    function collectPayload() {
+      return {
+        grade: Number(document.getElementById("grade").value),
+        unit: document.getElementById("unit").value,
+        topic: document.getElementById("topic").value,
+        lesson_number: document.getElementById("lesson_number").value,
+        textbook_pages: document.getElementById("textbook_pages").value,
+        focus_misconception: document.getElementById("focus_misconception").value,
+        widget_focus: document.getElementById("widget_focus").value,
+      };
+    }
 
     function applyPreset(kind) {
       if (kind === "clock") {
@@ -166,29 +183,41 @@
         const res = await fetch("/api/generate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            grade: Number(document.getElementById("grade").value),
-            unit: document.getElementById("unit").value,
-            topic: document.getElementById("topic").value,
-            lesson_number: document.getElementById("lesson_number").value,
-            textbook_pages: document.getElementById("textbook_pages").value,
-            focus_misconception: document.getElementById("focus_misconception").value,
-            widget_focus: document.getElementById("widget_focus").value,
-          }),
+          body: JSON.stringify(collectPayload()),
         });
         const data = await res.json();
         latestSlidesHtml = data.slides_html;
-        latestPlanHtml = data.lesson_plan_html;
         document.getElementById("slides-frame").srcdoc = latestSlidesHtml;
-        document.getElementById("plan-md").textContent = data.lesson_plan_markdown;
+        document.getElementById("hwp-frame").srcdoc = data.lesson_plan_html;
 
         const ev = data.critic_evaluation;
         document.getElementById("critic-cards").innerHTML = `
           <div class="metric-card"><span>총점 (5.0)</span><strong>${ev.overall_score}</strong></div>
           <div class="metric-card"><span>구체적 조작기 적합성</span><strong>${ev.scores.developmental_appropriateness}/5</strong></div>
           <div class="metric-card"><span>브루너 EIS 흐름</span><strong>${ev.scores.eis_progression}/5</strong></div>
-          <div class="metric-card"><span>HWP 양식 준수</span><strong>${ev.scores.lesson_format_compliance}/5</strong></div>
+          <div class="metric-card"><span>HWP 규범 준수</span><strong>${ev.scores.lesson_format_compliance}/5</strong></div>
         `;
+
+        const st = data.retrieval_strategy;
+        const breakdown = Object.entries(st.corpus_breakdown).map(([k, v]) => `${k}: ${v}건`).join(" | ");
+        document.getElementById("strategy-box").innerHTML = `
+          <div><strong>1단계 (Metadata Gate):</strong> ${st.stage_1_gate}</div>
+          <div><strong>2단계 (Hybrid Scoring):</strong> ${st.stage_2_hybrid}</div>
+          <div><strong>3단계 (Provenance Rerank):</strong> ${st.stage_3_rerank}</div>
+          <div><strong>코퍼스 구성:</strong> ${breakdown}</div>
+        `;
+
+        document.getElementById("rag-list").innerHTML = data.retrieved_chunks.map(r => `
+          <div class="rag-item">
+            <span class="badge tier">${r.chunk.trust_tier} (${r.chunk.trust_score})</span>
+            <span class="badge">${r.chunk.category} · ${r.chunk.eis}</span>
+            <strong>${r.chunk.source}</strong>
+            <span style="font-size:12px;color:#475569;">[Total ${r.score.toFixed(3)} | Dense ${r.dense_score.toFixed(3)} | Lex ${r.lexical_score.toFixed(3)}]</span>
+            <div style="margin-top:4px;">${r.chunk.text}</div>
+            <div style="font-size:12px;color:#64748b;margin-top:4px;">출처: ${r.chunk.citation}</div>
+          </div>
+        `).join("");
+
         document.getElementById("trace-list").innerHTML = data.trace.map(t => `
           <div class="rag-item">
             <span class="badge">Iter ${t.iteration} · ${t.action}</span>
@@ -196,15 +225,31 @@
             <div>${t.critic_eval.feedback.join(" / ")}</div>
           </div>
         `).join("");
-        document.getElementById("rag-list").innerHTML = data.retrieved_chunks.map(r => `
-          <div class="rag-item">
-            <span class="badge">${r.chunk.category} · ${r.chunk.eis}</span>
-            <strong>${r.chunk.source}</strong> (score: ${r.score.toFixed(3)})
-            <div>${r.chunk.text}</div>
-          </div>
-        `).join("");
       } finally {
-        btn.textContent = "하네스 실행 (수업안 + p5.js 생성)";
+        btn.textContent = "하네스 실행 (수업안 + 3D/2D 슬라이드 생성)";
+        btn.disabled = false;
+      }
+    }
+
+    async function downloadPdf() {
+      const btn = document.getElementById("pdf-btn");
+      btn.textContent = "PDF 생성 중...";
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/lesson-plan/pdf", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(collectPayload()),
+        });
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "lesson_plan_hwp.pdf";
+        a.click();
+        URL.revokeObjectURL(url);
+      } finally {
+        btn.textContent = "HWP 양식 배움중심수업안 PDF 다운로드";
         btn.disabled = false;
       }
     }

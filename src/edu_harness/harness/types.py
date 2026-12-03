@@ -8,7 +8,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from edu_harness.ml.critic_model import CriticEvaluation
-from edu_harness.rag.retriever import RetrievalResult
+from edu_harness.rag.retriever import RetrievalResult, RetrievalStrategySummary
 from edu_harness.schemas.lesson_plan import LessonPlanSchema
 from edu_harness.schemas.slide_deck import SlideDeckSchema
 
@@ -54,6 +54,7 @@ class HarnessResult:
     lesson_plan: LessonPlanSchema
     slide_deck: SlideDeckSchema
     retrieved_chunks: list[RetrievalResult]
+    retrieval_strategy: RetrievalStrategySummary
     critic_evaluation: CriticEvaluation
     trace: list[HarnessTraceStep]
     lesson_plan_markdown: str

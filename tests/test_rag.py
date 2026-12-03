@@ -2,16 +2,37 @@
 
 from pathlib import Path
 
-from edu_harness.rag.retriever import EduRetriever, chunk_document_text, load_corpus
+from edu_harness.rag.aihub_71855 import load_aihub_71855_chunks
+from edu_harness.rag.retriever import EduRetriever, chunk_document_text, load_combined_corpus, load_corpus
 
 CORPUS_PATH = Path(__file__).resolve().parents[1] / "data" / "corpus" / "pedagogy_math_corpus.jsonl"
+AIHUB_PATH = Path(__file__).resolve().parents[1] / "data" / "corpus" / "aihub_71855_math_sample.json"
 
 
 def test_load_corpus_has_pedagogy_curriculum_and_guide_entries() -> None:
-    chunks = load_corpus(CORPUS_PATH)
+    chunks = load_combined_corpus(CORPUS_PATH, AIHUB_PATH)
     categories = {c.category for c in chunks}
-    assert len(chunks) >= 12
-    assert {"pedagogy", "curriculum", "teacher_guide", "lesson_format"}.issubset(categories)
+    assert len(chunks) >= 16
+    assert {"pedagogy", "curriculum", "teacher_guide", "lesson_format", "aihub_71855"}.issubset(categories)
+
+
+def test_aihub_71855_loader_parses_standards_and_qa() -> None:
+    aihub_chunks = load_aihub_71855_chunks(AIHUB_PATH)
+    assert len(aihub_chunks) == 4
+    assert all(c.trust_tier == "T2_AIHub_71855" for c in aihub_chunks)
+    assert any("[2수03-01]" in c.text for c in aihub_chunks)
+
+
+def test_retriever_strategy_summary_and_diversity() -> None:
+    retriever = EduRetriever.from_jsonl(CORPUS_PATH, AIHUB_PATH)
+    summary = retriever.strategy_summary()
+    assert "aihub_71855" in summary.corpus_breakdown
+    results = retriever.retrieve(
+        "2시 55분 시침 경계 오개념과 브루너 EIS",
+        top_k=4,
+        diversify_categories=True,
+    )
+    assert len({r.chunk.category for r in results}) >= 3
 
 
 def test_retriever_finds_clock_misconception_and_bruner_eis() -> None:

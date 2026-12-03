@@ -27,7 +27,10 @@ def _make_activity(num_prompts: int = 5) -> LearningActivity:
             "짧은바늘이 두 숫자 사이에 있을 때도 있습니다.",
         ],
         materials=["p5.js 기어 연동 모형시계"],
-        teaching_notes=["구체적 조작 활동 후 시각적 5분 색띠로 연결한다."],
+        teaching_notes=[
+            "구체적 조작 활동 후 시각적 5분 색띠로 연결한다.",
+            "학생 스스로 바늘 변화를 말로 표현하게 유도한다.",
+        ],
     )
 
 
@@ -51,6 +54,10 @@ def _make_valid_lesson_plan() -> LessonPlanSchema:
             LearningObjective(
                 domain="과정·기능",
                 statement="주어진 시각을 모형시계로 바르게 나타낼 수 있다.",
+            ),
+            LearningObjective(
+                domain="가치·태도",
+                statement="생활 속 시각에 관심을 갖고 친구 풀이를 존중한다.",
             ),
         ],
         phases=[

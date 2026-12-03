@@ -1,8 +1,11 @@
 """Pydantic schemas for Korean elementary '배움중심수업안' lesson plans.
 
-Encodes structural and pedagogical rules extracted from the reference HWP template:
-- Core idea as a declarative statement (~한다 / ~된다, not ~할 수 있다).
-- Learning activities with teacher prompts, >=2 expected student responses, and >=1 note.
+Strictly enforces structural and pedagogical rules from the reference HWP template:
+- Cover metadata (세안/약안, 대상, 일시, 장소, 지도교생, 학교명).
+- Core idea as a declarative statement (~한다 / ~된다, not ~수 있다).
+- 3 competency domains in objectives (지식·이해, 과정·기능, 가치·태도).
+- 3 phases totaling 40 minutes (배움 열기, 배움 펼치기, 배움 나누기).
+- Lower-grade prompt count strictly in 17~18 range, >=2 student responses & notes per block.
 - 3-part board plan (주제·활동 순서 / 핵심 판서 / 보조 판서).
 - Process-centered assessment with 3 achievement levels (우수 / 수행 / 노력).
 """
@@ -73,12 +76,14 @@ class AssessmentCriterion(BaseModel):
 
 
 class RuleAuditReport(BaseModel):
-    """Deterministic audit summary for Critic & Harness verification."""
+    """Deterministic HWP template audit summary for Critic & Harness verification."""
 
     total_minutes: int
     total_teacher_prompts: int
     prompt_count_in_target_range: bool
     has_all_three_phases: bool
+    has_all_objective_domains: bool
+    every_activity_has_notes: bool
     core_idea_is_declarative: bool
     passed: bool
     warnings: list[str] = Field(default_factory=list)
@@ -94,6 +99,12 @@ class LessonPlanSchema(BaseModel):
     topic: str = Field(..., min_length=2, description="배움 주제")
     lesson_number: str = Field(..., min_length=1, description="차시 (예: 2/6)")
     textbook_pages: str = Field(..., min_length=1, description="교과서 쪽수")
+    school_name: str = "금부초등학교"
+    target_class: str = "제2학년 1반 (남 11, 여 12, 계 23명)"
+    lesson_datetime: str = "2026. 12. 03.(목), 2교시 (09:50~10:30)"
+    classroom: str = "2학년 1반 교실"
+    instructor: str = "이혜준"
+
     core_idea: str = Field(..., min_length=10, description="단원 핵심 아이디어 (평서문)")
     achievement_standards: list[str] = Field(..., min_length=1, description="2022 개정 성취기준")
     teacher_intent: str = Field(..., min_length=20, description="수업자 의도 (구체적 조작기·EIS 반영)")
@@ -136,31 +147,49 @@ class LessonPlanSchema(BaseModel):
         return act.teacher_prompts[max(0, min(prompt_idx, len(act.teacher_prompts) - 1))]
 
     def audit_rules(self) -> RuleAuditReport:
-        """Check quantitative HWP template rules (e.g., 40 min, 17~18 prompts for lower grades)."""
+        """Verify strict HWP template memo rules (40 min, 17~18 prompts, notes, 3 domains)."""
         total_minutes = sum(p.minutes for p in self.phases)
-        total_prompts = sum(
-            len(a.teacher_prompts) for p in self.phases for a in p.activities
-        )
-        has_all = {"배움 열기", "배움 펼치기", "배움 나누기"}.issubset(
+        all_activities = [a for p in self.phases for a in p.activities]
+        total_prompts = sum(len(a.teacher_prompts) for a in all_activities)
+        has_all_phases = {"배움 열기", "배움 펼치기", "배움 나누기"}.issubset(
             {p.phase_name for p in self.phases}
         )
-        declarative = "할 수 있다" not in self.core_idea
-        in_range = 15 <= total_prompts <= 20
+        obj_domains = {o.domain for o in self.learning_objectives}
+        has_all_objs = {"지식·이해", "과정·기능", "가치·태도"}.issubset(obj_domains)
+        notes_ok = all(
+            len(a.teaching_notes) >= (2 if len(a.teacher_prompts) >= 4 else 1)
+            for a in all_activities
+        )
+        declarative = "수 있다" not in self.core_idea
+        in_range = 17 <= total_prompts <= 18
 
         warnings: list[str] = []
         if total_minutes != 40:
             warnings.append(f"총 수업 시간이 40분이 아닙니다 ({total_minutes}분).")
         if not in_range:
             warnings.append(
-                f"저학년 권장 발문 수(17~18개, 허용 15~20개)를 벗어났습니다 ({total_prompts}개)."
+                f"HWP 메모 기준 저학년 권장 발문 수(17~18개)를 벗어났습니다 ({total_prompts}개)."
             )
+        if not has_all_objs:
+            warnings.append("배움 목표에 지식·이해, 과정·기능, 가치·태도 3영역이 모두 포함되어야 합니다.")
+        if not notes_ok:
+            warnings.append("중심 내용별 발문/활동 안내에 대응하는 유의점(※) 보강이 필요합니다.")
 
         return RuleAuditReport(
             total_minutes=total_minutes,
             total_teacher_prompts=total_prompts,
             prompt_count_in_target_range=in_range,
-            has_all_three_phases=has_all,
+            has_all_three_phases=has_all_phases,
+            has_all_objective_domains=has_all_objs,
+            every_activity_has_notes=notes_ok,
             core_idea_is_declarative=declarative,
-            passed=total_minutes == 40 and in_range and has_all and declarative,
+            passed=(
+                total_minutes == 40
+                and in_range
+                and has_all_phases
+                and has_all_objs
+                and notes_ok
+                and declarative
+            ),
             warnings=warnings,
         )

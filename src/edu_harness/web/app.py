@@ -1,15 +1,17 @@
-"""FastAPI web workspace and API for EduHarness Math."""
+"""FastAPI web workspace, PDF export, and API for EduHarness Math."""
 
 from __future__ import annotations
 
+import tempfile
 from dataclasses import asdict
 from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 
 from edu_harness.harness.benchmark import run_three_way_benchmark
+from edu_harness.harness.pdf_export import export_lesson_plan_pdf
 from edu_harness.harness.types import LessonRequest
 from edu_harness.ml.retriever_dataset import build_contrastive_dataset
 from edu_harness.ml.retriever_eval import compare_retrievers
@@ -28,7 +30,7 @@ def _get_runtime(corpus_path: str = str(_DEFAULT_CORPUS)) -> EduRuntime:
 def create_app(corpus_path: Path | None = None) -> FastAPI:
     """Create configured FastAPI application."""
     target_corpus = str(corpus_path or _DEFAULT_CORPUS)
-    application = FastAPI(title="EduHarness Math API", version="0.1.0")
+    application = FastAPI(title="EduHarness Math API", version="0.2.0")
     index_html = _INDEX_PATH.read_text(encoding="utf-8")
 
     @application.get("/health")
@@ -52,10 +54,35 @@ def create_app(corpus_path: Path | None = None) -> FastAPI:
             "slides_html": res.slides_html,
             "critic_evaluation": asdict(res.critic_evaluation),
             "trace": [asdict(t) for t in res.trace],
+            "retrieval_strategy": asdict(res.retrieval_strategy),
             "retrieved_chunks": [
-                {"chunk": asdict(r.chunk), "score": r.score} for r in res.retrieved_chunks
+                {
+                    "chunk": asdict(r.chunk),
+                    "score": r.score,
+                    "dense_score": r.dense_score,
+                    "lexical_score": r.lexical_score,
+                    "rationale": r.rationale,
+                }
+                for r in res.retrieved_chunks
             ],
         }
+
+    @application.post("/api/lesson-plan/pdf")
+    def download_lesson_plan_pdf(payload: LessonRequest) -> Response:
+        runtime = _get_runtime(target_corpus)
+        res = runtime.harness.run(payload)
+        with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tf:
+            pdf_path = Path(tf.name)
+        try:
+            export_lesson_plan_pdf(res.lesson_plan, pdf_path)
+            pdf_bytes = pdf_path.read_bytes()
+        finally:
+            pdf_path.unlink(missing_ok=True)
+        return Response(
+            content=pdf_bytes,
+            media_type="application/pdf",
+            headers={"Content-Disposition": 'attachment; filename="lesson_plan_hwp.pdf"'},
+        )
 
     @application.get("/api/benchmark")
     def benchmark() -> dict:

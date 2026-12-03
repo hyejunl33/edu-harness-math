@@ -78,7 +78,12 @@ class LessonHarness:
     def run(self, request: LessonRequest) -> HarnessResult:
         """Execute Planner -> FT-RAG -> Critic-Guided Refinement -> LessonPlan + Slides."""
         outline = self.planner.plan(request)
-        retrieved = self.retriever.retrieve(outline.retrieval_query, top_k=6)
+        retrieved = self.retriever.retrieve(
+            outline.retrieval_query,
+            top_k=6,
+            stage="구체적 조작기",
+            diversify_categories=True,
+        )
         retrieved_ids = [r.chunk.id for r in retrieved]
 
         trace: list[HarnessTraceStep] = []
@@ -119,6 +124,7 @@ class LessonHarness:
             lesson_plan=plan,
             slide_deck=deck,
             retrieved_chunks=retrieved,
+            retrieval_strategy=self.retriever.strategy_summary(),
             critic_evaluation=evaluation,
             trace=trace,
             lesson_plan_markdown=lesson_md,
