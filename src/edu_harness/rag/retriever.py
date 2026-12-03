@@ -25,6 +25,10 @@ class CorpusChunk:
     eis: str
     text: str
 
+    def to_document_text(self) -> str:
+        """Render chunk with structured pedagogical metadata for indexing."""
+        return f"[{self.source} | {self.unit} | {self.stage} | {self.eis}] {self.text}"
+
 
 @dataclass(frozen=True)
 class RetrievalResult:
@@ -35,6 +39,46 @@ class RetrievalResult:
 
 
 EmbedFn = Callable[[Sequence[str]], np.ndarray]
+
+
+def chunk_document_text(
+    text: str,
+    *,
+    doc_id_prefix: str,
+    source: str,
+    category: str,
+    unit: str,
+    grade: str = "1-2",
+    stage: str = "구체적 조작기",
+    eis: str = "공통",
+    max_chars: int = 420,
+    overlap: int = 60,
+) -> list[CorpusChunk]:
+    """Split a raw textbook/theory document into overlapping CorpusChunks."""
+    cleaned = " ".join(text.split())
+    if not cleaned:
+        return []
+    step = max(max_chars - overlap, 1)
+    chunks: list[CorpusChunk] = []
+    for idx, start in enumerate(range(0, len(cleaned), step)):
+        segment = cleaned[start : start + max_chars].strip()
+        if not segment:
+            continue
+        chunks.append(
+            CorpusChunk(
+                id=f"{doc_id_prefix}-{idx + 1:02d}",
+                source=source,
+                category=category,
+                unit=unit,
+                grade=grade,
+                stage=stage,
+                eis=eis,
+                text=segment,
+            )
+        )
+        if start + max_chars >= len(cleaned):
+            break
+    return chunks
 
 
 def load_corpus(jsonl_path: str | Path) -> list[CorpusChunk]:
@@ -55,7 +99,7 @@ class EduRetriever:
     """Hybrid retriever over education theory, 2022 curriculum, and teacher guides.
 
     Uses character+word n-gram TF-IDF by default for zero-latency CPU inference,
-    and optionally accepts any dense embedding callable (e.g., LoRA fine-tuned
+    and accepts any dense embedding callable (e.g., LoRA fine-tuned
     ``google/embeddinggemma-2`` or ``BAAI/bge-m3``) for semantic dense + lexical scoring.
     """
 
@@ -71,7 +115,7 @@ class EduRetriever:
         self.dense_embed_fn = dense_embed_fn
         self.dense_weight = dense_weight
 
-        docs = [self._format_doc(c) for c in self.chunks]
+        docs = [c.to_document_text() for c in self.chunks]
         self._vectorizer = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4))
         self._tfidf_matrix = self._vectorizer.fit_transform(docs)
         self._dense_matrix: np.ndarray | None = (
@@ -94,10 +138,6 @@ class EduRetriever:
         )
 
     @staticmethod
-    def _format_doc(chunk: CorpusChunk) -> str:
-        return f"[{chunk.source} | {chunk.unit} | {chunk.stage} | {chunk.eis}] {chunk.text}"
-
-    @staticmethod
     def _normalize_rows(mat: np.ndarray) -> np.ndarray:
         norms = np.linalg.norm(mat, axis=1, keepdims=True)
         norms = np.where(norms == 0, 1.0, norms)
@@ -109,9 +149,11 @@ class EduRetriever:
         top_k: int = 5,
         unit: str | None = None,
         categories: Iterable[str] | None = None,
+        stage: str | None = None,
+        eis: str | None = None,
         include_common_unit: bool = False,
     ) -> list[RetrievalResult]:
-        """Return top-k relevant chunks optionally filtered by unit and category."""
+        """Return top-k relevant chunks filtered by unit, category, stage, and EIS."""
         cat_set = set(categories) if categories is not None else None
         q_vec = self._vectorizer.transform([query])
         lex_scores = cosine_similarity(q_vec, self._tfidf_matrix)[0]
@@ -131,6 +173,10 @@ class EduRetriever:
                 allowed = {unit} | ({"공통"} if include_common_unit else set())
                 if chunk.unit not in allowed:
                     continue
+            if stage is not None and chunk.stage != stage:
+                continue
+            if eis is not None and eis not in chunk.eis and chunk.eis != "공통":
+                continue
             candidates.append(RetrievalResult(chunk=chunk, score=float(scores[idx])))
 
         candidates.sort(key=lambda r: r.score, reverse=True)

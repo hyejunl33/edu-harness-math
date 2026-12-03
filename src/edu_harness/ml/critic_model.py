@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Callable
 
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -48,40 +47,54 @@ _EIS_POSITIVE_TERMS = ("모형시계", "조작", "색띠", "기어", "구체적 
 
 
 def lesson_plan_to_critic_text(plan: LessonPlanSchema) -> str:
-    """Serialize a LessonPlanSchema into a compact summary for Critic scoring."""
+    """Serialize all HWP & pedagogical fields of LessonPlanSchema for Critic scoring."""
     activities_text = []
     for phase in plan.phases:
         for act in phase.activities:
             prompts = " / ".join(act.teacher_prompts)
+            responses = " / ".join(act.expected_student_responses)
             notes = " / ".join(act.teaching_notes)
             mats = ", ".join(act.materials)
             activities_text.append(
-                f"[{phase.phase_name} {phase.minutes}분] {act.core_content} | 발문: {prompts} | 자료: {mats} | 유의점: {notes}"
+                f"[{phase.phase_name} {phase.minutes}분] {act.core_content} | "
+                f"발문({len(act.teacher_prompts)}): {prompts} | 예상반응: {responses} | "
+                f"자료: {mats} | 유의점({len(act.teaching_notes)}): {notes}"
             )
+    audit = plan.audit_rules()
+    board_str = (
+        f"판서 3등분(주제:{plan.board_plan.topic_and_order} / "
+        f"핵심:{plan.board_plan.core_board} / 보조:{plan.board_plan.auxiliary_board})"
+    )
+    assess_str = f"배움확인({len(plan.assessment_plan)}관점, 우수·수행·노력)"
     return (
         f"단원: {plan.unit} | 성취기준: {' '.join(plan.achievement_standards)} | "
         f"핵심 아이디어: {plan.core_idea} | 수업자 의도: {plan.teacher_intent} | "
+        f"총발문: {audit.total_teacher_prompts}개 | {board_str} | {assess_str} | "
         + " ".join(activities_text)
     )
 
 
 class PedagogicalCritic:
-    """Rubric Critic trained on pedagogical/format pairs with optional HF QLoRA backend."""
+    """Rubric Critic trained on pedagogical/format pairs with optional QLoRA backend."""
 
     def __init__(
         self,
         vectorizer: TfidfVectorizer,
         regressors: dict[str, Ridge],
-        external_fn: Callable[[str], CriticEvaluation] | None = None,
+        qlora_backend: object | None = None,
         pass_threshold: float = 4.0,
     ) -> None:
         self._vectorizer = vectorizer
         self._regressors = regressors
-        self._external_fn = external_fn
+        self._qlora_backend = qlora_backend
         self.pass_threshold = pass_threshold
 
     @classmethod
-    def fit_from_dataset(cls, pass_threshold: float = 4.0) -> "PedagogicalCritic":
+    def fit_from_dataset(
+        cls,
+        pass_threshold: float = 4.0,
+        qlora_adapter_dir: str | None = None,
+    ) -> "PedagogicalCritic":
         """Fit lightweight Ridge rubric scorers over char+word n-grams."""
         examples = build_critic_dataset()
         texts = [ex.lesson_text for ex in examples]
@@ -103,7 +116,19 @@ class PedagogicalCritic:
             reg = Ridge(alpha=0.25)
             reg.fit(x, y)
             regressors[key] = reg
-        return cls(vectorizer=vectorizer, regressors=regressors, pass_threshold=pass_threshold)
+
+        backend = None
+        if qlora_adapter_dir is not None:
+            from edu_harness.ml.train_critic_qlora import QLoRACriticBackend
+
+            backend = QLoRACriticBackend(qlora_adapter_dir)
+
+        return cls(
+            vectorizer=vectorizer,
+            regressors=regressors,
+            qlora_backend=backend,
+            pass_threshold=pass_threshold,
+        )
 
     @staticmethod
     def _clamp_1_5(val: float) -> int:
@@ -112,8 +137,8 @@ class PedagogicalCritic:
     def evaluate(self, plan: LessonPlanSchema) -> CriticEvaluation:
         """Score a LessonPlanSchema across 4 pedagogical axes and emit actionable repairs."""
         serialized = lesson_plan_to_critic_text(plan)
-        if self._external_fn is not None:
-            return self._external_fn(serialized)
+        if self._qlora_backend is not None:
+            return self._qlora_backend.score(serialized)  # type: ignore[no-any-return]
 
         x = self._vectorizer.transform([serialized])
         audit = plan.audit_rules()
@@ -124,8 +149,6 @@ class PedagogicalCritic:
         raw_fmt = float(self._regressors["lesson_format_compliance"].predict(x)[0])
 
         feedback: list[str] = []
-
-        # Enforce pedagogical & HWP structural signals alongside learned regressor
         has_abstract_flaw = any(term in serialized for term in _ABSTRACT_PENALTY_TERMS)
         eis_hits = sum(1 for term in _EIS_POSITIVE_TERMS if term in serialized)
 
@@ -146,11 +169,11 @@ class PedagogicalCritic:
             raw_fmt = min(raw_fmt, 2.5)
             feedback.extend(audit.warnings)
         else:
-            raw_fmt = max(raw_fmt, 4.5)
+            raw_fmt = max(raw_fmt, 4.0)
 
         if not has_abstract_flaw and eis_hits >= 3:
-            raw_dev = max(raw_dev, 4.2)
-            raw_eis = max(raw_eis, 4.2)
+            raw_dev = max(raw_dev, 4.0)
+            raw_eis = max(raw_eis, 4.0)
         if plan.achievement_standards:
             raw_curr = max(raw_curr, 4.0)
 

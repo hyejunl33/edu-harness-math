@@ -35,7 +35,7 @@ class RetrieverComparison:
 def evaluate_retriever(
     retriever: EduRetriever,
     eval_examples: Sequence[ContrastiveExample],
-    k: int = 3,
+    k: int = 5,
 ) -> RetrievalMetrics:
     """Compute Recall@K, MRR, and nDCG@K on held-out queries."""
     if not eval_examples:
@@ -63,11 +63,19 @@ def evaluate_retriever(
     )
 
 
-class MetricContrastiveAdapter:
-    """CPU-trainable linear contrastive adapter over char+word n-gram features.
+def _cosine_normalize_jacobian(raw: np.ndarray, grad_normed: np.ndarray) -> np.ndarray:
+    """Exact Jacobian projection through row-wise L2 normalization: dL/dz."""
+    norms = np.linalg.norm(raw, axis=1, keepdims=True) + 1e-8
+    normed = raw / norms
+    proj = np.sum(grad_normed * normed, axis=1, keepdims=True)
+    return (grad_normed - normed * proj) / norms
 
-    Optimizes a symmetric InfoNCE / margin contrastive objective with hard negatives,
-    serving as a fast local baseline alongside the full LoRA script for
+
+class MetricContrastiveAdapter:
+    """CPU-trainable low-rank contrastive adapter over char+word n-gram features.
+
+    Optimizes InfoNCE cross-entropy over all corpus documents plus extra hard-negative
+    weight, serving as a fast local adapter alongside the PyTorch/LoRA pipeline for
     ``google/embeddinggemma-2`` or ``BAAI/bge-m3``.
     """
 
@@ -89,9 +97,9 @@ class MetricContrastiveAdapter:
         lr: float = 0.25,
         seed: int = 42,
     ) -> "MetricContrastiveAdapter":
-        """Train a low-rank projection matrix W via InfoNCE contrastive learning."""
+        """Train a low-rank projection matrix W via InfoNCE + hard-negative margin loss."""
         chunk_idx = {c.id: idx for idx, c in enumerate(chunks)}
-        corpus_texts = [EduRetriever._format_doc(c) for c in chunks]
+        corpus_texts = [c.to_document_text() for c in chunks]
         query_texts = [ex.query for ex in train_examples]
 
         vectorizer = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4), max_features=2048)
@@ -100,7 +108,6 @@ class MetricContrastiveAdapter:
         doc_vecs = vectorizer.transform(corpus_texts).toarray().astype(np.float32)
         q_vecs = vectorizer.transform(query_texts).toarray().astype(np.float32)
 
-        # Initialize projection from corpus right-singular vectors to preserve lexical subspace
         _, _, vt = np.linalg.svd(doc_vecs, full_matrices=False)
         k_dim = min(proj_dim, vt.shape[0])
         w = vt[:k_dim].T.copy().astype(np.float32)
@@ -111,6 +118,10 @@ class MetricContrastiveAdapter:
 
         temp = 0.12
         pos_indices = np.array([chunk_idx[ex.positive_id] for ex in train_examples], dtype=np.int64)
+        hard_neg_mask = np.zeros((len(train_examples), len(chunks)), dtype=np.float32)
+        for qi, ex in enumerate(train_examples):
+            for nid in ex.hard_negative_ids:
+                hard_neg_mask[qi, chunk_idx[nid]] = 0.5
 
         for _ in range(epochs):
             zq = q_vecs @ w
@@ -118,19 +129,18 @@ class MetricContrastiveAdapter:
             zq_norm = zq / (np.linalg.norm(zq, axis=1, keepdims=True) + 1e-8)
             zd_norm = zd / (np.linalg.norm(zd, axis=1, keepdims=True) + 1e-8)
 
-            logits = (zq_norm @ zd_norm.T) / temp
+            logits = (zq_norm @ zd_norm.T) / temp + hard_neg_mask
             logits -= np.max(logits, axis=1, keepdims=True)
             exp_logits = np.exp(logits)
             probs = exp_logits / np.sum(exp_logits, axis=1, keepdims=True)
 
-            # Cross-entropy gradient dL/d(logits) = probs - one_hot(pos)
             d_logits = probs
             d_logits[np.arange(len(train_examples)), pos_indices] -= 1.0
             d_logits /= max(len(train_examples), 1)
 
-            d_zq_norm = (d_logits @ zd_norm) / temp
-            d_zd_norm = (d_logits.T @ zq_norm) / temp
-            grad = q_vecs.T @ d_zq_norm + doc_vecs.T @ d_zd_norm
+            d_zq = _cosine_normalize_jacobian(zq, (d_logits @ zd_norm) / temp)
+            d_zd = _cosine_normalize_jacobian(zd, (d_logits.T @ zq_norm) / temp)
+            grad = q_vecs.T @ d_zq + doc_vecs.T @ d_zd
 
             grad_norm = float(np.linalg.norm(grad))
             if grad_norm > 5.0:
@@ -149,7 +159,7 @@ def compare_retrievers(
     base_retriever: EduRetriever,
     ft_retriever: EduRetriever,
     eval_examples: Sequence[ContrastiveExample],
-    k: int = 3,
+    k: int = 5,
 ) -> RetrieverComparison:
     """Evaluate and compare base vs fine-tuned retrievers on the same eval set."""
     return RetrieverComparison(

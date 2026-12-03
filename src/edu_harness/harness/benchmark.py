@@ -6,15 +6,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from statistics import mean
 
-from edu_harness.harness.orchestrator import (
-    GroundedPedagogicalSynthesizer,
-    LessonHarness,
-    LessonRequest,
-)
-from edu_harness.ml.critic_model import PedagogicalCritic
-from edu_harness.ml.retriever_dataset import build_contrastive_dataset
-from edu_harness.ml.retriever_eval import MetricContrastiveAdapter
-from edu_harness.rag.retriever import EduRetriever, load_corpus
+from edu_harness.harness.generators import GroundedPedagogicalSynthesizer
+from edu_harness.harness.orchestrator import LessonPlanner
+from edu_harness.harness.types import LessonRequest
+from edu_harness.runtime import build_edu_runtime
 from edu_harness.schemas.lesson_plan import (
     AssessmentCriterion,
     AssessmentLevels,
@@ -64,7 +59,7 @@ class ThreeWayBenchmarkReport:
 def _zero_shot_plan(req: LessonRequest) -> LessonPlanSchema:
     """Simulates generic AI output without pedagogy RAG or HWP rules."""
     return LessonPlanSchema(
-        grade=2 if req.grade not in (1, 2) else req.grade,
+        grade=req.grade,
         unit=req.unit,
         topic=req.topic,
         lesson_number=req.lesson_number,
@@ -160,13 +155,9 @@ def _aggregate(name: str, evals_and_audits: list[tuple]) -> SystemBenchmarkStats
 
 def run_three_way_benchmark(corpus_path: str | Path) -> ThreeWayBenchmarkReport:
     """Benchmark Zero-shot vs Base RAG (1-shot) vs FT-RAG + FT-Critic Harness."""
-    chunks = load_corpus(corpus_path)
-    train_ex, _ = build_contrastive_dataset(corpus_path)
-    adapter = MetricContrastiveAdapter.fit(train_ex, chunks, epochs=30)
-
-    base_retriever = EduRetriever(chunks)
-    ft_retriever = EduRetriever(chunks, dense_embed_fn=adapter.embed_texts, dense_weight=0.7)
-    critic = PedagogicalCritic.fit_from_dataset()
+    runtime = build_edu_runtime(corpus_path)
+    planner = LessonPlanner()
+    base_synth = GroundedPedagogicalSynthesizer(simulate_imperfect_draft=True)
 
     scenarios = [
         LessonRequest(
@@ -209,18 +200,16 @@ def run_three_way_benchmark(corpus_path: str | Path) -> ThreeWayBenchmarkReport:
     base_rag_results = []
     harness_results = []
 
-    base_synth = GroundedPedagogicalSynthesizer(simulate_imperfect_draft=True)
-    ft_harness = LessonHarness(retriever=ft_retriever, critic=critic, max_iterations=3)
-
     for req in scenarios:
         z_plan = _zero_shot_plan(req)
-        zero_results.append((critic.evaluate(z_plan), z_plan.audit_rules()))
+        zero_results.append((runtime.critic.evaluate(z_plan), z_plan.audit_rules()))
 
-        b_chunks = base_retriever.retrieve(f"{req.unit} {req.topic}", top_k=3)
-        b_plan = base_synth.generate_draft(req, b_chunks)
-        base_rag_results.append((critic.evaluate(b_plan), b_plan.audit_rules()))
+        outline = planner.plan(req)
+        b_chunks = runtime.base_retriever.retrieve(f"{req.unit} {req.topic}", top_k=3)
+        b_plan = base_synth.generate_draft(req, outline, b_chunks)
+        base_rag_results.append((runtime.critic.evaluate(b_plan), b_plan.audit_rules()))
 
-        h_res = ft_harness.run(req)
+        h_res = runtime.harness.run(req)
         harness_results.append((h_res.critic_evaluation, h_res.lesson_plan.audit_rules()))
 
     return ThreeWayBenchmarkReport(

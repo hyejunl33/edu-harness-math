@@ -38,6 +38,8 @@ def test_generate_lesson_and_slides_endpoint() -> None:
     assert len(data["trace"]) >= 1
     assert "p5.min.js" in data["slides_html"]
     assert "배움 확인 계획" in data["lesson_plan_markdown"]
+    assert "<table" in data["lesson_plan_html"]
+    assert data["outline"]["is_pattern_focus"] is False
 
 
 def test_benchmark_endpoint_returns_metrics() -> None:

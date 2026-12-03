@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from edu_harness.rag.retriever import EduRetriever, load_corpus
+from edu_harness.rag.retriever import EduRetriever, chunk_document_text, load_corpus
 
 CORPUS_PATH = Path(__file__).resolve().parents[1] / "data" / "corpus" / "pedagogy_math_corpus.jsonl"
 
@@ -33,7 +33,24 @@ def test_retriever_supports_category_and_unit_filters() -> None:
         top_k=3,
         unit="시계 보기와 규칙 찾기",
         categories=["curriculum", "teacher_guide"],
+        stage="구체적 조작기",
     )
     assert len(results) >= 1
     assert all(r.chunk.unit == "시계 보기와 규칙 찾기" for r in results)
     assert all(r.chunk.category in {"curriculum", "teacher_guide"} for r in results)
+
+
+def test_chunk_document_text_splits_long_pedagogy_text() -> None:
+    sample = "피아제의 구체적 조작기 학생들은 실물 조작을 통해 논리적 사고를 형성한다. " * 15
+    chunks = chunk_document_text(
+        sample,
+        doc_id_prefix="doc",
+        source="초등수학교육론",
+        category="pedagogy",
+        unit="공통",
+        max_chars=180,
+        overlap=30,
+    )
+    assert len(chunks) >= 3
+    assert chunks[0].id == "doc-01"
+    assert chunks[0].stage == "구체적 조작기"

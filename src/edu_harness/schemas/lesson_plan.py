@@ -123,6 +123,18 @@ class LessonPlanSchema(BaseModel):
             raise ValueError(f"필수 수업 단계가 누락되었습니다: {missing}")
         return self
 
+    def prompt_for_phase(self, phase_idx: int, activity_idx: int = 0, prompt_idx: int = 0) -> str:
+        """Safely retrieve a teacher prompt from a given phase and activity."""
+        if not self.phases:
+            return ""
+        phase = self.phases[max(0, min(phase_idx, len(self.phases) - 1))]
+        if not phase.activities:
+            return ""
+        act = phase.activities[max(0, min(activity_idx, len(phase.activities) - 1))]
+        if not act.teacher_prompts:
+            return ""
+        return act.teacher_prompts[max(0, min(prompt_idx, len(act.teacher_prompts) - 1))]
+
     def audit_rules(self) -> RuleAuditReport:
         """Check quantitative HWP template rules (e.g., 40 min, 17~18 prompts for lower grades)."""
         total_minutes = sum(p.minutes for p in self.phases)

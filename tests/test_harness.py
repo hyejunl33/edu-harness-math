@@ -3,27 +3,15 @@
 from pathlib import Path
 
 from edu_harness.harness.benchmark import run_three_way_benchmark
-from edu_harness.harness.orchestrator import LessonHarness, LessonRequest
-from edu_harness.ml.critic_model import PedagogicalCritic
-from edu_harness.ml.retriever_dataset import build_contrastive_dataset
-from edu_harness.ml.retriever_eval import MetricContrastiveAdapter
-from edu_harness.rag.retriever import EduRetriever, load_corpus
+from edu_harness.harness.types import LessonRequest
+from edu_harness.runtime import build_edu_runtime
 
 CORPUS_PATH = Path(__file__).resolve().parents[1] / "data" / "corpus" / "pedagogy_math_corpus.jsonl"
 
 
-def _build_ft_harness() -> LessonHarness:
-    chunks = load_corpus(CORPUS_PATH)
-    train_ex, _ = build_contrastive_dataset(CORPUS_PATH)
-    adapter = MetricContrastiveAdapter.fit(train_ex, chunks, epochs=30)
-    ft_retriever = EduRetriever(chunks, dense_embed_fn=adapter.embed_texts, dense_weight=0.7)
-    critic = PedagogicalCritic.fit_from_dataset()
-    return LessonHarness(retriever=ft_retriever, critic=critic, max_iterations=3)
-
-
 def test_harness_generates_passing_lesson_plan_and_p5_slides() -> None:
-    harness = _build_ft_harness()
-    result = harness.run(
+    runtime = build_edu_runtime(CORPUS_PATH)
+    result = runtime.harness.run(
         LessonRequest(
             grade=2,
             unit="시계 보기와 규칙 찾기",
@@ -34,14 +22,16 @@ def test_harness_generates_passing_lesson_plan_and_p5_slides() -> None:
         )
     )
 
+    assert result.outline.is_pattern_focus is False
     assert result.critic_evaluation.passed is True
     assert result.lesson_plan.audit_rules().passed is True
-    assert len(result.trace) >= 1
+    assert len(result.trace) >= 2  # draft_generate -> critic_refine
     assert len(result.retrieved_chunks) >= 3
     assert len(result.slide_deck.slides) >= 4
     assert any(s.p5_widget is not None for s in result.slide_deck.slides)
     assert "p5.min.js" in result.slides_html
     assert "배움 확인 계획" in result.lesson_plan_markdown
+    assert "<table" in result.lesson_plan_html
 
 
 def test_three_way_benchmark_shows_harness_outperforms_baselines() -> None:

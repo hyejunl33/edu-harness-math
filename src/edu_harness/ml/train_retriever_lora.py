@@ -1,11 +1,11 @@
-"""Colab / Apple Silicon LoRA Contrastive Fine-Tuning for google/embeddinggemma-2 or BAAI/bge-m3.
+"""Colab / Apple Silicon LoRA Contrastive Fine-Tuning & Inference for google/embeddinggemma-2 or BAAI/bge-m3.
 
 Usage:
     python -m edu_harness.ml.train_retriever_lora \
         --model-name google/embeddinggemma-2 \
         --corpus data/corpus/pedagogy_math_corpus.jsonl \
         --output-dir models/checkpoints/retriever-lora \
-        --mrl-dim 256 --epochs 8
+        --epochs 8
 """
 
 from __future__ import annotations
@@ -13,7 +13,11 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+from typing import Sequence
 
+import numpy as np
+
+from edu_harness.ml.device import detect_torch_device_and_dtype
 from edu_harness.ml.retriever_dataset import export_contrastive_jsonl
 
 
@@ -23,7 +27,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--corpus", default="data/corpus/pedagogy_math_corpus.jsonl")
     parser.add_argument("--dataset-dir", default="data/processed")
     parser.add_argument("--output-dir", default="models/checkpoints/retriever-lora")
-    parser.add_argument("--mrl-dim", type=int, default=256, help="Matryoshka embedding dim")
     parser.add_argument("--epochs", type=int, default=8)
     parser.add_argument("--lr", type=float, default=2e-4)
     parser.add_argument("--batch-size", type=int, default=4)
@@ -32,18 +35,46 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def _detect_device() -> str:
+def _mean_pool(last_hidden_state, attention_mask):
+    """Attention-masked mean pooling (matches embeddinggemma-2 & modern bi-encoders)."""
     import torch
 
-    if torch.cuda.is_available():
-        return "cuda"
-    if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
-        return "mps"
-    return "cpu"
+    mask = attention_mask.unsqueeze(-1).expand(last_hidden_state.size()).float()
+    summed = torch.sum(last_hidden_state * mask, dim=1)
+    counts = torch.clamp(mask.sum(dim=1), min=1e-9)
+    return summed / counts
+
+
+class LoRARetrieverEmbedder:
+    """Inference wrapper for a fine-tuned PEFT LoRA retriever checkpoint."""
+
+    def __init__(self, adapter_dir: str | Path, base_model_name: str = "google/embeddinggemma-2") -> None:
+        from peft import PeftModel
+        from transformers import AutoModel, AutoTokenizer
+
+        self.device, dtype = detect_torch_device_and_dtype()
+        self.tokenizer = AutoTokenizer.from_pretrained(str(adapter_dir))
+        base = AutoModel.from_pretrained(base_model_name, torch_dtype=dtype)
+        self.model = PeftModel.from_pretrained(base, str(adapter_dir)).to(self.device)
+        self.model.eval()
+
+    def embed_texts(self, texts: Sequence[str]) -> np.ndarray:
+        """Encode texts into L2-normalized dense numpy embeddings."""
+        import torch
+        import torch.nn.functional as F
+
+        with torch.no_grad():
+            batch = self.tokenizer(
+                list(texts), padding=True, truncation=True, max_length=512, return_tensors="pt"
+            ).to(self.device)
+            out = self.model(**batch)
+            pooled = _mean_pool(out.last_hidden_state, batch["attention_mask"])
+            normed = F.normalize(pooled, p=2, dim=-1)
+        return normed.cpu().float().numpy()
 
 
 def run_lora_training(args: argparse.Namespace) -> None:
-    """Train LoRA adapters on text backbone with InfoNCE + MRL truncation."""
+    """Train LoRA adapters with InfoNCE over in-batch positives and all hard negatives."""
     train_path, eval_path = export_contrastive_jsonl(args.corpus, args.dataset_dir)
     if args.export_only:
         print(f"Exported contrastive datasets: {train_path}, {eval_path}")
@@ -54,9 +85,7 @@ def run_lora_training(args: argparse.Namespace) -> None:
     from peft import LoraConfig, TaskType, get_peft_model
     from transformers import AutoModel, AutoTokenizer
 
-    device = _detect_device()
-    dtype = torch.bfloat16 if device == "cuda" else torch.float32
-
+    device, dtype = detect_torch_device_and_dtype()
     tokenizer = AutoTokenizer.from_pretrained(args.model_name)
     base_model = AutoModel.from_pretrained(args.model_name, torch_dtype=dtype)
 
@@ -77,16 +106,10 @@ def run_lora_training(args: argparse.Namespace) -> None:
 
     def encode(texts: list[str]) -> torch.Tensor:
         batch = tokenizer(
-            texts,
-            padding=True,
-            truncation=True,
-            max_length=512,
-            return_tensors="pt",
+            texts, padding=True, truncation=True, max_length=512, return_tensors="pt"
         ).to(device)
         out = model(**batch)
-        pooled = out.last_hidden_state[:, 0]
-        if args.mrl_dim and pooled.shape[-1] >= args.mrl_dim:
-            pooled = pooled[:, : args.mrl_dim]
+        pooled = _mean_pool(out.last_hidden_state, batch["attention_mask"])
         return F.normalize(pooled, p=2, dim=-1)
 
     model.train()
@@ -96,15 +119,15 @@ def run_lora_training(args: argparse.Namespace) -> None:
             batch_rows = train_rows[i : i + args.batch_size]
             queries = [f"task: search result | query: {r['query']}" for r in batch_rows]
             positives = [f"title: none | text: {r['positive_text']}" for r in batch_rows]
-            negatives = [
-                f"title: none | text: {r['hard_negative_texts'][0]}"
+            all_negs = [
+                f"title: none | text: {neg}"
                 for r in batch_rows
-                if r["hard_negative_texts"]
+                for neg in r["hard_negative_texts"]
             ]
 
             q_emb = encode(queries)
             p_emb = encode(positives)
-            cand_emb = torch.cat([p_emb, encode(negatives)], dim=0) if negatives else p_emb
+            cand_emb = torch.cat([p_emb, encode(all_negs)], dim=0) if all_negs else p_emb
 
             logits = (q_emb @ cand_emb.T) / args.temperature
             labels = torch.arange(len(batch_rows), device=device)

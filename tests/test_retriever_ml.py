@@ -28,14 +28,14 @@ def test_contrastive_adapter_improves_or_matches_base_retriever_metrics() -> Non
     train_examples, eval_examples = build_contrastive_dataset(CORPUS_PATH)
 
     base_retriever = EduRetriever(chunks)
-    base_metrics = evaluate_retriever(base_retriever, eval_examples, k=3)
+    base_metrics = evaluate_retriever(base_retriever, eval_examples, k=5)
     assert 0.0 <= base_metrics.recall_at_k <= 1.0
     assert 0.0 <= base_metrics.mrr <= 1.0
     assert 0.0 <= base_metrics.ndcg_at_k <= 1.0
 
-    adapter = MetricContrastiveAdapter.fit(train_examples, chunks, epochs=40)
+    adapter = MetricContrastiveAdapter.fit(train_examples, chunks, epochs=80)
     ft_retriever = EduRetriever(chunks, dense_embed_fn=adapter.embed_texts, dense_weight=0.7)
-    report = compare_retrievers(base_retriever, ft_retriever, eval_examples, k=3)
+    report = compare_retrievers(base_retriever, ft_retriever, eval_examples, k=5)
 
     assert report.ft.recall_at_k >= report.base.recall_at_k
     assert report.ft.mrr >= report.base.mrr

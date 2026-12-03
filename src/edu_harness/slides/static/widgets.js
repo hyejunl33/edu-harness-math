@@ -1,8 +1,9 @@
 /**
  * p5.js Interactive Manipulative Widgets for Elementary Math (Grades 1-2)
  * - ClockWidget: 1:12 gear-coupled hour & minute hands, 5-min color bands,
- *   digital clock hide/reveal, drag or button step controls, mission check.
- * - PatternWidget: shape/color, number, and clock sequence rule explorer.
+ *   digital clock hide/reveal, 정각/30분 presets, set_time & read_time missions.
+ * - PatternWidget: shape/color, number, and mini-clock sequence rule explorer
+ *   with independent per-slot answers.
  */
 
 const BAND_COLORS = [
@@ -92,6 +93,28 @@ function createClockSketch(containerId, config) {
       const row2 = document.createElement("div");
       row2.className = "widget-btn-row";
 
+      const oclockBtn = document.createElement("button");
+      oclockBtn.type = "button";
+      oclockBtn.className = "w-btn";
+      oclockBtn.textContent = "정각(3시)";
+      oclockBtn.onclick = () => {
+        totalMinutes = 3 * 60;
+        feedbackText = "";
+        updateStatusUI();
+      };
+      row2.appendChild(oclockBtn);
+
+      const halfBtn = document.createElement("button");
+      halfBtn.type = "button";
+      halfBtn.className = "w-btn";
+      halfBtn.textContent = "30분(3시 30분)";
+      halfBtn.onclick = () => {
+        totalMinutes = 3 * 60 + 30;
+        feedbackText = "";
+        updateStatusUI();
+      };
+      row2.appendChild(halfBtn);
+
       const bandBtn = document.createElement("button");
       bandBtn.type = "button";
       bandBtn.className = "w-btn secondary";
@@ -122,8 +145,11 @@ function createClockSketch(containerId, config) {
         gearBtn.textContent = gearCoupled ? "기어 연동 ON" : "기어 연동 OFF";
       };
       row2.appendChild(gearBtn);
+      host.appendChild(row2);
 
       if (config.interactive_mode === "set_time" && config.target_hour != null) {
+        const row3 = document.createElement("div");
+        row3.className = "widget-btn-row";
         const checkBtn = document.createElement("button");
         checkBtn.type = "button";
         checkBtn.className = "w-btn primary";
@@ -141,10 +167,47 @@ function createClockSketch(containerId, config) {
           }
           updateStatusUI();
         };
-        row2.appendChild(checkBtn);
+        row3.appendChild(checkBtn);
+        host.appendChild(row3);
+      } else if (config.interactive_mode === "read_time") {
+        const row3 = document.createElement("div");
+        row3.className = "widget-btn-row";
+        const hInput = document.createElement("input");
+        hInput.type = "number";
+        hInput.min = "1";
+        hInput.max = "12";
+        hInput.placeholder = "시";
+        hInput.style.width = "64px";
+        const mInput = document.createElement("input");
+        mInput.type = "number";
+        mInput.min = "0";
+        mInput.max = "59";
+        mInput.placeholder = "분";
+        mInput.style.width = "64px";
+        const readBtn = document.createElement("button");
+        readBtn.type = "button";
+        readBtn.className = "w-btn primary";
+        readBtn.textContent = "시각 읽기 확인";
+        readBtn.onclick = () => {
+          const { h, m } = formatTime(totalMinutes);
+          const ansH = Number(hInput.value);
+          const ansM = Number(mInput.value || 0);
+          if (ansH === h && ansM === m) {
+            feedbackOk = true;
+            feedbackText = `정답! ${h}시 ${m}분을 정확히 읽었어요.`;
+          } else {
+            feedbackOk = false;
+            feedbackText = "짧은바늘이 막 지난 숫자와 긴바늘의 5분 색띠를 다시 확인해 보세요.";
+          }
+          updateStatusUI();
+        };
+        row3.appendChild(hInput);
+        row3.appendChild(document.createTextNode("시 "));
+        row3.appendChild(mInput);
+        row3.appendChild(document.createTextNode("분 "));
+        row3.appendChild(readBtn);
+        host.appendChild(row3);
       }
-
-      host.appendChild(row2);
     }
 
     p.mousePressed = () => {
@@ -195,7 +258,6 @@ function createClockSketch(containerId, config) {
       p.push();
       p.translate(cx, cy);
 
-      // Optional 5-minute color bands (Concrete-to-Iconic scaffolding)
       if (showBands) {
         for (let i = 0; i < 12; i++) {
           const a1 = -p.HALF_PI + (i * p.TWO_PI) / 12;
@@ -210,13 +272,11 @@ function createClockSketch(containerId, config) {
         p.circle(0, 0, r * 1.92);
       }
 
-      // Inner white clock face for crisp numbers
       p.fill(255, 255, 255, showBands ? 215 : 255);
       p.stroke("#334155");
       p.strokeWeight(5);
       p.circle(0, 0, r * 1.56);
 
-      // 60 minute ticks
       for (let i = 0; i < 60; i++) {
         const ang = -p.HALF_PI + (i * p.TWO_PI) / 60;
         const isHour = i % 5 === 0;
@@ -232,7 +292,6 @@ function createClockSketch(containerId, config) {
         );
       }
 
-      // Hour numbers (1-12) and outer 5-min scaffolding labels
       p.textAlign(p.CENTER, p.CENTER);
       p.noStroke();
       for (let h = 1; h <= 12; h++) {
@@ -255,20 +314,17 @@ function createClockSketch(containerId, config) {
       const mins = norm % 60;
       const hours = norm / 60;
 
-      // Hour hand (short, red) — 1:12 gear ratio when coupled
       const hourAngle = -p.HALF_PI + ((gearCoupled ? hours : Math.floor(hours)) / 12) * p.TWO_PI;
       p.stroke("#EF4444");
       p.strokeWeight(9);
       p.strokeCap(p.ROUND);
       p.line(0, 0, Math.cos(hourAngle) * (r * 0.45), Math.sin(hourAngle) * (r * 0.45));
 
-      // Minute hand (long, blue)
       const minAngle = -p.HALF_PI + (mins / 60) * p.TWO_PI;
       p.stroke("#2563EB");
       p.strokeWeight(5);
       p.line(0, 0, Math.cos(minAngle) * (r * 0.72), Math.sin(minAngle) * (r * 0.72));
 
-      // Center pin
       p.fill("#0F172A");
       p.noStroke();
       p.circle(0, 0, 14);
@@ -279,13 +335,43 @@ function createClockSketch(containerId, config) {
 
 function createPatternSketch(containerId, config) {
   return new p5((p) => {
-    let selectedAnswer = null;
-    const hiddenSet = new Set(config.hidden_indices || []);
+    const hiddenIndices = config.hidden_indices || [];
+    const hiddenSet = new Set(hiddenIndices);
+    const selectedAnswers = {};
+    let activeSlotIdx = hiddenIndices.length > 0 ? hiddenIndices[0] : null;
 
-    function drawToken(token, x, y, size) {
+    function drawMiniClock(timeStr, x, y, size) {
+      const [hStr, mStr] = timeStr.split(":");
+      const h = Number(hStr) || 12;
+      const m = Number(mStr) || 0;
+      const r = size * 0.46;
+
+      p.fill("#FFFFFF");
+      p.stroke("#334155");
+      p.strokeWeight(2);
+      p.circle(x, y - 8, r * 2);
+
+      const hAng = -p.HALF_PI + (((h % 12) + m / 60) / 12) * p.TWO_PI;
+      const mAng = -p.HALF_PI + (m / 60) * p.TWO_PI;
+      p.stroke("#EF4444");
+      p.strokeWeight(3);
+      p.line(x, y - 8, x + Math.cos(hAng) * r * 0.5, y - 8 + Math.sin(hAng) * r * 0.5);
+      p.stroke("#2563EB");
+      p.strokeWeight(2);
+      p.line(x, y - 8, x + Math.cos(mAng) * r * 0.78, y - 8 + Math.sin(mAng) * r * 0.78);
+
+      p.fill("#0F172A");
+      p.noStroke();
+      p.textAlign(p.CENTER, p.CENTER);
+      p.textSize(12);
+      p.textStyle(p.BOLD);
+      p.text(timeStr, x, y + r + 8);
+    }
+
+    function drawToken(token, x, y, size, isActiveSlot) {
       if (token === "?") {
-        p.fill("#FEF3C7");
-        p.stroke("#F59E0B");
+        p.fill(isActiveSlot ? "#FDE68A" : "#FEF3C7");
+        p.stroke(isActiveSlot ? "#2563EB" : "#F59E0B");
         p.strokeWeight(3);
         p.rectMode(p.CENTER);
         p.rect(x, y, size, size, 10);
@@ -294,6 +380,11 @@ function createPatternSketch(containerId, config) {
         p.textAlign(p.CENTER, p.CENTER);
         p.textSize(24);
         p.text("?", x, y);
+        return;
+      }
+
+      if (config.pattern_type === "clock_sequence" && token.includes(":")) {
+        drawMiniClock(token, x, y, size);
         return;
       }
 
@@ -331,54 +422,83 @@ function createPatternSketch(containerId, config) {
     }
 
     p.setup = () => {
-      const canvas = p.createCanvas(520, 200);
+      const canvas = p.createCanvas(520, 210);
       canvas.parent(containerId);
       buildPatternControls();
     };
 
+    function evaluateSlots() {
+      const fb = document.getElementById(`${containerId}-status`);
+      const fbSpan = fb ? fb.querySelector("[data-feedback]") : null;
+      if (!fbSpan || hiddenIndices.length === 0) return;
+
+      const allFilled = hiddenIndices.every((idx) => selectedAnswers[idx] != null);
+      if (!allFilled) {
+        fbSpan.textContent = "빈칸을 모두 채운 뒤 규칙을 확인해 보세요.";
+        fbSpan.style.color = "#475569";
+        return;
+      }
+      const allCorrect = hiddenIndices.every((idx) => selectedAnswers[idx] === config.sequence[idx]);
+      if (allCorrect) {
+        fbSpan.textContent = "정답! 반복 마디와 변화 규칙을 정확히 찾았어요.";
+        fbSpan.style.color = "#059669";
+      } else {
+        fbSpan.textContent = "규칙이 어떻게 반복·변화하는지 앞의 순서를 다시 살펴볼까요?";
+        fbSpan.style.color = "#DC2626";
+      }
+    }
+
     function buildPatternControls() {
       const host = document.getElementById(`${containerId}-controls`);
-      const fb = document.getElementById(`${containerId}-status`);
       if (!host) return;
       host.innerHTML = "";
+
+      if (hiddenIndices.length > 1) {
+        const slotRow = document.createElement("div");
+        slotRow.className = "widget-btn-row";
+        hiddenIndices.forEach((slotIdx, order) => {
+          const sBtn = document.createElement("button");
+          sBtn.type = "button";
+          sBtn.className = "w-btn secondary";
+          sBtn.textContent = `빈칸 ${order + 1} 선택`;
+          sBtn.onclick = () => { activeSlotIdx = slotIdx; };
+          slotRow.appendChild(sBtn);
+        });
+        host.appendChild(slotRow);
+      }
+
+      const optRow = document.createElement("div");
+      optRow.className = "widget-btn-row";
       (config.options || []).forEach((opt) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "w-btn";
         btn.textContent = opt;
         btn.onclick = () => {
-          selectedAnswer = opt;
-          const firstHidden = (config.hidden_indices || [])[0];
-          const expected = firstHidden != null ? config.sequence[firstHidden] : null;
-          if (fb) {
-            const fbSpan = fb.querySelector("[data-feedback]");
-            if (fbSpan) {
-              if (expected && opt === expected) {
-                fbSpan.textContent = "정답! 규칙 마디를 잘 찾았어요.";
-                fbSpan.style.color = "#059669";
-              } else {
-                fbSpan.textContent = "규칙이 어떻게 반복되는지 앞의 순서를 다시 살펴볼까요?";
-                fbSpan.style.color = "#DC2626";
-              }
-            }
+          if (activeSlotIdx != null) {
+            selectedAnswers[activeSlotIdx] = opt;
+            const nextUnfilled = hiddenIndices.find((idx) => selectedAnswers[idx] == null);
+            if (nextUnfilled != null) activeSlotIdx = nextUnfilled;
           }
+          evaluateSlots();
         };
-        host.appendChild(btn);
+        optRow.appendChild(btn);
       });
+      host.appendChild(optRow);
     }
 
     p.draw = () => {
       p.background("#F8FAFC");
       const items = config.sequence || [];
       const n = Math.max(items.length, 1);
-      const spacing = Math.min(82, (p.width - 40) / n);
+      const spacing = Math.min(88, (p.width - 40) / n);
       const startX = (p.width - spacing * (n - 1)) / 2;
       const cy = p.height / 2;
 
       items.forEach((item, idx) => {
         const x = startX + idx * spacing;
-        const token = hiddenSet.has(idx) ? (selectedAnswer || "?") : item;
-        drawToken(token, x, cy, Math.min(54, spacing * 0.72));
+        const token = hiddenSet.has(idx) ? (selectedAnswers[idx] || "?") : item;
+        drawToken(token, x, cy, Math.min(58, spacing * 0.76), idx === activeSlotIdx);
       });
     };
   });
