@@ -469,11 +469,18 @@ function createPatternSketch(containerId, config) {
 
       const optRow = document.createElement("div");
       optRow.className = "widget-btn-row";
+      const labelMap = {
+        "circle:red": "빨강 ●",
+        "square:blue": "파랑 ■",
+        "triangle:yellow": "노랑 ▲",
+        "circle:green": "초록 ●",
+        "square:purple": "보라 ■"
+      };
       (config.options || []).forEach((opt) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "w-btn";
-        btn.textContent = opt;
+        btn.textContent = labelMap[opt] || opt;
         btn.onclick = () => {
           if (activeSlotIdx != null) {
             selectedAnswers[activeSlotIdx] = opt;
@@ -538,7 +545,10 @@ window.initSlidePlayer = function initSlidePlayer(deckData) {
 
     canvasHost.innerHTML = "";
     controlsHost.innerHTML = "";
-    statusHost.innerHTML = '<span data-digital class="digital-pill"></span><span data-feedback class="feedback-msg"></span>';
+    const isClock = slide.p5_widget && slide.p5_widget.widget_type === "clock";
+    statusHost.innerHTML = isClock
+      ? '<span data-digital class="digital-pill"></span><span data-feedback class="feedback-msg"></span>'
+      : '<span data-feedback class="feedback-msg"></span>';
 
     if (slide.p5_widget) {
       widgetBox.style.display = "flex";
