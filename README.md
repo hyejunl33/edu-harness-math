@@ -53,4 +53,4 @@ python -m edu_harness.ml.train_critic_qlora \
 - Docker Space 생성 후 본 레포지토리(`Dockerfile`, `requirements.txt`)를 그대로 푸시하면 포트 `7860`에서 자동 서빙됩니다.
 - 선택적으로 `OPENAI_API_KEY` 환경변수를 설정하면 실시간 LLM 생성 모드로 동작하며, 미설정 시에도 RAG 근거 기반 `GroundedPedagogicalSynthesizer`로 전체 하네스와 p5.js 슬라이드를 시연할 수 있습니다.
 
-자세한 기획은 [docs/PRD.md](docs/PRD.md) 참고.
+자세한 기획은 [docs/PRD.md](docs/PRD.md), 현재 구현 현황 및 Mac mini 연동·배포 계획은 [docs/DEPLOYMENT_PLAN.md](docs/DEPLOYMENT_PLAN.md) 참고.
