@@ -6,6 +6,7 @@ venv/
 .env
 .pytest_cache/
 data/raw/*.pdf
+data/processed/
 models/checkpoints/
 *.gguf
 *.safetensors
