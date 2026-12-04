@@ -1,0 +1,69 @@
+{
+  "runtime": {
+    "retriever_backend": "mac_remote_embeddinggemma2_lora:http://192.168.0.71:8095",
+    "critic_backend": "mac_remote_qwen3_mlx_lora:http://192.168.0.71:8095",
+    "generator_backend": "grounded_pedagogical_synthesizer",
+    "corpus_total": 48,
+    "aihub_71855_count": 12,
+    "llm_base_url": "local-synthesizer",
+    "mac_ml_url": "http://192.168.0.71:8095"
+  },
+  "exp1_retriever": {
+    "base": {
+      "k": 5,
+      "recall_at_k": 0.75,
+      "mrr": 0.6562,
+      "ndcg_at_k": 0.6788,
+      "num_queries": 8
+    },
+    "ft": {
+      "k": 5,
+      "recall_at_k": 1.0,
+      "mrr": 0.9375,
+      "ndcg_at_k": 0.9539,
+      "num_queries": 8
+    }
+  },
+  "exp2_critic": {
+    "backend": "mac_remote_qwen3_mlx_lora:http://192.168.0.71:8095",
+    "num_examples": 12,
+    "exemplar_mean": 4.85,
+    "flawed_mean": 1.93,
+    "margin": 2.92
+  },
+  "exp3_three_way": {
+    "zero_shot": {
+      "system_name": "Zero-shot LLM",
+      "avg_overall_score": 1.75,
+      "avg_developmental_score": 1,
+      "avg_eis_score": 1,
+      "avg_format_score": 2,
+      "hwp_pass_rate": 0.0,
+      "critic_pass_rate": 0.0
+    },
+    "base_rag": {
+      "system_name": "Base RAG (No Critic)",
+      "avg_overall_score": 4.25,
+      "avg_developmental_score": 5,
+      "avg_eis_score": 5,
+      "avg_format_score": 2,
+      "hwp_pass_rate": 0.0,
+      "critic_pass_rate": 0.0
+    },
+    "harness": {
+      "system_name": "FT-RAG + FT-Critic Harness",
+      "avg_overall_score": 5.0,
+      "avg_developmental_score": 5,
+      "avg_eis_score": 5,
+      "avg_format_score": 5,
+      "hwp_pass_rate": 1.0,
+      "critic_pass_rate": 1.0
+    },
+    "num_scenarios": 4
+  },
+  "exp4_latency_ms": {
+    "rag_retrieval_ms": 246.87,
+    "harness_e2e_ms": 7640.59,
+    "refine_iterations": 2
+  }
+}
