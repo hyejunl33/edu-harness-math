@@ -274,17 +274,19 @@ fi
 stage "Mac mini 로컬 LLM & FT 어댑터 환경변수 설정"
 say "리눅스 FastAPI 앱이 Mac mini의 MLX 추론 서버(포트 8080)를 호출하도록 .env를 기록합니다."
 if [[ -n "${MAC_LAN_IP:-}" ]]; then
+  write_env EDU_MAC_ML_URL "http://${MAC_LAN_IP}:8090"
   write_env OPENAI_BASE_URL "http://${MAC_LAN_IP}:8080/v1"
   write_env OPENAI_API_KEY "local-mac-mini"
   write_env OPENAI_MODEL "mlx-community/Qwen3-4B-Instruct-4bit"
 fi
-step "Mac mini에 SSH 접속 후 아래 명령으로 FT 및 로컬 LLM 서버를 실행하세요:"
+step "Mac mini에 SSH 접속 후 아래 명령으로 FT 및 원격 ML/LLM 서버를 실행하세요 (리눅스 노트북 메모리 0MB 사용):"
 note "  ssh mac-mini"
 note "  git clone https://github.com/hyejunl33/edu-harness-math.git && cd edu-harness-math"
 note "  python3 -m venv .venv && source .venv/bin/activate && pip install -e '.[dev,ml]' mlx-lm"
 note "  python -m edu_harness.ml.train_retriever_lora --epochs 8"
 note "  python -m edu_harness.ml.train_critic_qlora --export-only --export-mlx-dir data/processed/mlx"
 note "  python -m mlx_lm.lora --model mlx-community/Qwen3-4B-Instruct-4bit --train --data data/processed/mlx --iters 200 --adapter-path models/checkpoints/critic-mlx"
+note "  EDU_RETRIEVER_ADAPTER=models/checkpoints/retriever-lora EDU_CRITIC_ADAPTER=models/checkpoints/critic-qlora uvicorn edu_harness.ml.mac_model_server:app --host 0.0.0.0 --port 8090 &"
 note "  python -m mlx_lm.server --model mlx-community/Qwen3-4B-Instruct-4bit --host 0.0.0.0 --port 8080"
 pause "위 안내를 확인했으면 Enter를 누르세요"
 

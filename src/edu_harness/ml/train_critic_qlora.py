@@ -22,6 +22,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--use-4bit", action="store_true", help="Enable 4-bit NF4 QLoRA on CUDA")
     parser.add_argument("--export-only", action="store_true")
     parser.add_argument("--export-mlx-dir", default="", help="Export train/valid JSONL for Apple Silicon mlx-lm")
+    parser.add_argument("--allow-cpu-train", action="store_true", help="Override CPU OOM safety guard")
     return parser.parse_args()
 
 
@@ -98,6 +99,11 @@ def run_critic_qlora(args: argparse.Namespace) -> None:
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, Trainer, TrainingArguments
 
     device, dtype = detect_torch_device_and_dtype()
+    if device == "cpu" and not args.allow_cpu_train:
+        raise RuntimeError(
+            "CPU-only device detected. Run QLoRA/MLX fine-tuning on Mac mini (32GB) or CUDA GPU "
+            "to avoid OOM crashes (pass --allow-cpu-train to override)."
+        )
     tokenizer = AutoTokenizer.from_pretrained(args.model_name)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token

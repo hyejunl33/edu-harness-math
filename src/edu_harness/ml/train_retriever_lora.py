@@ -32,6 +32,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--batch-size", type=int, default=4)
     parser.add_argument("--temperature", type=float, default=0.05)
     parser.add_argument("--export-only", action="store_true", help="Only export JSONL triples")
+    parser.add_argument("--allow-cpu-train", action="store_true", help="Override CPU OOM safety guard")
     return parser.parse_args()
 
 
@@ -86,6 +87,11 @@ def run_lora_training(args: argparse.Namespace) -> None:
     from transformers import AutoModel, AutoTokenizer
 
     device, dtype = detect_torch_device_and_dtype()
+    if device == "cpu" and not args.allow_cpu_train:
+        raise RuntimeError(
+            "CPU-only device detected. Run LoRA fine-tuning on Mac mini (MPS 32GB) or CUDA GPU "
+            "to avoid OOM crashes (pass --allow-cpu-train to override)."
+        )
     tokenizer = AutoTokenizer.from_pretrained(args.model_name)
     base_model = AutoModel.from_pretrained(args.model_name, torch_dtype=dtype)
 

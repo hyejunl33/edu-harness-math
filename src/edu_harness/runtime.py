@@ -1,4 +1,4 @@
-"""Shared runtime factory with automatic Mac mini / HF adapter & LLM endpoint binding."""
+"""Shared runtime factory prioritizing remote Mac mini HTTP ML offload (zero local model RAM)."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from pathlib import Path
 
 from edu_harness.harness.orchestrator import LessonHarness
 from edu_harness.ml.critic_model import PedagogicalCritic
+from edu_harness.ml.remote_clients import RemoteCriticClient, RemoteEmbedderClient
 from edu_harness.ml.retriever_dataset import build_contrastive_dataset
 from edu_harness.ml.retriever_eval import MetricContrastiveAdapter
 from edu_harness.rag.retriever import CorpusChunk, EduRetriever, load_combined_corpus
@@ -17,7 +18,7 @@ _DEFAULT_AIHUB = Path(__file__).resolve().parents[2] / "data" / "corpus" / "aihu
 
 @dataclass(frozen=True)
 class EduRuntime:
-    """Bundled runtime components ready for inference, Mac mini FT adapters, and benchmarking."""
+    """Bundled runtime components ready for remote Mac mini inference or local lightweight dev."""
 
     chunks: list[CorpusChunk]
     base_retriever: EduRetriever
@@ -36,6 +37,7 @@ class EduRuntime:
             "corpus_total": len(self.chunks),
             "aihub_71855_count": sum(1 for c in self.chunks if c.category == "aihub_71855"),
             "llm_base_url": os.getenv("OPENAI_BASE_URL", "") or "local-synthesizer",
+            "mac_ml_url": os.getenv("EDU_MAC_ML_URL", "") or "off",
         }
 
 
@@ -45,19 +47,23 @@ def build_edu_runtime(
     epochs: int = 80,
     max_iterations: int = 3,
 ) -> EduRuntime:
-    """Construct Base Retriever, FT Retriever (LoRA or InfoNCE), Critic, and LessonHarness.
+    """Construct runtime with zero-RAM remote Mac mini offload when EDU_MAC_ML_URL is set.
 
-    Environment variables for Mac mini / GPU fine-tuned checkpoints:
-    - EDU_RETRIEVER_ADAPTER: path to PEFT LoRA retriever adapter directory
-    - EDU_RETRIEVER_BASE_MODEL: base HF model id (default: google/embeddinggemma-2)
-    - EDU_CRITIC_ADAPTER: path to QLoRA/LoRA critic adapter directory
-    - OPENAI_API_KEY / OPENAI_BASE_URL / OPENAI_MODEL: live or Mac mini MLX/Ollama LLM server
+    Offload priority (prevents OOM on non-GPU dev laptops):
+    1. EDU_MAC_ML_URL (e.g. http://192.168.0.15:8090): calls Mac mini ML worker via HTTP.
+    2. EDU_RETRIEVER_ADAPTER / EDU_CRITIC_ADAPTER: local GPU/MPS checkpoints (use on Mac mini).
+    3. Lightweight CPU NumPy/scikit-learn dev surrogate (<20MB RAM).
     """
     chunks = load_combined_corpus(corpus_path, aihub_path)
     base_retriever = EduRetriever(chunks)
 
+    mac_ml_url = os.getenv("EDU_MAC_ML_URL", "").strip()
     ret_adapter_dir = os.getenv("EDU_RETRIEVER_ADAPTER", "").strip()
-    if ret_adapter_dir and Path(ret_adapter_dir).exists():
+    if mac_ml_url:
+        remote_emb = RemoteEmbedderClient(mac_ml_url)
+        ft_retriever = EduRetriever(chunks, dense_embed_fn=remote_emb.embed_texts, dense_weight=0.75)
+        retriever_backend = f"mac_remote:{mac_ml_url}"
+    elif ret_adapter_dir and Path(ret_adapter_dir).exists():
         from edu_harness.ml.train_retriever_lora import LoRARetrieverEmbedder
 
         ret_base = os.getenv("EDU_RETRIEVER_BASE_MODEL", "google/embeddinggemma-2")
@@ -71,7 +77,11 @@ def build_edu_runtime(
         retriever_backend = "cpu_infonce_adapter"
 
     critic_adapter_dir = os.getenv("EDU_CRITIC_ADAPTER", "").strip()
-    if critic_adapter_dir and Path(critic_adapter_dir).exists():
+    if mac_ml_url:
+        critic = PedagogicalCritic.fit_from_dataset()
+        critic._qlora_backend = RemoteCriticClient(mac_ml_url)
+        critic_backend = f"mac_remote_critic:{mac_ml_url}"
+    elif critic_adapter_dir and Path(critic_adapter_dir).exists():
         critic = PedagogicalCritic.fit_from_dataset(qlora_adapter_dir=critic_adapter_dir)
         critic_backend = f"qlora:{Path(critic_adapter_dir).name}"
     else:
