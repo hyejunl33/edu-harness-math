@@ -16,6 +16,12 @@ def test_health_and_homepage() -> None:
     assert "EduHarness" in home.text
     assert "시계 보기와 규칙 찾기" in home.text
 
+    status = client.get("/api/status")
+    assert status.status_code == 200
+    st = status.json()
+    assert st["corpus_total"] >= 28
+    assert st["aihub_71855_count"] == 8
+
 
 def test_generate_lesson_and_slides_endpoint() -> None:
     client = TestClient(create_app())

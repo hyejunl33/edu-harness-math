@@ -18,9 +18,10 @@ def test_load_corpus_has_pedagogy_curriculum_and_guide_entries() -> None:
 
 def test_aihub_71855_loader_parses_standards_and_qa() -> None:
     aihub_chunks = load_aihub_71855_chunks(AIHUB_PATH)
-    assert len(aihub_chunks) == 4
+    assert len(aihub_chunks) == 8
     assert all(c.trust_tier == "T2_AIHub_71855" for c in aihub_chunks)
     assert any("[2수03-01]" in c.text for c in aihub_chunks)
+    assert any("[2수03-02]" in c.text for c in aihub_chunks)
 
 
 def test_retriever_strategy_summary_and_diversity() -> None:

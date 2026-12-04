@@ -66,3 +66,17 @@
 - **백엔드**: Python + FastAPI (`/api/generate`, `/api/lesson-plan/pdf`, `/api/benchmark`)
 - **프론트엔드**: 4-Tab 교사용 워크스페이스 (3D/2D 슬라이드 플레이어 · HWP 양식 미리보기 & A4 PDF 다운로드 · 3-Stage RAG 신뢰도/근거 추적 · ML 정량 벤치마크)
 - **배포 및 확장 로드맵**: GitHub (`hyejunl33/edu-harness-math`) + Docker/Hugging Face Spaces 배포 준비 완료. Mac mini(32GB)에서 `google/embeddinggemma-2` 및 `Qwen3-4B` 실제 가중치 FT 후 HF Spaces 최종 배포([DEPLOYMENT_PLAN.md](DEPLOYMENT_PLAN.md)).
+
+---
+
+## 5. 참고문헌 (AI · ML 핵심 문헌)
+1. Lewis, P., et al. (2020). *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks*. NeurIPS 2020.
+2. Oord, A. v. d., Li, Y., & Vinyals, O. (2018). *Representation Learning with Contrastive Predictive Coding (InfoNCE)*. arXiv:1807.03748.
+3. Hu, E. J., et al. (2022). *LoRA: Low-Rank Adaptation of Large Language Models*. ICLR 2022.
+4. Dettmers, T., et al. (2023). *QLoRA: Efficient Finetuning of Quantized LLMs*. NeurIPS 2023.
+5. Kusupati, A., et al. (2022). *Matryoshka Representation Learning*. NeurIPS 2022.
+6. Madaan, A., et al. (2023). *Self-Refine: Iterative Refinement with Self-Feedback*. NeurIPS 2023.
+7. Google DeepMind (2026). *EmbeddingGemma 2 (`google/embeddinggemma-2`) Multimodal Embedding Model Card*. Hugging Face Hub.
+8. Qwen Team (2025). *Qwen3 Technical Report (`Qwen/Qwen3-4B-Instruct`)*. arXiv:2505.09388.
+9. AI-Hub (NIA). *교과 단계별 교과 데이터 (`dataSetSn=71855`)*. https://www.aihub.or.kr/aihubdata/data/view.do?dataSetSn=71855
+

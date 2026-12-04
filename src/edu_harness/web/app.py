@@ -37,6 +37,11 @@ def create_app(corpus_path: Path | None = None) -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    @application.get("/api/status")
+    def runtime_status() -> dict[str, object]:
+        runtime = _get_runtime(target_corpus)
+        return runtime.status_dict()
+
     @application.get("/", response_class=HTMLResponse)
     def index() -> str:
         return index_html

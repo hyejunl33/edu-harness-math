@@ -69,8 +69,12 @@ class LessonHarness:
             self.generator: DraftGeneratorProtocol = draft_generator
         else:
             api_key = os.getenv("OPENAI_API_KEY", "").strip()
+            base_url = os.getenv("OPENAI_BASE_URL", "").strip() or None
+            model_name = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
             self.generator = (
-                OpenAICompatibleDraftGenerator(api_key=api_key)
+                OpenAICompatibleDraftGenerator(
+                    api_key=api_key, model=model_name, base_url=base_url
+                )
                 if api_key
                 else GroundedPedagogicalSynthesizer(simulate_imperfect_draft=True)
             )

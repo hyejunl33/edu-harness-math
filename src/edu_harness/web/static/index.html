@@ -3,141 +3,474 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EduHarness Math · 초등 1~2학년 배움중심수업안(PDF) & 3D/2D p5.js 슬라이드</title>
+  <title>EduHarness Studio · AI Lesson &amp; 3D/2D Manipulative Agent</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: 'Pretendard', -apple-system, sans-serif; background: #F1F5F9; color: #0F172A; }
-    header {
-      background: #0F172A; color: #F8FAFC; padding: 18px 28px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    :root {
+      --bg-canvas: #FAF9F6;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F4F3EE;
+      --bg-dark: #141413;
+      --border: rgba(24, 24, 27, 0.09);
+      --border-strong: rgba(24, 24, 27, 0.16);
+      --ink: #18181B;
+      --ink-2: #52525B;
+      --ink-3: #71717A;
+      --accent: #C96442;
+      --accent-soft: #FDF1EC;
+      --indigo: #4F46E5;
+      --indigo-soft: #EEF2FF;
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
+      --shadow-md: 0 10px 30px -10px rgba(24, 24, 27, 0.08), 0 1px 3px rgba(24, 24, 27, 0.04);
     }
-    header h1 { margin: 0; font-size: 20px; }
-    header p { margin: 4px 0 0; font-size: 13px; color: #94A3B8; }
-    .container {
-      display: grid; grid-template-columns: 360px 1fr; gap: 20px;
-      max-width: 1480px; margin: 20px auto; padding: 0 20px;
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
     }
-    @media (max-width: 980px) { .container { grid-template-columns: 1fr; } }
-    .panel {
-      background: #FFFFFF; border-radius: 14px; padding: 20px;
-      border: 1px solid #E2E8F0; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+
+    /* Top Minimal Studio Bar (Linear + Claude aesthetic) */
+    .topbar {
+      height: 56px;
+      padding: 0 20px;
+      background: rgba(250, 249, 246, 0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+      z-index: 20;
     }
-    label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 6px; color: #334155; }
-    input, select, textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 8px;
-      font-size: 14px; font-family: inherit;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    .btn {
-      width: 100%; margin-top: 12px; padding: 11px; border: none; border-radius: 10px;
-      background: #2563EB; color: white; font-weight: 700; font-size: 14px; cursor: pointer;
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: linear-gradient(135deg, #18181B 0%, #3F3F46 100%);
+      color: #FAF9F6; display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 13px; font-weight: 600;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.16);
     }
-    .btn.pdf { background: #059669; margin-top: 8px; }
-    .btn.secondary { background: #0F172A; margin-top: 8px; }
-    .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .brand-title { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-sub {
+      font-size: 12px; color: var(--ink-3); font-weight: 500;
+      padding-left: 10px; border-left: 1px solid var(--border-strong);
+    }
+
+    .runtime-strip {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 11px; color: var(--ink-2);
+    }
+    .pulse-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .btn-ghost {
+      padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border-strong);
+      background: var(--bg-surface); color: var(--ink); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-ghost:hover { background: var(--bg-subtle); border-color: rgba(24,24,27,0.25); }
+    .btn-accent {
+      padding: 7px 14px; border-radius: 9px; border: 1px solid transparent;
+      background: var(--ink); color: #FAF9F6; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-accent:hover { background: #27272A; transform: translateY(-0.5px); }
+    .btn-pdf {
+      background: var(--accent); color: #fff;
+    }
+    .btn-pdf:hover { background: #B55434; }
+
+    /* Split-Pane Claude Artifacts Workspace */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 416px 1fr;
+      min-height: 0;
+    }
+    @media (max-width: 1080px) {
+      body { overflow: auto; }
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    /* Left Pane: Agent Prompt & Harness Timeline */
+    .left-pane {
+      border-right: 1px solid var(--border);
+      background: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 18px 18px 24px;
+      gap: 16px;
+    }
+    .composer-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .composer-card:focus-within {
+      border-color: rgba(201, 100, 66, 0.5);
+      box-shadow: 0 0 0 3px rgba(201, 100, 66, 0.08), var(--shadow-sm);
+    }
+    .section-eyebrow {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--ink-3); margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .preset-chip {
-      padding: 6px 10px; border-radius: 999px; border: 1px solid #BFDBFE;
-      background: #EFF6FF; color: #1E40AF; font-size: 12px; font-weight: 600; cursor: pointer;
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg-subtle); color: var(--ink-2); font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
     }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid #E2E8F0; padding-bottom: 12px; margin-bottom: 16px; }
-    .tab-btn {
-      padding: 8px 14px; border-radius: 8px; border: 1px solid #CBD5E1;
-      background: #F8FAFC; font-weight: 700; cursor: pointer;
+    .preset-chip:hover, .preset-chip.active {
+      background: var(--accent-soft); color: var(--accent); border-color: rgba(201,100,66,0.35);
     }
-    .tab-btn.active { background: #2563EB; color: white; border-color: #2563EB; }
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
-    iframe { width: 100%; height: 670px; border: 1px solid #CBD5E1; border-radius: 12px; background: #0F172A; }
-    iframe.hwp-preview { background: #FFFFFF; height: 700px; }
-    pre {
-      background: #0F172A; color: #E2E8F0; padding: 16px; border-radius: 10px;
-      overflow-x: auto; white-space: pre-wrap; line-height: 1.55; font-size: 13px;
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 10px; }
+    .field label {
+      display: block; font-size: 11.5px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px;
     }
-    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .metric-card { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; }
-    .metric-card strong { display: block; font-size: 22px; color: #2563EB; }
-    .rag-item { border-left: 4px solid #2563EB; background: #F8FAFC; padding: 10px 14px; border-radius: 6px; margin-bottom: 10px; }
-    .strategy-box { background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 10px; padding: 14px; margin-bottom: 16px; font-size: 13px; line-height: 1.6; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #DBEAFE; color: #1E40AF; margin-right: 4px; }
-    .badge.tier { background: #DCFCE7; color: #166534; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 8px 10px; border-radius: 9px;
+      border: 1px solid var(--border-strong); background: var(--bg-canvas);
+      color: var(--ink); font-size: 13px; font-family: var(--font-sans);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none; border-color: var(--accent); background: #fff;
+    }
+    .run-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px;
+    }
+    .btn-run {
+      flex: 1; padding: 10px 14px; border-radius: 10px; border: none;
+      background: var(--ink); color: #FAF9F6; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: all 0.15s ease;
+    }
+    .btn-run:hover { background: #27272A; }
+    .btn-run:disabled { opacity: 0.6; cursor: wait; }
+    .kbd {
+      font-family: var(--font-mono); font-size: 10.5px; padding: 2px 5px;
+      border-radius: 4px; background: rgba(255,255,255,0.14); color: #E4E4E7;
+    }
+
+    /* Agent Execution Timeline (Linear + Perplexity style) */
+    .timeline-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .step-item {
+      position: relative;
+      padding-left: 24px;
+    }
+    .step-item::before {
+      content: ""; position: absolute; left: 7px; top: 20px; bottom: -14px;
+      width: 1.5px; background: var(--border-strong);
+    }
+    .step-item:last-child::before { display: none; }
+    .step-dot {
+      position: absolute; left: 0; top: 3px; width: 15px; height: 15px;
+      border-radius: 50%; background: var(--emerald-soft); border: 2px solid var(--emerald);
+    }
+    .step-dot.refine { background: var(--amber-soft); border-color: var(--amber); }
+    .step-title {
+      font-size: 12.5px; font-weight: 700; color: var(--ink);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .step-meta { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+    .step-desc { font-size: 12.5px; color: var(--ink-2); margin-top: 4px; line-height: 1.5; }
+
+    /* Perplexity-style Inline Citation Chips */
+    .citation-strip { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .cite-chip {
+      padding: 3px 8px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--bg-subtle); color: var(--ink-2); font-size: 11px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .cite-chip:hover { background: var(--indigo-soft); color: var(--indigo); border-color: rgba(79,70,229,0.3); }
+    .cite-chip.aihub { background: #F5F3FF; color: #6D28D9; border-color: rgba(109,40,217,0.22); }
+
+    /* Right Pane: Claude Artifacts Viewport */
+    .right-pane {
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 14px 18px 18px;
+      gap: 12px;
+    }
+    .artifact-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .segmented {
+      display: inline-flex;
+      background: rgba(24, 24, 27, 0.055);
+      padding: 3px;
+      border-radius: 11px;
+      gap: 2px;
+    }
+    .seg-btn {
+      padding: 7px 14px; border-radius: 8px; border: none; background: transparent;
+      color: var(--ink-2); font-size: 12.5px; font-weight: 600; cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .seg-btn.active {
+      background: var(--bg-surface); color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .artifact-frame {
+      flex: 1;
+      min-height: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .tab-pane { display: none; flex: 1; min-height: 0; overflow-y: auto; }
+    .tab-pane.active { display: flex; flex-direction: column; }
+    iframe.artifact-iframe {
+      width: 100%; height: 100%; min-height: 620px; border: none; background: #0f172a;
+    }
+    iframe.hwp-iframe { background: #ffffff; }
+
+    /* Rich Trace & Benchmark Panels */
+    .pane-pad { padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-card {
+      background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
+    .kpi-val {
+      font-family: var(--font-mono); font-size: 24px; font-weight: 600;
+      color: var(--ink); margin-top: 4px;
+    }
+    .kpi-sub { font-size: 11.5px; color: var(--emerald); font-weight: 600; margin-top: 2px; }
+
+    .strategy-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 900px) { .strategy-grid { grid-template-columns: 1fr; } }
+    .strategy-card {
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .strategy-num {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .strategy-text { font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+
+    .rag-card {
+      background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .rag-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+    }
+    .pill-t1 { background: var(--emerald-soft); color: var(--emerald); }
+    .pill-t2 { background: var(--indigo-soft); color: var(--indigo); }
+    .pill-score { background: var(--bg-surface); border: 1px solid var(--border); color: var(--ink-2); }
+
+    /* Visual Bar Chart for ML Benchmarks */
+    .bench-row {
+      display: grid; grid-template-columns: 190px 1fr 70px; align-items: center; gap: 12px;
+      padding: 8px 0; border-bottom: 1px solid var(--border);
+    }
+    .bench-bar-bg { height: 10px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+    .bench-bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+    .bench-num { font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; text-align: right; }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>EduHarness Math · 초등 1~2학년 교육론·AI-Hub 71855 RAG + HWP PDF & 3D/2D p5.js 에이전트</h1>
-      <p>검증된 교육론·2022 교육과정·AI-Hub 71855 3단계 리랭킹 · HWP 규범 하네스(PDF 출력) · 1440×900 파스텔 3D/2D 슬라이드</p>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">EH</div>
+      <span class="brand-title">EduHarness Studio</span>
+      <span class="brand-sub">초등 1~2학년 수학 · FT-RAG &amp; Critic Harness</span>
     </div>
-    <span class="badge" style="background:#10B981;color:#ECFDF5;">Prototype v0.2</span>
+
+    <div class="runtime-strip" id="runtime-strip">
+      <span class="status-pill"><span class="pulse-dot"></span>Loading runtime...</span>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn-ghost" type="button" onclick="openFullscreenSlides()">⛶ 슬라이드 전체화면</button>
+      <button class="btn-accent btn-pdf" id="pdf-btn" type="button" onclick="downloadPdf()">↓ HWP 양식 PDF</button>
+    </div>
   </header>
 
-  <div class="container">
-    <aside class="panel">
-      <div class="preset-row">
-        <button class="preset-chip" type="button" onclick="applyPreset('clock')">예시1: 몇 시 몇 분(3D 기어+경계)</button>
-        <button class="preset-chip" type="button" onclick="applyPreset('pattern')">예시2: 규칙 찾기(3D 블록+시각)</button>
+  <main class="workspace">
+    <!-- Left Console: Lesson Composer + Live Harness Timeline -->
+    <aside class="left-pane">
+      <div class="composer-card">
+        <div class="section-eyebrow">
+          <span>Lesson Specification</span>
+          <span style="font-family:var(--font-mono);font-size:10.5px;">2022 개정 · 초등 수학</span>
+        </div>
+
+        <div class="preset-row">
+          <button class="preset-chip active" id="chip-clock" type="button" onclick="applyPreset('clock')">🕒 몇 시 몇 분 (3D 기어 · 시침 경계)</button>
+          <button class="preset-chip" id="chip-pattern" type="button" onclick="applyPreset('pattern')">🧩 규칙 찾기 (3D 블록 · 시각 규칙)</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>학년</label>
+            <select id="grade"><option value="1">1학년</option><option value="2" selected>2학년</option></select>
+          </div>
+          <div class="field">
+            <label>p5.js 교구 모드</label>
+            <select id="widget_focus">
+              <option value="auto" selected>자동 선택</option>
+              <option value="clock">3D/2D 기어 시계</option>
+              <option value="pattern">3D/2D 패턴 블록</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>단원</label>
+          <input id="unit" value="시계 보기와 규칙 찾기" />
+        </div>
+
+        <div class="field">
+          <label>배움 주제</label>
+          <input id="topic" value="몇 시 몇 분을 알고 시계로 나타내기" />
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>차시</label>
+            <input id="lesson_number" value="2/6" />
+          </div>
+          <div class="field">
+            <label>교과서 쪽수</label>
+            <input id="textbook_pages" value="94~97쪽" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>집중 교정 오개념</label>
+          <textarea id="focus_misconception" rows="2">2시 55분을 3시 55분으로 잘못 읽는 시침 경계 오류</textarea>
+        </div>
+
+        <div class="run-row">
+          <button class="btn-run" id="run-btn" type="button" onclick="runHarness()">
+            <span>하네스 실행 · 수업안 &amp; 3D 슬라이드 생성</span>
+            <span class="kbd">⌘↵</span>
+          </button>
+        </div>
       </div>
-      <label>학년</label>
-      <select id="grade"><option value="1">1학년</option><option value="2" selected>2학년</option></select>
 
-      <label>단원</label>
-      <input id="unit" value="시계 보기와 규칙 찾기" />
-
-      <label>배움 주제</label>
-      <input id="topic" value="몇 시 몇 분을 알고 시계로 나타내기" />
-
-      <label>차시 / 교과서 쪽수</label>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <input id="lesson_number" value="2/6" />
-        <input id="textbook_pages" value="94~97쪽" />
+      <!-- Agent Execution Trace Timeline -->
+      <div class="timeline-card">
+        <div class="section-eyebrow">
+          <span>Harness Execution Trace</span>
+          <span id="latency-badge" style="font-family:var(--font-mono);color:var(--emerald);">—</span>
+        </div>
+        <div id="agent-timeline">
+          <div class="step-desc">하네스 실행 대기 중...</div>
+        </div>
       </div>
-
-      <label>핵심 교정 오개념</label>
-      <textarea id="focus_misconception" rows="2">2시 55분을 3시 55분으로 잘못 읽는 시침 경계 오류</textarea>
-
-      <label>p5.js 교구 위젯</label>
-      <select id="widget_focus">
-        <option value="auto" selected>자동 선택</option>
-        <option value="clock">3D/2D 기어 연동 모형시계</option>
-        <option value="pattern">3D/2D 규칙 찾기 패턴 블록</option>
-      </select>
-
-      <button class="btn" id="run-btn" type="button" onclick="runHarness()">하네스 실행 (수업안 + 3D/2D 슬라이드 생성)</button>
-      <button class="btn pdf" id="pdf-btn" type="button" onclick="downloadPdf()">HWP 양식 배움중심수업안 PDF 다운로드</button>
-      <button class="btn secondary" type="button" onclick="openHtmlPopup(latestSlidesHtml)">수업 발표 슬라이드 새 창 전체화면 열기</button>
-      <button class="btn secondary" type="button" onclick="loadBenchmarks()">3-Way ML 벤치마크 조회</button>
     </aside>
 
-    <section class="panel">
-      <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('slides', this)">1. 3D/2D p5.js 수업 발표자료</button>
-        <button class="tab-btn" onclick="switchTab('plan-hwp', this)">2. HWP 양식 수업안 미리보기 (PDF 원본)</button>
-        <button class="tab-btn" onclick="switchTab('trace', this)">3. 교육론·AI-Hub 71855 & Retrieval 전략</button>
-        <button class="tab-btn" onclick="switchTab('bench', this)">4. ML 정량 벤치마크</button>
+    <!-- Right Workspace: Claude Artifacts Split Frame -->
+    <section class="right-pane">
+      <div class="artifact-toolbar">
+        <div class="segmented">
+          <button class="seg-btn active" onclick="switchTab('slides', this)">3D/2D p5.js 슬라이드</button>
+          <button class="seg-btn" onclick="switchTab('plan-hwp', this)">HWP 양식 수업안 (A4)</button>
+          <button class="seg-btn" onclick="switchTab('trace', this)">3-Stage RAG · Critic 상세</button>
+          <button class="seg-btn" onclick="switchTab('bench', this); loadBenchmarks();">ML 정량 벤치마크</button>
+        </div>
+        <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--ink-3);" id="artifact-meta">
+          Artifact Ready
+        </div>
       </div>
 
-      <div id="tab-slides" class="tab-pane active">
-        <iframe id="slides-frame" title="p5.js 3D/2D Interactive Slides"></iframe>
-      </div>
-      <div id="tab-plan-hwp" class="tab-pane">
-        <iframe id="hwp-frame" class="hwp-preview" title="HWP Format Lesson Plan Preview"></iframe>
-      </div>
-      <div id="tab-trace" class="tab-pane">
-        <div id="critic-cards" class="card-grid"></div>
-        <h3>3-Stage 교육론·AI-Hub 71855 Retrieval 전략</h3>
-        <div id="strategy-box" class="strategy-box"></div>
-        <h3>검색된 근거 문헌 (Provenance & Trust Tier)</h3>
-        <div id="rag-list"></div>
-        <h3>HWP 규범 · Critic Refinement 루프 로그</h3>
-        <div id="trace-list"></div>
-      </div>
-      <div id="tab-bench" class="tab-pane">
-        <pre id="bench-md">왼쪽 '3-Way ML 벤치마크 조회' 버튼을 눌러 정량 비교 결과를 확인하세요.</pre>
+      <div class="artifact-frame">
+        <div id="tab-slides" class="tab-pane active">
+          <iframe id="slides-frame" class="artifact-iframe" title="p5.js 3D/2D Interactive Slides"></iframe>
+        </div>
+
+        <div id="tab-plan-hwp" class="tab-pane">
+          <iframe id="hwp-frame" class="artifact-iframe hwp-iframe" title="HWP Format Lesson Plan Preview"></iframe>
+        </div>
+
+        <div id="tab-trace" class="tab-pane">
+          <div class="pane-pad">
+            <div class="kpi-grid" id="critic-cards"></div>
+            <div>
+              <div class="section-eyebrow">3-Stage Provenance Retrieval Pipeline</div>
+              <div class="strategy-grid" id="strategy-grid"></div>
+            </div>
+            <div>
+              <div class="section-eyebrow">Retrieved Evidence (Trust Tier &amp; Hybrid Score)</div>
+              <div id="rag-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-bench" class="tab-pane">
+          <div class="pane-pad" id="bench-visual">
+            <div class="step-desc">벤치마크 데이터를 불러오는 중...</div>
+          </div>
+        </div>
       </div>
     </section>
-  </div>
+  </main>
 
   <script>
     let latestSlidesHtml = "";
+    let benchLoaded = false;
 
     function collectPayload() {
       return {
@@ -152,6 +485,8 @@
     }
 
     function applyPreset(kind) {
+      document.getElementById("chip-clock").classList.toggle("active", kind === "clock");
+      document.getElementById("chip-pattern").classList.toggle("active", kind === "pattern");
       if (kind === "clock") {
         document.getElementById("grade").value = "2";
         document.getElementById("topic").value = "몇 시 몇 분을 알고 시계로 나타내기";
@@ -170,15 +505,32 @@
 
     function switchTab(name, btn) {
       document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
-      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".seg-btn").forEach(el => el.classList.remove("active"));
       document.getElementById("tab-" + name).classList.add("active");
-      btn.classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    function jumpToTrace() {
+      switchTab("trace", document.querySelectorAll(".seg-btn")[2]);
+    }
+
+    async function loadStatus() {
+      try {
+        const res = await fetch("/api/status");
+        const st = await res.json();
+        document.getElementById("runtime-strip").innerHTML = `
+          <span class="status-pill"><span class="pulse-dot"></span>Retriever: ${st.retriever_backend}</span>
+          <span class="status-pill">Critic: ${st.critic_backend}</span>
+          <span class="status-pill">Corpus: ${st.corpus_total}건 (AI-Hub ${st.aihub_71855_count})</span>
+        `;
+      } catch (_) {}
     }
 
     async function runHarness() {
       const btn = document.getElementById("run-btn");
-      btn.textContent = "하네스 실행 중...";
       btn.disabled = true;
+      btn.innerHTML = "<span>하네스 실행 중... (RAG → Critic → Render)</span>";
+      const t0 = performance.now();
       try {
         const res = await fetch("/api/generate", {
           method: "POST",
@@ -186,48 +538,83 @@
           body: JSON.stringify(collectPayload()),
         });
         const data = await res.json();
+        const elapsed = Math.round(performance.now() - t0);
+        document.getElementById("latency-badge").textContent = `${elapsed} ms`;
+
         latestSlidesHtml = data.slides_html;
         document.getElementById("slides-frame").srcdoc = latestSlidesHtml;
         document.getElementById("hwp-frame").srcdoc = data.lesson_plan_html;
+        document.getElementById("artifact-meta").textContent =
+          `${data.slide_deck.slides.length} Slides · HWP 40분 · Critic ${data.critic_evaluation.overall_score}/5.0`;
 
+        // Render Left Timeline
+        const chipsHtml = data.retrieved_chunks.map((r, i) => {
+          const isAihub = r.chunk.category === "aihub_71855";
+          return `<button type="button" class="cite-chip ${isAihub ? "aihub" : ""}" onclick="jumpToTrace()">[${i + 1}] ${isAihub ? "AI-Hub 71855" : r.chunk.source.slice(0, 14)}</button>`;
+        }).join("");
+
+        const traceSteps = data.trace.map(t => `
+          <div class="step-item">
+            <span class="step-dot ${t.critic_eval.passed ? "" : "refine"}"></span>
+            <div class="step-title">
+              <span>Critic Iter ${t.iteration} · ${t.action === "draft_generate" ? "초안 감사" : "HWP·EIS 교정 완료"}</span>
+              <span class="step-meta">${t.critic_eval.overall_score}/5.0 ${t.critic_eval.passed ? "PASS" : "REFINE"}</span>
+            </div>
+            <div class="step-desc">${t.critic_eval.feedback[0] || ""}</div>
+          </div>
+        `).join("");
+
+        document.getElementById("agent-timeline").innerHTML = `
+          <div class="step-item">
+            <span class="step-dot"></span>
+            <div class="step-title"><span>1. LessonPlanner</span><span class="step-meta">EIS 3단계</span></div>
+            <div class="step-desc">E: ${data.outline.enactive_goal}<br/>I: ${data.outline.iconic_goal}</div>
+          </div>
+          <div class="step-item">
+            <span class="step-dot"></span>
+            <div class="step-title"><span>2. 3-Stage FT-RAG</span><span class="step-meta">${data.retrieved_chunks.length} chunks</span></div>
+            <div class="citation-strip">${chipsHtml}</div>
+          </div>
+          ${traceSteps}
+          <div class="step-item">
+            <span class="step-dot"></span>
+            <div class="step-title"><span>Artifact Compiled</span><span class="step-meta">3D/2D + PDF</span></div>
+            <div class="step-desc">HWP 배움중심수업안 및 ${data.slide_deck.slides.length}장 파스텔 발표자료 렌더링 완료</div>
+          </div>
+        `;
+
+        // Render Trace Tab Details
         const ev = data.critic_evaluation;
         document.getElementById("critic-cards").innerHTML = `
-          <div class="metric-card"><span>총점 (5.0)</span><strong>${ev.overall_score}</strong></div>
-          <div class="metric-card"><span>구체적 조작기 적합성</span><strong>${ev.scores.developmental_appropriateness}/5</strong></div>
-          <div class="metric-card"><span>브루너 EIS 흐름</span><strong>${ev.scores.eis_progression}/5</strong></div>
-          <div class="metric-card"><span>HWP 규범 준수</span><strong>${ev.scores.lesson_format_compliance}/5</strong></div>
+          <div class="kpi-card"><div class="kpi-label">Critic 종합 점수</div><div class="kpi-val">${ev.overall_score} / 5.0</div><div class="kpi-sub">${ev.passed ? "PASS · 현장 배포 가능" : "REFINE"}</div></div>
+          <div class="kpi-card"><div class="kpi-label">구체적 조작기 적합성</div><div class="kpi-val">${ev.scores.developmental_appropriateness} / 5</div><div class="kpi-sub">추상 공식 선행 차단</div></div>
+          <div class="kpi-card"><div class="kpi-label">EIS 표상 전개</div><div class="kpi-val">${ev.scores.eis_progression} / 5</div><div class="kpi-sub">3D→2D→기호 정합</div></div>
+          <div class="kpi-card"><div class="kpi-label">HWP 규범 준수</div><div class="kpi-val">${ev.scores.lesson_format_compliance} / 5</div><div class="kpi-sub">발문 17개 · 판서 3등분</div></div>
         `;
 
         const st = data.retrieval_strategy;
-        const breakdown = Object.entries(st.corpus_breakdown).map(([k, v]) => `${k}: ${v}건`).join(" | ");
-        document.getElementById("strategy-box").innerHTML = `
-          <div><strong>1단계 (Metadata Gate):</strong> ${st.stage_1_gate}</div>
-          <div><strong>2단계 (Hybrid Scoring):</strong> ${st.stage_2_hybrid}</div>
-          <div><strong>3단계 (Provenance Rerank):</strong> ${st.stage_3_rerank}</div>
-          <div><strong>코퍼스 구성:</strong> ${breakdown}</div>
+        document.getElementById("strategy-grid").innerHTML = `
+          <div class="strategy-card"><div class="strategy-num">STAGE 01 · METADATA GATE</div><div class="strategy-text">${st.stage_1_gate}</div></div>
+          <div class="strategy-card"><div class="strategy-num">STAGE 02 · HYBRID SCORING</div><div class="strategy-text">${st.stage_2_hybrid}</div></div>
+          <div class="strategy-card"><div class="strategy-num">STAGE 03 · TRUST RERANK</div><div class="strategy-text">${st.stage_3_rerank}</div></div>
         `;
 
-        document.getElementById("rag-list").innerHTML = data.retrieved_chunks.map(r => `
-          <div class="rag-item">
-            <span class="badge tier">${r.chunk.trust_tier} (${r.chunk.trust_score})</span>
-            <span class="badge">${r.chunk.category} · ${r.chunk.eis}</span>
-            <strong>${r.chunk.source}</strong>
-            <span style="font-size:12px;color:#475569;">[Total ${r.score.toFixed(3)} | Dense ${r.dense_score.toFixed(3)} | Lex ${r.lexical_score.toFixed(3)}]</span>
-            <div style="margin-top:4px;">${r.chunk.text}</div>
-            <div style="font-size:12px;color:#64748b;margin-top:4px;">출처: ${r.chunk.citation}</div>
-          </div>
-        `).join("");
-
-        document.getElementById("trace-list").innerHTML = data.trace.map(t => `
-          <div class="rag-item">
-            <span class="badge">Iter ${t.iteration} · ${t.action}</span>
-            <strong>점수 ${t.critic_eval.overall_score} (${t.critic_eval.passed ? "PASS" : "REFINE"})</strong>
-            <div>${t.critic_eval.feedback.join(" / ")}</div>
+        document.getElementById("rag-list").innerHTML = data.retrieved_chunks.map((r, i) => `
+          <div class="rag-card">
+            <div class="rag-head">
+              <div>
+                <span class="pill ${r.chunk.trust_tier.startsWith("T1") ? "pill-t1" : "pill-t2"}">[${i + 1}] ${r.chunk.trust_tier} (${r.chunk.trust_score})</span>
+                <strong style="font-size:13.5px;margin-left:6px;">${r.chunk.source}</strong>
+              </div>
+              <span class="pill pill-score">Score ${r.score.toFixed(3)} · Dense ${r.dense_score.toFixed(3)} · Lex ${r.lexical_score.toFixed(3)}</span>
+            </div>
+            <div style="font-size:13px;color:var(--ink-2);line-height:1.55;">${r.chunk.text}</div>
+            <div style="font-size:11.5px;color:var(--ink-3);">출처: ${r.chunk.citation}</div>
           </div>
         `).join("");
       } finally {
-        btn.textContent = "하네스 실행 (수업안 + 3D/2D 슬라이드 생성)";
         btn.disabled = false;
+        btn.innerHTML = '<span>하네스 실행 · 수업안 &amp; 3D 슬라이드 생성</span><span class="kbd">⌘↵</span>';
       }
     }
 
@@ -249,34 +636,69 @@
         a.click();
         URL.revokeObjectURL(url);
       } finally {
-        btn.textContent = "HWP 양식 배움중심수업안 PDF 다운로드";
+        btn.textContent = "↓ HWP 양식 PDF";
         btn.disabled = false;
       }
     }
 
-    function openHtmlPopup(htmlText) {
-      if (!htmlText) return;
+    function openFullscreenSlides() {
+      if (!latestSlidesHtml) return;
       const win = window.open("", "_blank");
       if (win) {
         win.document.open();
-        win.document.write(htmlText);
+        win.document.write(latestSlidesHtml);
         win.document.close();
       }
     }
 
     async function loadBenchmarks() {
+      if (benchLoaded) return;
       const res = await fetch("/api/benchmark");
       const data = await res.json();
-      document.getElementById("bench-md").textContent =
-        "### 1. Retriever Contrastive FT (Held-out Eval, K=5)\n" +
-        `Base Recall@5: ${data.retriever.base.recall_at_k}, MRR: ${data.retriever.base.mrr}, nDCG@5: ${data.retriever.base.ndcg_at_k}\n` +
-        `FT   Recall@5: ${data.retriever.ft.recall_at_k}, MRR: ${data.retriever.ft.mrr}, nDCG@5: ${data.retriever.ft.ndcg_at_k}\n\n` +
-        "### 2. 3-Way Lesson Harness Benchmark\n" +
-        data.harness_3way_markdown;
-      document.querySelectorAll(".tab-btn")[3].click();
+      const rb = data.retriever.base;
+      const rf = data.retriever.ft;
+      const tw = data.harness_3way;
+
+      function barRow(label, val, maxVal, color) {
+        const pct = Math.min(100, (val / maxVal) * 100);
+        return `
+          <div class="bench-row">
+            <span style="font-size:13px;font-weight:600;">${label}</span>
+            <div class="bench-bar-bg"><div class="bench-bar-fill" style="width:${pct}%;background:${color};"></div></div>
+            <span class="bench-num">${val.toFixed ? val.toFixed(3) : val}</span>
+          </div>`;
+      }
+
+      document.getElementById("bench-visual").innerHTML = `
+        <div>
+          <div class="section-eyebrow">Experiment 1 · Retriever Contrastive FT (Held-out, K=5)</div>
+          ${barRow("Base Lexical · Recall@5", rb.recall_at_k, 1, "#94A3B8")}
+          ${barRow("Contrastive FT · Recall@5", rf.recall_at_k, 1, "#4F46E5")}
+          ${barRow("Base Lexical · MRR", rb.mrr, 1, "#94A3B8")}
+          ${barRow("Contrastive FT · MRR", rf.mrr, 1, "#059669")}
+          ${barRow("Base Lexical · nDCG@5", rb.ndcg_at_k, 1, "#94A3B8")}
+          ${barRow("Contrastive FT · nDCG@5", rf.ndcg_at_k, 1, "#C96442")}
+        </div>
+        <div>
+          <div class="section-eyebrow">Experiment 3 · 3-Way Lesson Harness Ablation (5.0 Scale)</div>
+          ${barRow("Zero-shot LLM (HWP 0%)", tw.zero_shot.avg_overall_score, 5, "#EF4444")}
+          ${barRow("Base RAG No Critic (HWP 0%)", tw.base_rag.avg_overall_score, 5, "#F59E0B")}
+          ${barRow("FT-RAG + FT-Critic Harness (HWP 100%)", tw.harness.avg_overall_score, 5, "#059669")}
+        </div>
+      `;
+      benchLoaded = true;
     }
 
-    window.addEventListener("DOMContentLoaded", runHarness);
+    window.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        e.preventDefault();
+        runHarness();
+      }
+    });
+    window.addEventListener("DOMContentLoaded", () => {
+      loadStatus();
+      runHarness();
+    });
   </script>
 </body>
 </html>
