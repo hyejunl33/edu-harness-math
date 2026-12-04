@@ -153,11 +153,43 @@ class PedagogicalCritic:
     def evaluate(self, plan: LessonPlanSchema) -> CriticEvaluation:
         """Score a LessonPlanSchema across 4 pedagogical axes and emit actionable repairs."""
         serialized = lesson_plan_to_critic_text(plan)
+        audit = plan.audit_rules()
         if self._qlora_backend is not None:
-            return self._qlora_backend.score(serialized)  # type: ignore[no-any-return]
+            ev: CriticEvaluation = self._qlora_backend.score(serialized)  # type: ignore[assignment]
+            fmt_score = ev.scores.lesson_format_compliance
+            feedback = list(ev.feedback)
+            passed = ev.passed
+            if not audit.passed:
+                fmt_score = min(fmt_score, 2)
+                passed = False
+                for w in audit.warnings:
+                    if w not in feedback:
+                        feedback.append(w)
+            scores = CriticScores(
+                curriculum_alignment=ev.scores.curriculum_alignment,
+                developmental_appropriateness=ev.scores.developmental_appropriateness,
+                eis_progression=ev.scores.eis_progression,
+                lesson_format_compliance=fmt_score,
+            )
+            overall = round(
+                (
+                    scores.curriculum_alignment
+                    + scores.developmental_appropriateness
+                    + scores.eis_progression
+                    + scores.lesson_format_compliance
+                )
+                / 4.0,
+                2,
+            )
+            return CriticEvaluation(
+                scores=scores,
+                overall_score=overall,
+                passed=passed and overall >= self.pass_threshold and audit.passed,
+                feedback=feedback,
+                model_source=f"{ev.model_source}+hwp_audit",
+            )
 
         x = self._vectorizer.transform([serialized])
-        audit = plan.audit_rules()
 
         raw_curr = float(self._regressors["curriculum_alignment"].predict(x)[0])
         raw_dev = float(self._regressors["developmental_appropriateness"].predict(x)[0])

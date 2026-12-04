@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -13,9 +14,36 @@ from edu_harness.ml.retriever_dataset import build_contrastive_dataset
 from edu_harness.ml.retriever_eval import MetricContrastiveAdapter
 from edu_harness.rag.retriever import CorpusChunk, EduRetriever, load_combined_corpus
 
-_CORPUS_DIR = Path(__file__).resolve().parents[2] / "data" / "corpus"
+_PROJECT_ROOT = Path(__file__).resolve().parents[2]
+_CORPUS_DIR = _PROJECT_ROOT / "data" / "corpus"
 _DEFAULT_AIHUB = _CORPUS_DIR / "aihub_71855_math_sample.json"
 _DEFAULT_MULTISUBJECT = _CORPUS_DIR / "curriculum_multisubject_2022.jsonl"
+
+
+def _autoload_dotenv() -> None:
+    """Load project-root .env into os.environ (without overwriting explicit env vars)."""
+    if os.getenv("EDU_DISABLE_DOTENV") == "1":
+        return
+    env_file = _PROJECT_ROOT / ".env"
+    if not env_file.exists():
+        return
+    for raw in env_file.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k = k.strip()
+        v = v.strip().strip('"').strip("'")
+        if k and v:
+            os.environ.setdefault(k, v)
+
+
+def _mac_worker_reachable(url: str) -> bool:
+    try:
+        with urllib.request.urlopen(f"{url.rstrip('/')}/health", timeout=2) as resp:
+            return resp.status == 200
+    except Exception:
+        return False
 
 
 @dataclass(frozen=True)
@@ -56,16 +84,18 @@ def build_edu_runtime(
     2. EDU_RETRIEVER_ADAPTER / EDU_CRITIC_ADAPTER: local GPU/MPS checkpoints (use on Mac mini).
     3. Lightweight CPU NumPy/scikit-learn dev surrogate (<20MB RAM).
     """
+    _autoload_dotenv()
     extra_paths = [_DEFAULT_MULTISUBJECT] if _DEFAULT_MULTISUBJECT.exists() else []
     chunks = load_combined_corpus(corpus_path, aihub_path, extra_jsonl_paths=extra_paths)
     base_retriever = EduRetriever(chunks)
 
     mac_ml_url = os.getenv("EDU_MAC_ML_URL", "").strip()
+    mac_online = bool(mac_ml_url and _mac_worker_reachable(mac_ml_url))
     ret_adapter_dir = os.getenv("EDU_RETRIEVER_ADAPTER", "").strip()
-    if mac_ml_url:
+    if mac_online:
         remote_emb = RemoteEmbedderClient(mac_ml_url)
         ft_retriever = EduRetriever(chunks, dense_embed_fn=remote_emb.embed_texts, dense_weight=0.75)
-        retriever_backend = f"mac_remote:{mac_ml_url}"
+        retriever_backend = f"mac_remote_embeddinggemma2_lora:{mac_ml_url}"
     elif ret_adapter_dir and Path(ret_adapter_dir).exists():
         from edu_harness.ml.train_retriever_lora import LoRARetrieverEmbedder
 
@@ -80,10 +110,10 @@ def build_edu_runtime(
         retriever_backend = "cpu_infonce_adapter"
 
     critic_adapter_dir = os.getenv("EDU_CRITIC_ADAPTER", "").strip()
-    if mac_ml_url:
+    if mac_online:
         critic = PedagogicalCritic.fit_from_dataset()
         critic._qlora_backend = RemoteCriticClient(mac_ml_url)
-        critic_backend = f"mac_remote_critic:{mac_ml_url}"
+        critic_backend = f"mac_remote_qwen3_mlx_lora:{mac_ml_url}"
     elif critic_adapter_dir and Path(critic_adapter_dir).exists():
         critic = PedagogicalCritic.fit_from_dataset(qlora_adapter_dir=critic_adapter_dir)
         critic_backend = f"qlora:{Path(critic_adapter_dir).name}"
