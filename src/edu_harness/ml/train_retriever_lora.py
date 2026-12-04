@@ -46,6 +46,20 @@ def _mean_pool(last_hidden_state, attention_mask):
     return summed / counts
 
 
+def _load_hf_model_and_tokenizer(model_name: str, dtype):
+    """Load AutoTokenizer/AutoModel with automatic local-cache fallback for gated repos."""
+    from transformers import AutoModel, AutoTokenizer
+
+    try:
+        tok = AutoTokenizer.from_pretrained(model_name)
+        mdl = AutoModel.from_pretrained(model_name, torch_dtype=dtype)
+        return tok, mdl
+    except Exception:
+        tok = AutoTokenizer.from_pretrained(model_name, local_files_only=True)
+        mdl = AutoModel.from_pretrained(model_name, torch_dtype=dtype, local_files_only=True)
+        return tok, mdl
+
+
 class LoRARetrieverEmbedder:
     """Inference wrapper for a fine-tuned PEFT LoRA retriever checkpoint."""
 
@@ -55,7 +69,10 @@ class LoRARetrieverEmbedder:
 
         self.device, dtype = detect_torch_device_and_dtype()
         self.tokenizer = AutoTokenizer.from_pretrained(str(adapter_dir))
-        base = AutoModel.from_pretrained(base_model_name, torch_dtype=dtype)
+        try:
+            base = AutoModel.from_pretrained(base_model_name, torch_dtype=dtype)
+        except Exception:
+            base = AutoModel.from_pretrained(base_model_name, torch_dtype=dtype, local_files_only=True)
         self.model = PeftModel.from_pretrained(base, str(adapter_dir)).to(self.device)
         self.model.eval()
 
@@ -92,8 +109,7 @@ def run_lora_training(args: argparse.Namespace) -> None:
             "CPU-only device detected. Run LoRA fine-tuning on Mac mini (MPS 32GB) or CUDA GPU "
             "to avoid OOM crashes (pass --allow-cpu-train to override)."
         )
-    tokenizer = AutoTokenizer.from_pretrained(args.model_name)
-    base_model = AutoModel.from_pretrained(args.model_name, torch_dtype=dtype)
+    tokenizer, base_model = _load_hf_model_and_tokenizer(args.model_name, dtype)
 
     lora_cfg = LoraConfig(
         task_type=TaskType.FEATURE_EXTRACTION,
