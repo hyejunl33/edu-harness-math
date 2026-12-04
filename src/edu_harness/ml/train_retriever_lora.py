@@ -52,11 +52,11 @@ def _load_hf_model_and_tokenizer(model_name: str, dtype):
 
     try:
         tok = AutoTokenizer.from_pretrained(model_name)
-        mdl = AutoModel.from_pretrained(model_name, torch_dtype=dtype)
+        mdl = AutoModel.from_pretrained(model_name, dtype=dtype)
         return tok, mdl
     except Exception:
         tok = AutoTokenizer.from_pretrained(model_name, local_files_only=True)
-        mdl = AutoModel.from_pretrained(model_name, torch_dtype=dtype, local_files_only=True)
+        mdl = AutoModel.from_pretrained(model_name, dtype=dtype, local_files_only=True)
         return tok, mdl
 
 
@@ -70,9 +70,9 @@ class LoRARetrieverEmbedder:
         self.device, dtype = detect_torch_device_and_dtype()
         self.tokenizer = AutoTokenizer.from_pretrained(str(adapter_dir))
         try:
-            base = AutoModel.from_pretrained(base_model_name, torch_dtype=dtype)
+            base = AutoModel.from_pretrained(base_model_name, dtype=dtype)
         except Exception:
-            base = AutoModel.from_pretrained(base_model_name, torch_dtype=dtype, local_files_only=True)
+            base = AutoModel.from_pretrained(base_model_name, dtype=dtype, local_files_only=True)
         self.model = PeftModel.from_pretrained(base, str(adapter_dir)).to(self.device)
         self.model.eval()
 
@@ -111,12 +111,21 @@ def run_lora_training(args: argparse.Namespace) -> None:
         )
     tokenizer, base_model = _load_hf_model_and_tokenizer(args.model_name, dtype)
 
+    # Target only text-backbone torch.nn.Linear attention projections (skips Gemma4ClippableLinear in vision/audio towers)
+    linear_targets = [
+        name
+        for name, mod in base_model.named_modules()
+        if isinstance(mod, torch.nn.Linear)
+        and "vision_tower" not in name
+        and "audio_tower" not in name
+        and name.split(".")[-1] in {"q_proj", "k_proj", "v_proj", "o_proj"}
+    ]
     lora_cfg = LoraConfig(
         task_type=TaskType.FEATURE_EXTRACTION,
         r=16,
         lora_alpha=32,
         lora_dropout=0.05,
-        target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
+        target_modules=linear_targets or ["q_proj", "k_proj", "v_proj", "o_proj"],
     )
     model = get_peft_model(base_model, lora_cfg).to(device)
     model.print_trainable_parameters()

@@ -12,5 +12,5 @@ def detect_torch_device_and_dtype() -> tuple[str, Any]:
     if torch.cuda.is_available():
         return "cuda", torch.bfloat16
     if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
-        return "mps", torch.float16
+        return "mps", torch.bfloat16
     return "cpu", torch.float32
