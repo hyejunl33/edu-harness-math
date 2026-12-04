@@ -24,13 +24,17 @@ class CorpusChunk:
     stage: str
     eis: str
     text: str
+    subject: str = "수학"
     trust_tier: str = "T2_Teacher_Guide"
     trust_score: float = 0.9
     citation: str = ""
 
     def to_document_text(self) -> str:
         """Render chunk with structured pedagogical & provenance metadata for indexing."""
-        return f"[{self.source} | {self.trust_tier} | {self.unit} | {self.stage} | {self.eis}] {self.text}"
+        return (
+            f"[{self.subject} | {self.source} | {self.trust_tier} | "
+            f"{self.unit} | {self.grade} | {self.stage} | {self.eis}] {self.text}"
+        )
 
 
 @dataclass(frozen=True)
@@ -120,13 +124,23 @@ def load_corpus(jsonl_path: str | Path) -> list[CorpusChunk]:
 def load_combined_corpus(
     pedagogy_jsonl: str | Path,
     aihub_json: str | Path | None = None,
+    extra_jsonl_paths: Sequence[str | Path] | None = None,
 ) -> list[CorpusChunk]:
-    """Load pedagogy/curriculum JSONL merged with AI-Hub 71855 textbook/QA JSON."""
+    """Load pedagogy/curriculum JSONL merged with multi-subject 2022 curriculum & AI-Hub 71855."""
     chunks = load_corpus(pedagogy_jsonl)
+    existing_ids = {c.id for c in chunks}
+
+    for extra_path in extra_jsonl_paths or ():
+        p = Path(extra_path)
+        if p.exists():
+            for ec in load_corpus(p):
+                if ec.id not in existing_ids:
+                    chunks.append(ec)
+                    existing_ids.add(ec.id)
+
     if aihub_json is not None and Path(aihub_json).exists():
         from edu_harness.rag.aihub_71855 import load_aihub_71855_chunks
 
-        existing_ids = {c.id for c in chunks}
         for ac in load_aihub_71855_chunks(aihub_json):
             if ac.id not in existing_ids:
                 chunks.append(ac)
@@ -204,6 +218,7 @@ class EduRetriever:
         self,
         query: str,
         top_k: int = 5,
+        subject: str | None = None,
         unit: str | None = None,
         categories: Iterable[str] | None = None,
         stage: str | None = None,
@@ -226,6 +241,10 @@ class EduRetriever:
         for idx, chunk in enumerate(self.chunks):
             if cat_set is not None and chunk.category not in cat_set:
                 continue
+            if subject is not None and chunk.subject not in {subject, "공통"}:
+                # Keep universal HWP lesson format & pedagogy chunks accessible across all subjects
+                if chunk.category not in {"lesson_format", "pedagogy"} or chunk.unit != "공통":
+                    continue
             if unit is not None:
                 allowed = {unit} | ({"공통"} if include_common_unit else set())
                 if chunk.unit not in allowed:
@@ -243,9 +262,11 @@ class EduRetriever:
                 den_s = 0.0
                 base_s = lex_s
 
+            # Subject alignment bonus so subject-specific 2022 curriculum outranks unrelated subjects
+            subj_boost = 1.18 if (subject is not None and chunk.subject == subject) else 1.0
             # Trust tier factor keeps relevance primary while favoring T1/T2 verified sources on close ties
-            final_s = base_s * (0.9 + 0.1 * chunk.trust_score)
-            rationale = f"{chunk.trust_tier} (신뢰도 {chunk.trust_score:.2f}) · EIS:{chunk.eis}"
+            final_s = base_s * subj_boost * (0.9 + 0.1 * chunk.trust_score)
+            rationale = f"{chunk.subject} · {chunk.trust_tier} (신뢰도 {chunk.trust_score:.2f}) · EIS:{chunk.eis}"
             pool.append(
                 RetrievalResult(
                     chunk=chunk,

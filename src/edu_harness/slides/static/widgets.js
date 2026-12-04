@@ -707,11 +707,306 @@ function createPatternSketch(containerId, config) {
   });
 }
 
+function createConcept3DSketch(containerId, config) {
+  return new p5((p) => {
+    const nodes = config.nodes || [];
+    let selectedIdx = 0;
+    let autoSpin = config.auto_spin !== false;
+    let spinY = 0.35;
+    let tiltX = -0.22;
+
+    function updateStatus() {
+      const box = document.getElementById(`${containerId}-status`);
+      if (!box) return;
+      const fb = box.querySelector("[data-feedback]");
+      const active = nodes[selectedIdx];
+      if (fb && active) {
+        fb.innerHTML = `<span style="color:#be185d;">● [${active.label}]</span> <span style="color:#0f172a;">${active.detail}</span>`;
+      }
+    }
+
+    function buildControls() {
+      const host = document.getElementById(`${containerId}-controls`);
+      if (!host) return;
+      host.innerHTML = "";
+      const row = document.createElement("div");
+      row.className = "widget-btn-row";
+
+      nodes.forEach((n, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = idx === selectedIdx ? "w-btn primary" : "w-btn";
+        btn.textContent = `${idx + 1}. ${n.label}`;
+        btn.onclick = () => {
+          selectedIdx = idx;
+          buildControls();
+          updateStatus();
+        };
+        row.appendChild(btn);
+      });
+
+      const spinBtn = document.createElement("button");
+      spinBtn.type = "button";
+      spinBtn.className = "w-btn secondary";
+      spinBtn.textContent = autoSpin ? "3D 회전 정지" : "3D 자동 회전";
+      spinBtn.onclick = () => {
+        autoSpin = !autoSpin;
+        spinBtn.textContent = autoSpin ? "3D 회전 정지" : "3D 자동 회전";
+      };
+      row.appendChild(spinBtn);
+      host.appendChild(row);
+    }
+
+    p.setup = () => {
+      const canvas = p.createCanvas(480, 390, p.WEBGL);
+      canvas.parent(containerId);
+      buildControls();
+      updateStatus();
+    };
+
+    p.mouseDragged = () => {
+      if (p.mouseX >= 0 && p.mouseX <= p.width && p.mouseY >= 0 && p.mouseY <= p.height) {
+        spinY += (p.mouseX - p.pmouseX) * 0.012;
+        tiltX = p.constrain(tiltX + (p.mouseY - p.pmouseY) * 0.008, -0.9, 0.9);
+      }
+    };
+
+    p.draw = () => {
+      p.background("#FFF7F9");
+      p.ambientLight(165);
+      p.directionalLight(255, 250, 252, 0.35, 0.45, -1);
+      p.pointLight(229, 110, 148, -140, -100, 180);
+      p.pointLight(99, 91, 255, 140, 110, 160);
+
+      if (autoSpin) spinY += 0.009;
+      p.rotateX(tiltX);
+      p.rotateY(spinY);
+
+      // Orbit rings
+      p.push();
+      p.noFill();
+      p.stroke(229, 110, 148, 95);
+      p.strokeWeight(1.8);
+      p.rotateX(p.HALF_PI * 0.85);
+      p.torus(118, 1.4, 36, 8);
+      p.pop();
+
+      p.push();
+      p.noFill();
+      p.stroke(99, 91, 255, 70);
+      p.strokeWeight(1.4);
+      p.rotateX(p.HALF_PI * 0.35);
+      p.rotateZ(0.45);
+      p.torus(124, 1.1, 36, 8);
+      p.pop();
+
+      // Central core prism (octahedron-like rotated box)
+      p.push();
+      p.rotateY(-spinY * 1.4);
+      p.rotateX(p.frameCount * 0.01);
+      p.noStroke();
+      p.specularMaterial(229, 110, 148);
+      p.shininess(40);
+      p.box(44);
+      p.pop();
+
+      // Orbiting concept nodes with connecting beams
+      const count = Math.max(nodes.length, 1);
+      const radius = 118;
+      nodes.forEach((node, idx) => {
+        const angle = (idx * p.TWO_PI) / count;
+        const x = Math.cos(angle) * radius;
+        const z = Math.sin(angle) * radius;
+        const y = Math.sin(p.frameCount * 0.03 + idx * 1.4) * 20;
+        const isSel = idx === selectedIdx;
+
+        // Beam from core to node
+        p.push();
+        p.stroke(isSel ? "#635BFF" : "#E56E94");
+        p.strokeWeight(isSel ? 3.2 : 1.5);
+        p.line(0, 0, 0, x, y, z);
+        p.pop();
+
+        // 3D Node solid
+        p.push();
+        p.translate(x, y, z);
+        p.noStroke();
+        p.fill(node.color || (isSel ? "#635BFF" : "#E56E94"));
+        const size = isSel ? 28 : 19;
+        if (idx % 3 === 0) p.sphere(size);
+        else if (idx % 3 === 1) { p.rotateY(p.frameCount * 0.02); p.box(size * 1.5); }
+        else { p.rotateX(p.HALF_PI); p.cylinder(size * 0.9, size * 1.6); }
+
+        if (isSel) {
+          p.noFill();
+          p.stroke("#635BFF");
+          p.strokeWeight(2);
+          p.rotateX(p.frameCount * 0.03);
+          p.torus(size + 11, 1.5, 24, 8);
+        }
+        p.pop();
+      });
+    };
+  });
+}
+
+function createInteractiveBoardSketch(containerId, config) {
+  return new p5((p) => {
+    const buckets = config.buckets || ["분류 A", "분류 B"];
+    const items = config.items || [];
+    let currentItemIdx = 0;
+    const placements = {}; // idx -> 0 or 1
+    let lastMsg = "카드를 선택해 알맞은 영역으로 분류해 보세요!";
+    let lastColor = "#1e293b";
+
+    function updateStatus() {
+      const box = document.getElementById(`${containerId}-status`);
+      if (!box) return;
+      const fb = box.querySelector("[data-feedback]");
+      if (fb) {
+        fb.style.color = lastColor;
+        fb.textContent = lastMsg;
+      }
+    }
+
+    function placeCurrent(bucketIdx) {
+      if (currentItemIdx >= items.length) return;
+      const item = items[currentItemIdx];
+      placements[currentItemIdx] = bucketIdx;
+      const ok = item.correct_bucket === bucketIdx;
+      lastColor = ok ? "#059669" : "#d97706";
+      lastMsg = ok
+        ? `정답! '${item.label}' → ${buckets[bucketIdx]} (${item.explanation || "핵심 속성에 잘 맞아요!"})`
+        : `다시 생각해 봐요! '${item.label}'의 핵심 특징을 살펴보고 다른 영역과 비교해 보세요.`;
+      if (ok) {
+        const nextUnplaced = items.findIndex((_, i) => placements[i] !== items[i].correct_bucket);
+        currentItemIdx = nextUnplaced >= 0 ? nextUnplaced : items.length;
+      }
+      buildControls();
+      updateStatus();
+    }
+
+    function buildControls() {
+      const host = document.getElementById(`${containerId}-controls`);
+      if (!host) return;
+      host.innerHTML = "";
+      const row = document.createElement("div");
+      row.className = "widget-btn-row";
+
+      buckets.forEach((bName, bIdx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = bIdx === 0 ? "w-btn primary" : "w-btn secondary";
+        btn.textContent = `→ [${bName}]에 넣기`;
+        btn.onclick = () => placeCurrent(bIdx);
+        row.appendChild(btn);
+      });
+
+      const resetBtn = document.createElement("button");
+      resetBtn.type = "button";
+      resetBtn.className = "w-btn";
+      resetBtn.textContent = "처음부터 다시";
+      resetBtn.onclick = () => {
+        Object.keys(placements).forEach((k) => delete placements[k]);
+        currentItemIdx = 0;
+        lastColor = "#1e293b";
+        lastMsg = "카드를 다시 분류해 보아요!";
+        buildControls();
+        updateStatus();
+      };
+      row.appendChild(resetBtn);
+      host.appendChild(row);
+    }
+
+    p.setup = () => {
+      const canvas = p.createCanvas(480, 340);
+      canvas.parent(containerId);
+      p.textFont("Noto Sans KR, sans-serif");
+      buildControls();
+      updateStatus();
+    };
+
+    p.draw = () => {
+      p.background("#FFFBFD");
+
+      // Header title
+      p.noStroke();
+      p.fill("#831843");
+      p.textAlign(p.CENTER, p.TOP);
+      p.textSize(14);
+      p.textStyle(p.BOLD);
+      p.text(config.title || "핵심 개념 탐구 분류 보드", p.width / 2, 12);
+
+      // Active card stage at top
+      const done = currentItemIdx >= items.length;
+      p.fill(done ? "#ECFDF5" : "#FFF0F5");
+      p.stroke(done ? "#10B981" : "#E56E94");
+      p.strokeWeight(2);
+      p.rect(24, 38, p.width - 48, 62, 14);
+      p.noStroke();
+      p.fill(done ? "#065F46" : "#1A1D24");
+      p.textAlign(p.CENTER, p.CENTER);
+      p.textSize(15);
+      const activeText = done
+        ? "🎉 모든 탐구 카드를 바르게 분류했어요!"
+        : `탐구 카드 (${currentItemIdx + 1}/${items.length}): ${items[currentItemIdx].label}`;
+      p.text(activeText, p.width / 2, 69);
+
+      // Two interactive classification buckets
+      const bucketColors = [
+        { bg: "#EEF2FF", border: "#635BFF", title: "#3730A3" },
+        { bg: "#FFF1F2", border: "#E56E94", title: "#9D174D" }
+      ];
+      const bw = (p.width - 60) / 2;
+      buckets.forEach((bName, bIdx) => {
+        const bx = 24 + bIdx * (bw + 12);
+        const by = 116;
+        const bh = 206;
+        const col = bucketColors[bIdx % 2];
+
+        p.fill(col.bg);
+        p.stroke(col.border);
+        p.strokeWeight(2);
+        p.rect(bx, by, bw, bh, 16);
+
+        p.noStroke();
+        p.fill(col.title);
+        p.textAlign(p.CENTER, p.TOP);
+        p.textSize(13.5);
+        p.textStyle(p.BOLD);
+        p.text(bName, bx + bw / 2, by + 12);
+
+        // Render placed cards inside bucket
+        let slotY = by + 40;
+        items.forEach((item, idx) => {
+          if (placements[idx] !== bIdx) return;
+          const ok = item.correct_bucket === bIdx;
+          p.fill("#FFFFFF");
+          p.stroke(ok ? "#10B981" : "#F59E0B");
+          p.strokeWeight(1.5);
+          p.rect(bx + 10, slotY, bw - 20, 30, 8);
+          p.noStroke();
+          p.fill("#1E293B");
+          p.textAlign(p.LEFT, p.CENTER);
+          p.textSize(11.5);
+          p.textStyle(p.NORMAL);
+          const mark = ok ? "✓ " : "△ ";
+          const label = item.label.length > 15 ? item.label.slice(0, 14) + "…" : item.label;
+          p.text(mark + label, bx + 18, slotY + 15);
+          slotY += 36;
+        });
+      });
+    };
+  });
+}
+
 window.mountWidgetForSlide = function mountWidgetForSlide(containerId, widgetConfig) {
   if (!widgetConfig) return null;
   if (widgetConfig.widget_type === "clock3d") return createClock3DSketch(containerId, widgetConfig);
   if (widgetConfig.widget_type === "pattern3d") return createPattern3DSketch(containerId, widgetConfig);
   if (widgetConfig.widget_type === "clock") return createClockSketch(containerId, widgetConfig);
   if (widgetConfig.widget_type === "pattern") return createPatternSketch(containerId, widgetConfig);
+  if (widgetConfig.widget_type === "concept3d") return createConcept3DSketch(containerId, widgetConfig);
+  if (widgetConfig.widget_type === "interactive_board") return createInteractiveBoardSketch(containerId, widgetConfig);
   return null;
 };

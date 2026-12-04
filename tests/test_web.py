@@ -19,8 +19,8 @@ def test_health_and_homepage() -> None:
     status = client.get("/api/status")
     assert status.status_code == 200
     st = status.json()
-    assert st["corpus_total"] >= 28
-    assert st["aihub_71855_count"] == 8
+    assert st["corpus_total"] >= 48
+    assert st["aihub_71855_count"] >= 12
 
 
 def test_generate_lesson_and_slides_endpoint() -> None:
@@ -66,6 +66,35 @@ def test_pdf_download_endpoint_returns_valid_pdf() -> None:
     assert resp.status_code == 200
     assert resp.headers["content-type"] == "application/pdf"
     assert resp.content[:4] == b"%PDF"
+
+
+def test_natural_language_prompt_resolves_any_subject_via_rag() -> None:
+    client = TestClient(create_app())
+    # Pure natural-language request with NO subject/grade/unit/widget dropdown fields
+    resp = client.post(
+        "/api/generate",
+        json={
+            "prompt": "식물이 싹트고 자라는 과정을 직접 관찰하는 4학년 수업 만들어줘",
+        },
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["outline"]["resolved_subject"] == "과학"
+    assert data["outline"]["resolved_grade"] == 4
+    assert data["outline"]["resolved_unit"] == "식물의 한살이"
+    assert data["outline"]["matched_standard_code"] == "[4과05-01]"
+    assert data["outline"]["widget_mode"] == "universal"
+    assert data["lesson_plan"]["subject"] == "과학"
+    assert data["lesson_plan"]["grade"] == 4
+    assert data["critic_evaluation"]["passed"] is True
+    assert any(
+        s.get("p5_widget") and s["p5_widget"]["widget_type"] == "concept3d"
+        for s in data["slide_deck"]["slides"]
+    )
+    assert any(
+        s.get("p5_widget") and s["p5_widget"]["widget_type"] == "interactive_board"
+        for s in data["slide_deck"]["slides"]
+    )
 
 
 def test_benchmark_endpoint_returns_metrics() -> None:

@@ -13,7 +13,9 @@ from edu_harness.ml.retriever_dataset import build_contrastive_dataset
 from edu_harness.ml.retriever_eval import MetricContrastiveAdapter
 from edu_harness.rag.retriever import CorpusChunk, EduRetriever, load_combined_corpus
 
-_DEFAULT_AIHUB = Path(__file__).resolve().parents[2] / "data" / "corpus" / "aihub_71855_math_sample.json"
+_CORPUS_DIR = Path(__file__).resolve().parents[2] / "data" / "corpus"
+_DEFAULT_AIHUB = _CORPUS_DIR / "aihub_71855_math_sample.json"
+_DEFAULT_MULTISUBJECT = _CORPUS_DIR / "curriculum_multisubject_2022.jsonl"
 
 
 @dataclass(frozen=True)
@@ -54,7 +56,8 @@ def build_edu_runtime(
     2. EDU_RETRIEVER_ADAPTER / EDU_CRITIC_ADAPTER: local GPU/MPS checkpoints (use on Mac mini).
     3. Lightweight CPU NumPy/scikit-learn dev surrogate (<20MB RAM).
     """
-    chunks = load_combined_corpus(corpus_path, aihub_path)
+    extra_paths = [_DEFAULT_MULTISUBJECT] if _DEFAULT_MULTISUBJECT.exists() else []
+    chunks = load_combined_corpus(corpus_path, aihub_path, extra_jsonl_paths=extra_paths)
     base_retriever = EduRetriever(chunks)
 
     mac_ml_url = os.getenv("EDU_MAC_ML_URL", "").strip()

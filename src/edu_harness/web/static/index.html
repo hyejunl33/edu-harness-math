@@ -250,6 +250,56 @@
       background: #FFFFFF;
     }
 
+    /* Natural-Language-First Prompt Box & Auto-Resolved RAG Curriculum Strip */
+    .nl-prompt-box {
+      width: 100%; min-height: 104px; padding: 12px 13px; border-radius: 13px;
+      border: 1.5px solid rgba(229, 110, 148, 0.38);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink); font-size: 13.5px; line-height: 1.55; font-family: var(--font-sans);
+      resize: vertical; transition: all 0.18s ease;
+    }
+    .nl-prompt-box:focus {
+      outline: none; border-color: var(--stripe);
+      box-shadow: 0 0 0 4px rgba(99, 91, 255, 0.14);
+      background: #FFFFFF;
+    }
+    .chip-cloud { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0 10px; }
+    .nl-chip {
+      padding: 5px 10px; border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--ink-2); font-size: 11.5px; font-weight: 700; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nl-chip:hover { background: #FFF0F5; border-color: var(--rose); color: #831843; }
+    .nl-chip.active {
+      background: linear-gradient(135deg, #FFE4EC 0%, #EEF2FF 100%);
+      border-color: var(--rose); color: #831843;
+      box-shadow: 0 3px 10px rgba(229, 110, 148, 0.18);
+    }
+    .resolved-box {
+      margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255,240,245,0.88), rgba(238,242,255,0.88));
+      border: 1px solid rgba(229, 110, 148, 0.32);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .resolved-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+    .resolved-pill {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      padding: 3px 8px; border-radius: 999px;
+      background: #FFFFFF; color: #831843;
+      border: 1px solid rgba(229, 110, 148, 0.3);
+    }
+    .resolved-pill.tech { color: #3730A3; border-color: rgba(99, 91, 255, 0.3); }
+    .opt-details {
+      margin-top: 8px; font-size: 11.5px; color: var(--ink-3);
+    }
+    .opt-details summary {
+      cursor: pointer; font-weight: 700; color: var(--ink-2); padding: 4px 0;
+      user-select: none;
+    }
+    .opt-details[open] .opt-inner { margin-top: 8px; }
+
     /* Magic UI Moving Shimmer CTA (Sakura -> Stripe Indigo) */
     .shimmer-wrap {
       position: relative; border-radius: 13px; padding: 2px; margin-top: 6px;
@@ -453,60 +503,54 @@
   </header>
 
   <main class="workspace">
-    <!-- Left Console: Sakura Frosted Composer + Live Agent Timeline -->
+    <!-- Left Console: Natural-Language Sakura Prompt Studio + Live Agent Timeline -->
     <aside class="left-col">
       <div class="spotlight-card pad-card">
         <div class="eyebrow">
-          <span>Lesson Spec Composer</span>
-          <span style="color:var(--rose-deep);">2022 개정 · 초등 1~2</span>
+          <span>Natural Language Lesson Prompt</span>
+          <span style="color:var(--rose-deep);">전 교과 범용 · Auto RAG</span>
         </div>
 
-        <div class="preset-row">
-          <button class="preset-btn active" id="chip-clock" type="button" onclick="applyPreset('clock')">🕒 시계 보기<br><span style="font-size:10.5px;opacity:0.75;">3D 기어 · 2시 55분 경계</span></button>
-          <button class="preset-btn" id="chip-pattern" type="button" onclick="applyPreset('pattern')">🧩 규칙 찾기<br><span style="font-size:10.5px;opacity:0.75;">3D 블록 · 15분 시각규칙</span></button>
-        </div>
+        <textarea
+          id="nl_prompt"
+          class="nl-prompt-box"
+          placeholder="어떤 과목, 어떤 단원의 수업안과 3D/2D 수업자료를 만들까요? 자연어로 자유롭게 입력하면 2022 개정 교육과정과 AI-Hub 데이터셋에서 자동 RAG 검색해 설계합니다."
+        >초등 2학년 수학 시계 보기와 규칙 찾기에서 아이들이 2시 55분을 3시 55분으로 잘못 읽는 시침 경계 오개념을 교정하는 40분 배움중심수업안과 3D 시계 발표자료 만들어줘</textarea>
 
-        <div class="form-2">
-          <div class="field">
-            <label>학년</label>
-            <select id="grade"><option value="1">초등 1학년</option><option value="2" selected>초등 2학년</option></select>
-          </div>
-          <div class="field">
-            <label>Processing 교구</label>
-            <select id="widget_focus">
-              <option value="auto" selected>자동 선택</option>
-              <option value="clock">3D/2D 기어 시계</option>
-              <option value="pattern">3D/2D 패턴 블록</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>단원</label>
-          <input id="unit" value="시계 보기와 규칙 찾기" />
-        </div>
-
-        <div class="field">
-          <label>배움 주제</label>
-          <input id="topic" value="몇 시 몇 분을 알고 시계로 나타내기" />
-        </div>
-
-        <div class="form-2">
-          <div class="field"><label>차시</label><input id="lesson_number" value="2/6" /></div>
-          <div class="field"><label>교과서 쪽수</label><input id="textbook_pages" value="94~97쪽" /></div>
-        </div>
-
-        <div class="field">
-          <label>집중 교정 오개념</label>
-          <textarea id="focus_misconception" rows="2">2시 55분을 3시 55분으로 잘못 읽는 시침 경계 오류</textarea>
+        <div class="chip-cloud" aria-label="전 교과 자연어 예시">
+          <button class="nl-chip active" data-chip="clock" type="button" onclick="applyPromptChip('clock', this)">🕒 수학 · 시계</button>
+          <button class="nl-chip" data-chip="science" type="button" onclick="applyPromptChip('science', this)">🌱 과학 · 식물의 한살이</button>
+          <button class="nl-chip" data-chip="moral" type="button" onclick="applyPromptChip('moral', this)">🤝 도덕 · 공정과 배려</button>
+          <button class="nl-chip" data-chip="korean" type="button" onclick="applyPromptChip('korean', this)">✍️ 국어 · 주장과 근거</button>
+          <button class="nl-chip" data-chip="social" type="button" onclick="applyPromptChip('social', this)">🏛️ 사회 · 문화유산</button>
+          <button class="nl-chip" data-chip="pattern" type="button" onclick="applyPromptChip('pattern', this)">🧩 수학 · 규칙 찾기</button>
         </div>
 
         <div class="shimmer-wrap">
           <button class="btn-run" id="run-btn" type="button" onclick="runHarness()">
-            <span>🌸 하네스 실행 · 수업안 &amp; 3D 슬라이드 생성</span>
+            <span>🌸 자연어로 교육과정 RAG · 수업안 &amp; 3D 자료 생성</span>
             <span class="kbd">⌘↵</span>
           </button>
         </div>
+
+        <!-- Stage-0 Auto-Resolved 2022 Curriculum Metadata -->
+        <div class="resolved-box" id="resolved-curriculum">
+          <div style="font-size:10.5px;font-weight:800;color:#831843;letter-spacing:0.04em;text-transform:uppercase;">
+            Stage-0 Auto Curriculum Grounding
+          </div>
+          <div class="resolved-pills" id="resolved-pills">
+            <span class="resolved-pill">자연어 분석 대기 중...</span>
+          </div>
+        </div>
+
+        <!-- Optional Manual Overrides (Collapsed by default) -->
+        <details class="opt-details">
+          <summary>세부 차시 · 쪽수 직접 지정 (선택)</summary>
+          <div class="opt-inner form-2">
+            <div class="field"><label>차시 (선택)</label><input id="opt_lesson_number" placeholder="자동 (예: 2/6)" /></div>
+            <div class="field"><label>교과서 쪽수 (선택)</label><input id="opt_textbook_pages" placeholder="자동 (예: 94~97쪽)" /></div>
+          </div>
+        </details>
       </div>
 
       <!-- Live Telemetry + Execution Trace -->
@@ -588,10 +632,23 @@
       });
     });
 
+    const PROMPT_PRESETS = {
+      clock: "초등 2학년 수학 시계 보기와 규칙 찾기에서 아이들이 2시 55분을 3시 55분으로 잘못 읽는 시침 경계 오개념을 교정하는 40분 배움중심수업안과 3D 시계 발표자료 만들어줘",
+      science: "초등 4학년 과학 식물의 한살이에서 강낭콩 씨앗이 싹트고 자라는 조건을 관찰·비교하는 탐구 수업안과 3D/2D 인터랙티브 수업자료 만들어줘",
+      moral: "초등 3학년 도덕 공정한 생활과 배려에서 친구와 놀이 순서를 정할 때 생기는 갈등을 해결하는 배움중심수업안과 발표자료 만들어줘",
+      korean: "초등 5학년 국어 주장과 근거로 의견 나누기에서 타당한 근거와 부적절한 근거를 구별해 토론하는 수업안 만들어줘",
+      social: "초등 3학년 사회 우리 고장의 문화유산과 옛이야기에서 유형·무형 문화유산을 분류하고 보존 방법을 탐구하는 수업안 만들어줘",
+      pattern: "초등 2학년 수학 규칙 찾기에서 반복 마디를 묶어 물체·무늬·15분 시각 배열 규칙을 예측하는 3D 블록 수업안 만들어줘",
+    };
+
     const COMMANDS = [
-      { label: "🕒 프리셋: 시계 보기 (3D 기어 · 2시 55분 경계)", kbd: "1", run: () => applyPreset("clock") },
-      { label: "🧩 프리셋: 규칙 찾기 (3D 블록 · 15분 시각규칙)", kbd: "2", run: () => applyPreset("pattern") },
-      { label: "🌸 하네스 재실행 (FT-RAG → Critic → Render)", kbd: "⌘↵", run: () => runHarness() },
+      { label: "🕒 자연어 예시: 수학 · 시계 보기 (2시 55분 경계)", kbd: "1", run: () => applyPromptChip("clock") },
+      { label: "🌱 자연어 예시: 과학 · 식물의 한살이 (4학년)", kbd: "2", run: () => applyPromptChip("science") },
+      { label: "🤝 자연어 예시: 도덕 · 공정한 생활과 배려 (3학년)", kbd: "3", run: () => applyPromptChip("moral") },
+      { label: "✍️ 자연어 예시: 국어 · 주장과 근거 토론 (5학년)", kbd: "4", run: () => applyPromptChip("korean") },
+      { label: "🏛️ 자연어 예시: 사회 · 우리 고장 문화유산 (3학년)", kbd: "5", run: () => applyPromptChip("social") },
+      { label: "🧩 자연어 예시: 수학 · 규칙 찾기 (3D 블록)", kbd: "6", run: () => applyPromptChip("pattern") },
+      { label: "🌸 하네스 재실행 (Auto-RAG → Critic → Render)", kbd: "⌘↵", run: () => runHarness() },
       { label: "↓ HWP 양식 배움중심수업안 A4 PDF 다운로드", kbd: "P", run: () => downloadPdf() },
       { label: "⛶ p5.js 3D/2D 수업 슬라이드 전체화면 열기", kbd: "F", run: () => openFullscreenSlides() },
       { label: "📊 3-Way ML 정량 벤치마크 대시보드 열기", kbd: "B", run: () => { switchTab("bench", document.querySelectorAll(".dock-btn")[3]); loadBenchmarks(); } },
@@ -625,32 +682,21 @@
     }
 
     function collectPayload() {
-      return {
-        grade: Number(document.getElementById("grade").value),
-        unit: document.getElementById("unit").value,
-        topic: document.getElementById("topic").value,
-        lesson_number: document.getElementById("lesson_number").value,
-        textbook_pages: document.getElementById("textbook_pages").value,
-        focus_misconception: document.getElementById("focus_misconception").value,
-        widget_focus: document.getElementById("widget_focus").value,
-      };
+      const prompt = document.getElementById("nl_prompt").value.trim();
+      const lessonNo = (document.getElementById("opt_lesson_number")?.value || "").trim();
+      const pages = (document.getElementById("opt_textbook_pages")?.value || "").trim();
+      const payload = { prompt };
+      if (lessonNo) payload.lesson_number = lessonNo;
+      if (pages) payload.textbook_pages = pages;
+      return payload;
     }
 
-    function applyPreset(kind) {
-      document.getElementById("chip-clock").classList.toggle("active", kind === "clock");
-      document.getElementById("chip-pattern").classList.toggle("active", kind === "pattern");
-      if (kind === "clock") {
-        document.getElementById("grade").value = "2";
-        document.getElementById("topic").value = "몇 시 몇 분을 알고 시계로 나타내기";
-        document.getElementById("lesson_number").value = "2/6";
-        document.getElementById("focus_misconception").value = "2시 55분을 3시 55분으로 잘못 읽는 시침 경계 오류";
-        document.getElementById("widget_focus").value = "clock";
-      } else {
-        document.getElementById("grade").value = "2";
-        document.getElementById("topic").value = "물체·무늬·시각 배열에서 규칙 찾기";
-        document.getElementById("lesson_number").value = "4/6";
-        document.getElementById("focus_misconception").value = "반복 마디를 묶지 않고 마지막 원소만 보고 추측하는 오류";
-        document.getElementById("widget_focus").value = "pattern";
+    function applyPromptChip(kind, btnEl) {
+      document.querySelectorAll(".nl-chip").forEach((b) => {
+        b.classList.toggle("active", b.dataset.chip === kind);
+      });
+      if (PROMPT_PRESETS[kind]) {
+        document.getElementById("nl_prompt").value = PROMPT_PRESETS[kind];
       }
       runHarness();
     }
@@ -691,11 +737,22 @@
         const elapsed = Math.round(performance.now() - t0);
         document.getElementById("latency-badge").textContent = `${elapsed} ms`;
 
+        const o = data.outline;
+        const widgetLabel = o.widget_mode === "clock"
+          ? "3D/2D 기어 시계"
+          : (o.widget_mode === "pattern" ? "3D/2D 패턴 블록" : "3D 개념 프리즘 + 2D 탐구 보드");
+        document.getElementById("resolved-pills").innerHTML = `
+          <span class="resolved-pill">${o.resolved_subject} · 초${o.resolved_grade}</span>
+          <span class="resolved-pill">${o.resolved_unit}</span>
+          ${o.matched_standard_code ? `<span class="resolved-pill tech">${o.matched_standard_code}</span>` : ""}
+          <span class="resolved-pill tech">p5.js: ${widgetLabel}</span>
+        `;
+
         latestSlidesHtml = data.slides_html;
         document.getElementById("slides-frame").srcdoc = latestSlidesHtml;
         document.getElementById("hwp-frame").srcdoc = data.lesson_plan_html;
         document.getElementById("artifact-meta").textContent =
-          `${data.slide_deck.slides.length} Slides · HWP 40m · Critic ${data.critic_evaluation.overall_score}/5.0`;
+          `[${o.resolved_subject} 초${o.resolved_grade}] ${data.slide_deck.slides.length} Slides · HWP 40m · Critic ${data.critic_evaluation.overall_score}/5.0`;
 
         const chipsHtml = data.retrieved_chunks.map((r, i) => {
           const isAihub = r.chunk.category === "aihub_71855";
@@ -716,8 +773,8 @@
         document.getElementById("agent-timeline").innerHTML = `
           <div class="step-item">
             <span class="step-orb"></span>
-            <div class="step-head"><span>1. LessonPlanner</span><span class="step-tag">EIS 3-Stage</span></div>
-            <div class="step-body">E: ${data.outline.enactive_goal}<br/>I: ${data.outline.iconic_goal}</div>
+            <div class="step-head"><span>1. NL Curriculum Resolver</span><span class="step-tag">${o.resolved_subject} · 초${o.resolved_grade}</span></div>
+            <div class="step-body">단원: ${o.resolved_unit} ${o.matched_standard_code || ""}<br/>교구: ${widgetLabel}</div>
           </div>
           <div class="step-item">
             <span class="step-orb"></span>
@@ -728,7 +785,7 @@
           <div class="step-item">
             <span class="step-orb"></span>
             <div class="step-head"><span>Artifact Ready</span><span class="step-tag">3D/2D + A4 PDF</span></div>
-            <div class="step-body">HWP 배움중심수업안 및 ${data.slide_deck.slides.length}장 3D/2D 슬라이드 빌드 완료</div>
+            <div class="step-body">${o.resolved_subject}과 HWP 배움중심수업안 및 ${data.slide_deck.slides.length}장 3D/2D 슬라이드 빌드 완료</div>
           </div>
         `;
 
@@ -762,7 +819,7 @@
         `).join("");
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<span>🌸 하네스 실행 · 수업안 &amp; 3D 슬라이드 생성</span><span class="kbd">⌘↵</span>';
+        btn.innerHTML = '<span>🌸 자연어로 교육과정 RAG · 수업안 &amp; 3D 자료 생성</span><span class="kbd">⌘↵</span>';
       }
     }
 

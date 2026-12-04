@@ -43,7 +43,23 @@ _ABSTRACT_PENALTY_TERMS = (
     "받아쓰기 시험",
     "외우세요",
 )
-_EIS_POSITIVE_TERMS = ("모형시계", "조작", "색띠", "기어", "구체적 조작기", "p5.js", "패턴 블록", "직접")
+_EIS_POSITIVE_TERMS = (
+    "모형시계",
+    "조작",
+    "색띠",
+    "기어",
+    "구체적 조작기",
+    "p5.js",
+    "패턴 블록",
+    "직접",
+    "관찰",
+    "분류",
+    "시각화",
+    "탐구 보드",
+    "3D 개념 프리즘",
+    "정례",
+    "스캐폴딩",
+)
 
 
 def lesson_plan_to_critic_text(plan: LessonPlanSchema) -> str:

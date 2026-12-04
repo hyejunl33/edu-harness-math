@@ -90,11 +90,11 @@ class RuleAuditReport(BaseModel):
 
 
 class LessonPlanSchema(BaseModel):
-    """Full structured schema for 초등 1~2학년 배움중심수업안."""
+    """Full structured schema for 초등 1~6학년 전 교과 배움중심수업안."""
 
     plan_type: Literal["약안", "세안"] = "약안"
     subject: str = "수학"
-    grade: Literal[1, 2]
+    grade: int = Field(..., ge=1, le=6)
     unit: str = Field(..., min_length=2, description="단원명")
     topic: str = Field(..., min_length=2, description="배움 주제")
     lesson_number: str = Field(..., min_length=1, description="차시 (예: 2/6)")

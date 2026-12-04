@@ -1,4 +1,4 @@
-"""Pydantic schemas for interactive 1440x900 pastel slides with 3D/2D p5.js widgets."""
+"""Pydantic schemas for interactive 1440x900 pastel slides with universal 3D/2D p5.js widgets."""
 
 from __future__ import annotations
 
@@ -64,8 +64,49 @@ class Pattern3DWidgetConfig(BaseModel):
     options: list[str] = Field(default_factory=list)
 
 
+class Concept3DNode(BaseModel):
+    """Single 3D interactive concept node for universal multi-subject p5.js WEBGL prism."""
+
+    label: str = Field(..., min_length=1)
+    detail: str = Field(..., min_length=2)
+    color: str = "#E56E94"
+
+
+class Concept3DWidgetConfig(BaseModel):
+    """Universal p5.js WEBGL 3D concept constellation/prism widget for any subject."""
+
+    widget_type: Literal["concept3d"] = "concept3d"
+    center_label: str = Field(..., min_length=1)
+    nodes: list[Concept3DNode] = Field(..., min_length=3)
+    auto_spin: bool = True
+
+
+class InquiryCardItem(BaseModel):
+    """Single interactive card item for the 2D universal classroom sorting/inquiry canvas."""
+
+    label: str = Field(..., min_length=1)
+    correct_bucket: int = Field(..., ge=0, le=1)
+    explanation: str = ""
+
+
+class InteractiveBoardWidgetConfig(BaseModel):
+    """Universal p5.js 2D interactive card classification & inquiry board for any subject."""
+
+    widget_type: Literal["interactive_board"] = "interactive_board"
+    title: str = Field(..., min_length=2)
+    buckets: list[str] = Field(..., min_length=2, max_length=2)
+    items: list[InquiryCardItem] = Field(..., min_length=2)
+
+
 P5WidgetConfig = Annotated[
-    Union[ClockWidgetConfig, Clock3DWidgetConfig, PatternWidgetConfig, Pattern3DWidgetConfig],
+    Union[
+        ClockWidgetConfig,
+        Clock3DWidgetConfig,
+        PatternWidgetConfig,
+        Pattern3DWidgetConfig,
+        Concept3DWidgetConfig,
+        InteractiveBoardWidgetConfig,
+    ],
     Field(discriminator="widget_type"),
 ]
 
@@ -90,6 +131,7 @@ class SlideDeckSchema(BaseModel):
     """Full interactive slide deck generated alongside a LessonPlanSchema."""
 
     deck_title: str = Field(..., min_length=2)
+    subject: str = "수학"
     unit: str = Field(..., min_length=2)
     topic: str = Field(..., min_length=2)
     lesson_number: str = "2/6"

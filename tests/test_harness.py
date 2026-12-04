@@ -40,6 +40,33 @@ def test_harness_generates_passing_lesson_plan_pdf_and_3d_slides(tmp_path: Path)
     assert pdf_file.read_bytes()[:4] == b"%PDF"
 
 
+def test_universal_natural_language_moral_and_unseen_subject_lessons() -> None:
+    runtime = build_edu_runtime(CORPUS_PATH)
+
+    # 1) Moral education inferred purely from natural-language prompt via RAG
+    moral = runtime.harness.run(
+        LessonRequest(prompt="친구와 놀이 순서 때문에 생기는 갈등을 공정하고 배려 있게 해결하는 3학년 수업안 짜줘")
+    )
+    assert moral.outline.resolved_subject == "도덕"
+    assert moral.outline.resolved_grade == 3
+    assert moral.outline.matched_standard_code == "[4도02-01]"
+    assert moral.outline.widget_mode == "universal"
+    assert moral.lesson_plan.audit_rules().passed is True
+    assert moral.critic_evaluation.passed is True
+    assert "도덕과 배움 중심 수업안" in moral.lesson_plan_html
+
+    # 2) Arbitrary subject not yet in seed curriculum (Art grade 5) still generates clean HWP + 3D/2D
+    art = runtime.harness.run(
+        LessonRequest(prompt="초등 5학년 미술 수묵화 번짐과 농담 표현 수업안과 발표자료 만들어줘")
+    )
+    assert art.outline.resolved_subject == "미술"
+    assert art.outline.resolved_grade == 5
+    assert art.outline.widget_mode == "universal"
+    assert "시계" not in art.lesson_plan.unit
+    assert art.lesson_plan.audit_rules().passed is True
+    assert art.critic_evaluation.passed is True
+
+
 def test_three_way_benchmark_shows_harness_outperforms_baselines() -> None:
     report = run_three_way_benchmark(CORPUS_PATH)
     assert report.harness.avg_overall_score > report.zero_shot.avg_overall_score

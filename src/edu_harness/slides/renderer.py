@@ -39,7 +39,7 @@ def _render_slide_body(slide: Slide, deck: SlideDeckSchema, idx: int) -> str:
               <li><strong>배움 주제:</strong> {esc(deck.topic)}</li>
               <li><strong>차시:</strong> {esc(deck.lesson_number)}차시</li>
               <li><strong>대상:</strong> 초등학교 {deck.grade}학년</li>
-              <li><strong>교과:</strong> 수학 (구체적 조작기 특화)</li>
+              <li><strong>교과:</strong> {esc(deck.subject)} (2022 개정 교육과정 RAG 기반)</li>
             </ul>
             <div class="inner-callout">
               <strong>단원의 핵심 아이디어</strong>
