@@ -23,7 +23,8 @@ OUT_HTML = ROOT / "docs" / "presentation.html"
 def _b64(name: str, folder: Path = FIG_DIR) -> str:
     path = folder / name
     raw = path.read_bytes()
-    mime = "image/svg+xml" if path.suffix.lower() == ".svg" else "image/png"
+    suf = path.suffix.lower()
+    mime = "image/svg+xml" if suf == ".svg" else ("image/jpeg" if suf in {".jpg", ".jpeg"} else "image/png")
     return f"data:{mime};base64," + base64.b64encode(raw).decode("ascii")
 
 
@@ -50,6 +51,8 @@ def build_presentation() -> Path:
     img_slide_3d = _b64("slide_3d_demo.png", ASSET_DIR)
     img_slide_cover = _b64("slide_cover_demo.png", ASSET_DIR)
     img_textbook_moral = _b64("textbook_moral_p1-1.png", ASSET_DIR)
+    img_moral_p2 = _b64("textbook_moral_p2-2.jpg", ASSET_DIR)
+    img_moral_guide = _b64("guide_moral_p1-1.jpg", ASSET_DIR)
     img_mathed_p1 = _b64("mathed_p1-001.png", ASSET_DIR)
 
     lora_metrics = json.loads((ROOT / "docs" / "lora_before_after_metrics.json").read_text(encoding="utf-8"))
@@ -548,6 +551,146 @@ def build_presentation() -> Path:
             <div>
               <h3 style="font-size:20px;margin-bottom:8px;">OpenMath &amp; KMMLU</h3>
               <p style="font-size:15.5px;">초등 서술형 수학 24건 + 교육학·생물·역사·사회 QA 70건 자동 적재</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 09: ACTUAL DATA ANNOTATIONS & IMAGES (1/2) - AI-HUB & MOE -->
+    <section class="slide" data-title="4. 실제 데이터 어노테이션 (1/2) · AI-Hub #71855 & 교육부 교과서">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">실제 데이터 어노테이션 · 이미지 · 텍스트 (1/2): AI-Hub &amp; 교육부</h2>
+      <p class="s-sub">실제 코퍼스에 적재된 AI-Hub #71855 JSON 어노테이션과 교육부 국정 교과서·지도서 실물 추출 데이터입니다.</p>
+      <div class="content">
+        <div class="grid-2">
+          <!-- AI-Hub #71855 -->
+          <div class="card rose" style="padding:18px 20px;justify-content:space-between;gap:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div style="background:#FFF;padding:5px 10px;border-radius:8px;border:1px solid #E2E8F0;display:flex;align-items:center;">
+                  <img src="{logo_aihub}" style="height:28px;object-fit:contain;" alt="AI-Hub" />
+                </div>
+                <h3 style="font-size:20px;">AI-Hub #71855 실제 레코드</h3>
+              </div>
+              <span class="mono-pill">aihub-71855-clock-01</span>
+            </div>
+            <div style="display:grid;grid-template-columns:220px 1fr;gap:12px;align-items:center;">
+              <img src="{img_slide_3d}" style="width:100%;height:145px;object-fit:cover;border-radius:10px;border:1px solid #CBD5E1;" alt="모형시계 교과 삽화/교구" />
+              <div class="ex-box" style="padding:10px 12px;font-size:14.2px;line-height:1.5;">
+                <strong>연결 삽화 캡션(image_caption):</strong><br/>
+                “아날로그 모형시계 그림에서 12와 1 사이가 5개의 작은 눈금으로 분할되어 있고, 긴바늘이 12→1 이동하며 5분을 표시하는 교과서 삽화”
+              </div>
+            </div>
+            <div class="ex-box dark" style="padding:12px 15px;font-size:13.6px;line-height:1.55;">
+              {{<br/>
+              &nbsp;&nbsp;"subject": "수학", "grade": "2", "unit": "시계 보기와 규칙 찾기",<br/>
+              &nbsp;&nbsp;"achievement_standard": "<span style="color:#FF7EB6;">[2수03-01] 시계를 보고 몇 시 몇 분까지 읽기</span>",<br/>
+              &nbsp;&nbsp;"text_content": "긴바늘 큰 눈금 1칸 = 작은 눈금 5칸(5분)...",<br/>
+              &nbsp;&nbsp;"qa_pairs": [{{"Q": "<span style="color:#58C4DD;">긴바늘 12→4 몇 분?</span>", "A": "<span style="color:#83C167;">5씩 뛰어 세어 20분</span>"}}]<br/>
+              }}
+            </div>
+          </div>
+
+          <!-- MOE 2022 Curriculum & Textbook/Guide -->
+          <div class="card indigo" style="padding:18px 20px;justify-content:space-between;gap:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div style="background:#FFF;padding:5px 10px;border-radius:8px;border:1px solid #E2E8F0;display:flex;align-items:center;">
+                  <img src="{logo_moe}" style="height:26px;object-fit:contain;" alt="교육부" />
+                </div>
+                <h3 style="font-size:20px;">교육부 국정 교과서·지도서</h3>
+              </div>
+              <span class="mono-pill">textbook-moral3-01</span>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div style="background:#FFF;border:1px solid #E2E8F0;border-radius:10px;padding:6px;text-align:center;">
+                <img src="{img_moral_p2}" style="width:100%;height:185px;object-fit:contain;border-radius:6px;" alt="도덕3 교과서 본문 페이지" />
+                <div style="font-size:12.5px;font-weight:800;color:var(--ink);margin-top:4px;">도덕 3-2 교과서 (생명은 왜 소중할까요?)</div>
+              </div>
+              <div style="background:#FFF;border:1px solid #E2E8F0;border-radius:10px;padding:6px;text-align:center;">
+                <img src="{img_moral_guide}" style="width:100%;height:185px;object-fit:contain;border-radius:6px;" alt="도덕3 교사용 지도서 페이지" />
+                <div style="font-size:12.5px;font-weight:800;color:var(--ink);margin-top:4px;">도덕 3-2 교사용 지도서 (단원 취지·지도법)</div>
+              </div>
+            </div>
+            <div class="ex-box dark" style="padding:12px 15px;font-size:13.6px;line-height:1.52;">
+              {{<br/>
+              &nbsp;&nbsp;"subject": "도덕", "unit": "<span style="color:#58C4DD;">생명을 소중히 여기는 우리</span>", "grade": "3-4",<br/>
+              &nbsp;&nbsp;"citation": "교육부 고시 제2022-33호 · 초등 3-2 도덕 국정 교과서",<br/>
+              &nbsp;&nbsp;"text": "<span style="color:#83C167;">생명은 왜 소중할까요? 다음 시를 읽고 생명의 소중함을 생각해 봅시다...</span>"<br/>
+              }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: ACTUAL DATA ANNOTATIONS & TEXT (2/2) - OPENMATH & KMMLU -->
+    <section class="slide" data-title="4. 실제 데이터 어노테이션 (2/2) · OpenMath & KMMLU">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">실제 데이터 어노테이션 · 텍스트 (2/2): OpenMath &amp; KMMLU</h2>
+      <p class="s-sub">HuggingFace Datasets API로 수집·정규화해 RAG 코퍼스에 실제 적재한 서술형 수학 및 다교과 QA 어노테이션입니다.</p>
+      <div class="content">
+        <div class="grid-2">
+          <!-- OpenMath Korean -->
+          <div class="card emerald" style="padding:20px 22px;justify-content:space-between;gap:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <img src="{logo_hf}" style="height:36px;object-fit:contain;" alt="HuggingFace" />
+                <div>
+                  <h3 style="font-size:20px;">OpenMath Korean (24건 적재)</h3>
+                  <div style="font-family:var(--font-mono);font-size:12.5px;color:#047857;">kuotient/orca-math-word-problems-193k-korean</div>
+                </div>
+              </div>
+              <span class="mono-pill">hf-orca-math</span>
+            </div>
+
+            <div class="ex-box dark" style="padding:14px 16px;font-size:14.2px;line-height:1.6;">
+              {{<br/>
+              &nbsp;&nbsp;"id": "hf-orca-math-005", "subject": "수학", "eis": "Iconic-Symbolic",<br/>
+              &nbsp;&nbsp;"category": "hf_open_math", "unit": "초등 수학 서술형 문제 해결",<br/>
+              &nbsp;&nbsp;"text": "<span style="color:#58C4DD;">문제: 진서의 한 스팬의 길이는 약 12cm입니다. 책장의 짧은 쪽 길이가 두 스팬 정도일 때 몇 cm입니까?</span><br/>
+              &nbsp;&nbsp;&nbsp;&nbsp;| <span style="color:#83C167;">풀이 단계: 2스팬 × 12cm/스팬 = 24cm</span>"<br/>
+              }}
+            </div>
+
+            <div class="ex-box ok" style="padding:12px 16px;">
+              <div class="ex-head ok">추가 적재 실례 (hf-orca-math-001 · 순서수 서술형)</div>
+              <div class="ex-txt" style="font-size:15px;">
+                <strong>문제:</strong> “정국이 5위입니다. 정국보다 결승선을 먼저 통과한 사람의 수는?”<br/>
+                <strong>풀이:</strong> “정국이 5위라면 4명이 먼저 통과한 셈입니다.” → <em>활동 2·3 짝 미션 문항으로 활용</em>
+              </div>
+            </div>
+          </div>
+
+          <!-- KMMLU -->
+          <div class="card indigo" style="padding:20px 22px;justify-content:space-between;gap:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <img src="{logo_hf}" style="height:36px;object-fit:contain;" alt="HuggingFace" />
+                <div>
+                  <h3 style="font-size:20px;">KMMLU 다교과 QA (70건 적재)</h3>
+                  <div style="font-family:var(--font-mono);font-size:12.5px;color:#3730A3;">HAERAE-HUB/KMMLU (Education·Bio·History·Soc)</div>
+                </div>
+              </div>
+              <span class="mono-pill">hf-kmmlu</span>
+            </div>
+
+            <div class="ex-box dark" style="padding:14px 16px;font-size:14.2px;line-height:1.6;">
+              {{<br/>
+              &nbsp;&nbsp;"id": "hf-kmmlu-educatio-01", "subject": "공통",<br/>
+              &nbsp;&nbsp;"source": "HAERAE-HUB/KMMLU (Education)",<br/>
+              &nbsp;&nbsp;"text": "[공통 핵심 탐구 개념] <span style="color:#58C4DD;">질문: 항존주의 교육철학에 대한 설명으로 옳은 것은?</span><br/>
+              &nbsp;&nbsp;&nbsp;&nbsp;| <span style="color:#83C167;">핵심 개념 정답: 지식이나 진리의 영원성을 강조한다.</span>"<br/>
+              }}
+            </div>
+
+            <div class="ex-box" style="padding:12px 16px;">
+              <div class="ex-head indigo">추가 적재 실례 (hf-kmmlu-korean-h-01 · 사회/역사)</div>
+              <div class="ex-txt" style="font-size:15px;">
+                <strong>질문:</strong> “노론·소론·남인 두루 등용, 초계문신제·규장각 검서관 시행 왕의 재위 사실은?”<br/>
+                <strong>정답:</strong> “신해통공이 시행되었다.” → <em>교육철학·과학·사회·도덕 다교과 지식 기반 확장</em>
+              </div>
             </div>
           </div>
         </div>
