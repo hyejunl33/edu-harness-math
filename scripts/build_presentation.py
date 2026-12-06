@@ -531,152 +531,159 @@ def build_presentation() -> Path:
               </defs>
 
               <!-- Title inside black board -->
-              <text x="662" y="28" fill="#F8FAFC" font-size="19" font-weight="700" text-anchor="middle" font-family="Pretendard, sans-serif">EVA-Magi Orchestration Pipeline</text>
+              <text x="662" y="28" fill="#F8FAFC" font-size="19" font-weight="700" text-anchor="middle" font-family="Pretendard, sans-serif">EVA-Magi Multi Agent Orchestration Pipeline</text>
 
-              <!-- ── GROUP 1: INPUT TOKENS + TRUSTED CORPUS + EMBEDDINGGEMMA-2 RAG ── -->
+              <!-- ── GROUP 1: INPUTS + SUBJECT GATE + HYBRID RETRIEVAL ── -->
               <g class="m-group" data-group="rag">
-                <!-- Natural Language Query Token Tiles -->
-                <text x="122" y="76" class="m-math" text-anchor="middle">q (자연어 요청)</text>
-                <rect x="26" y="90" width="24" height="24" fill="#C95B4E" class="m-tile"/>
-                <rect x="54" y="90" width="24" height="24" fill="#4C9BB0" class="m-tile"/>
-                <rect x="82" y="90" width="24" height="24" fill="#D4746A" class="m-tile"/>
-                <rect x="110" y="90" width="24" height="24" fill="#C9975B" class="m-tile"/>
-                <rect x="138" y="90" width="24" height="24" fill="#6DA35C" class="m-tile"/>
-                <rect x="166" y="90" width="24" height="24" fill="#8C6A9E" class="m-tile"/>
-                <rect x="194" y="90" width="24" height="24" fill="#4FA392" class="m-tile"/>
+                <!-- 1A) Natural Language Query with LABELED concrete Korean tokens -->
+                <rect x="20" y="54" width="212" height="92" class="m-box"/>
+                <text x="126" y="77" class="m-title" style="font-size:13.5px;">자연어 수업 요청 (입력)</text>
+                <rect x="30" y="90" width="44" height="24" rx="4" fill="#4C9BB0" class="m-tile"/>
+                <text x="52" y="106" fill="#FFFFFF" font-size="11.5" font-weight="800" text-anchor="middle" font-family="Pretendard,sans-serif">초3</text>
+                <rect x="79" y="90" width="44" height="24" rx="4" fill="#D99B58" class="m-tile"/>
+                <text x="101" y="106" fill="#FFFFFF" font-size="11.5" font-weight="800" text-anchor="middle" font-family="Pretendard,sans-serif">도덕</text>
+                <rect x="128" y="90" width="44" height="24" rx="4" fill="#6DA35C" class="m-tile"/>
+                <text x="150" y="106" fill="#FFFFFF" font-size="11.5" font-weight="800" text-anchor="middle" font-family="Pretendard,sans-serif">생명</text>
+                <rect x="177" y="90" width="45" height="24" rx="4" fill="#8C6A9E" class="m-tile"/>
+                <text x="199" y="106" fill="#FFFFFF" font-size="11" font-weight="800" text-anchor="middle" font-family="Pretendard,sans-serif">수업안</text>
+                <text x="126" y="135" class="m-sub">자유 자연어 문장 입력</text>
 
-                <!-- Arrow q -> EmbeddingGemma-2 LoRA -->
-                <path id="p-q-ret" d="M 222 102 L 284 102" class="m-edge" marker-end="url(#arr-w)"/>
-                <!-- Arrow q -> Subject/Criteria Lexical Branch -->
-                <path id="p-q-lex" d="M 124 118 L 284 282" class="m-edge orange" marker-end="url(#arr-o)"/>
+                <!-- 1B) Trusted Corpus Box (LARGE Official AI-Hub + 교육부 + HF Logos) -->
+                <rect x="20" y="198" width="212" height="176" class="m-box orange"/>
+                <rect x="30" y="208" width="192" height="46" rx="8" fill="#FFFFFF"/>
+                <image href="{logo_aihub}" x="36" y="212" width="118" height="38" preserveAspectRatio="xMidYMid meet"/>
+                <image href="{logo_hf}" x="172" y="212" width="40" height="38" preserveAspectRatio="xMidYMid meet"/>
+                <rect x="30" y="260" width="192" height="42" rx="8" fill="#FFFFFF"/>
+                <image href="{logo_moe}" x="38" y="264" width="176" height="34" preserveAspectRatio="xMidYMid meet"/>
+                <text x="126" y="328" class="m-title" style="font-size:14px;">신뢰 원천 데이터셋</text>
+                <text x="126" y="348" class="m-sub">전처리·청킹 완료 (261청크)</text>
+                <text x="126" y="364" class="m-sub" style="fill:#D99B58;">[과목|단원|출처] 메타 태깅</text>
 
-                <!-- Trusted Corpus Box (LARGE Official AI-Hub + 교육부 + HF Logos) -->
-                <rect x="22" y="218" width="218" height="164" class="m-box orange"/>
-                <rect x="32" y="228" width="198" height="46" rx="8" fill="#FFFFFF"/>
-                <image href="{logo_aihub}" x="40" y="232" width="120" height="38" preserveAspectRatio="xMidYMid meet"/>
-                <image href="{logo_hf}" x="176" y="232" width="40" height="38" preserveAspectRatio="xMidYMid meet"/>
-                <rect x="32" y="280" width="198" height="42" rx="8" fill="#FFFFFF"/>
-                <image href="{logo_moe}" x="40" y="284" width="182" height="34" preserveAspectRatio="xMidYMid meet"/>
-                <text x="131" y="346" class="m-title" style="font-size:14px;">신뢰 원천 데이터셋</text>
-                <text x="131" y="366" class="m-sub">AI-Hub · 교육부 2022 · 교육론</text>
+                <!-- Both Query & Corpus enter Subject Gate -->
+                <path id="p-q-gate" d="M 232 100 L 252 100 L 252 204 L 270 204" class="m-edge" marker-end="url(#arr-w)"/>
+                <path id="p-db-gate" d="M 232 286 L 252 286 L 252 246 L 270 246" class="m-edge orange" marker-end="url(#arr-o)"/>
 
-                <!-- Arrow Corpus -> Hybrid Chunk Search -->
-                <path id="p-db-lex" d="M 240 302 L 284 302" class="m-edge orange" marker-end="url(#arr-o)"/>
+                <!-- 1C) Subject Gate (Real-time subject filtering box) -->
+                <rect x="276" y="152" width="150" height="156" class="m-box orange"/>
+                <text x="351" y="178" class="m-title" style="font-size:14px;">교과 게이트</text>
+                <text x="351" y="196" class="m-sub">질의 과목 자동 추출</text>
+                <rect x="288" y="208" width="126" height="22" rx="4" fill="#1B3A24" stroke="#6DA35C" stroke-width="1"/>
+                <text x="351" y="223" fill="#86EFAC" font-size="11.5" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">해당 과목 (도덕) ✓</text>
+                <rect x="288" y="235" width="126" height="22" rx="4" fill="#1B3A24" stroke="#6DA35C" stroke-width="1"/>
+                <text x="351" y="250" fill="#86EFAC" font-size="11.5" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">공통 교육론 ✓</text>
+                <rect x="288" y="262" width="126" height="22" rx="4" fill="#3B1A1A" stroke="#D15B4E" stroke-width="1"/>
+                <text x="351" y="277" fill="#FCA5A5" font-size="11.5" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">타 교과 제외 ✕</text>
+                <text x="351" y="300" class="m-sub" style="fill:#D99B58;">후보 풀 1차 필터링</text>
 
-                <!-- Box 1 (Top): EmbeddingGemma-2 LoRA (LARGE Google + Google Brain/DeepMind + Gemma Logos) -->
-                <rect x="290" y="48" width="222" height="142" class="m-box cyan"/>
-                <rect x="300" y="58" width="202" height="54" rx="8" fill="#FFFFFF"/>
-                <image href="{logo_google}" x="310" y="67" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>
-                <image href="{logo_deepmind}" x="354" y="67" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>
-                <image href="{logo_gemma}" x="398" y="67" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>
-                <text x="468" y="83" fill="#0F172A" font-size="11.5" font-weight="900" text-anchor="middle" font-family="Pretendard, sans-serif">Google</text>
-                <text x="468" y="99" fill="#3730A3" font-size="11.5" font-weight="900" text-anchor="middle" font-family="Pretendard, sans-serif">Brain</text>
-                <text x="401" y="138" class="m-title" style="font-size:15px;">EmbeddingGemma-2</text>
-                <text x="401" y="158" class="m-sub">MPS LoRA (768d Dense)</text>
-                <text x="401" y="176" class="m-sub" style="fill:#58B8D0;">Recall@5 1.000 · Δ 4.1×</text>
+                <!-- Subject Gate sends filtered docs + query to BOTH Dense (EmbeddingGemma-2) and Lexical (TF-IDF) -->
+                <path id="p-gate-dense" d="M 426 204 L 448 204 L 448 118 L 466 118" class="m-edge cyan" marker-end="url(#arr-b)"/>
+                <path id="p-gate-lex" d="M 426 254 L 448 254 L 448 312 L 466 312" class="m-edge orange" marker-end="url(#arr-o)"/>
 
-                <!-- Box 2 (Bottom): Subject Gate & Lexical Match -->
-                <rect x="290" y="256" width="222" height="90" class="m-box orange"/>
-                <text x="401" y="290" class="m-title" style="font-size:14.5px;">교과 게이트 · 하이브리드</text>
-                <text x="401" y="313" class="m-sub">Subject Gate + char(2,4)</text>
-                <text x="401" y="331" class="m-sub" style="fill:#D99B58;">Metadata Prefix Filter</text>
+                <!-- 1D-Top) EmbeddingGemma-2 LoRA (LARGE Official Google + Google Brain + Gemma Logos) -->
+                <rect x="472" y="48" width="218" height="146" class="m-box cyan"/>
+                <rect x="482" y="58" width="198" height="54" rx="8" fill="#FFFFFF"/>
+                <image href="{logo_google}" x="490" y="67" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>
+                <image href="{logo_deepmind}" x="532" y="67" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>
+                <image href="{logo_gemma}" x="574" y="67" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>
+                <text x="646" y="83" fill="#0F172A" font-size="11.5" font-weight="900" text-anchor="middle" font-family="Pretendard,sans-serif">Google</text>
+                <text x="646" y="99" fill="#3730A3" font-size="11.5" font-weight="900" text-anchor="middle" font-family="Pretendard,sans-serif">Brain</text>
+                <text x="581" y="138" class="m-title" style="font-size:15px;">EmbeddingGemma-2</text>
+                <text x="581" y="158" class="m-sub">MPS LoRA (768d 의미 검색)</text>
+                <text x="581" y="177" class="m-sub" style="fill:#58B8D0;">Recall@5 1.000 · 마진 4.1×</text>
 
-                <!-- Dense Vector Stack s_d -->
-                <path id="p-ret-zd" d="M 512 119 L 552 119" class="m-edge cyan" marker-end="url(#arr-b)"/>
-                <rect x="560" y="52" width="20" height="20" fill="#C95B4E" class="m-tile"/>
-                <rect x="560" y="76" width="20" height="20" fill="#4C9BB0" class="m-tile"/>
-                <rect x="560" y="100" width="20" height="20" fill="#C9975B" class="m-tile"/>
-                <rect x="560" y="124" width="20" height="20" fill="#6DA35C" class="m-tile"/>
-                <rect x="560" y="148" width="20" height="20" fill="#8C6A9E" class="m-tile"/>
-                <rect x="560" y="172" width="20" height="20" fill="#4FA392" class="m-tile"/>
-                <text x="590" y="123" class="m-math">s<tspan baseline-shift="sub" font-size="12">d</tspan></text>
+                <!-- 1D-Bottom) Korean Char TF-IDF Lexical Scorer -->
+                <rect x="472" y="264" width="218" height="96" class="m-box orange"/>
+                <text x="581" y="295" class="m-title" style="font-size:14.5px;">키워드 검색 (TF-IDF)</text>
+                <text x="581" y="317" class="m-sub">한국어 char(2~4) 어휘 일치</text>
+                <text x="581" y="336" class="m-sub" style="fill:#D99B58;">성취기준 코드·용어 정밀 매칭</text>
 
-                <!-- Lexical + Gate Vector Stack -->
-                <path id="p-lex-sl" d="M 512 301 L 552 301" class="m-edge orange" marker-end="url(#arr-o)"/>
-                <rect x="560" y="234" width="20" height="20" fill="#6DA35C" class="m-tile"/>
-                <rect x="560" y="258" width="20" height="20" fill="#C95B4E" class="m-tile"/>
-                <rect x="560" y="282" width="20" height="20" fill="#6DA35C" class="m-tile"/>
-                <rect x="560" y="306" width="20" height="20" fill="#6DA35C" class="m-tile"/>
-                <rect x="560" y="330" width="20" height="20" fill="#C95B4E" class="m-tile"/>
-                <text x="570" y="372" class="m-math green" text-anchor="middle">α·s<tspan baseline-shift="sub" font-size="12">lex</tspan></text>
+                <!-- Explicit Korean-labeled weighted fusion into (+) -->
+                <path id="p-dense-plus" d="M 690 120 L 748 120 L 748 198" class="m-edge cyan" marker-end="url(#arr-b)"/>
+                <text x="720" y="110" fill="#58B8D0" font-size="11.5" font-weight="800" text-anchor="middle" font-family="Pretendard,sans-serif">의미 ×0.75</text>
 
-                <!-- Fusion Operator (+) Circle -->
-                <path id="p-zd-plus" d="M 580 119 L 642 119 L 642 274" class="m-edge" marker-end="url(#arr-w)"/>
-                <path id="p-sl-plus" d="M 580 301 L 618 301" class="m-edge green" marker-end="url(#arr-g)"/>
-                <circle cx="642" cy="301" r="19" fill="#000000" stroke="#F8FAFC" stroke-width="1.8"/>
-                <text x="642" y="308" fill="#F8FAFC" font-size="22" font-weight="600" text-anchor="middle">+</text>
-                <text x="642" y="340" class="m-sub">Top-K 근거 C<tspan baseline-shift="sub" font-size="9">K</tspan></text>
+                <path id="p-lex-plus" d="M 690 312 L 748 312 L 748 250" class="m-edge orange" marker-end="url(#arr-o)"/>
+                <text x="720" y="332" fill="#D99B58" font-size="11.5" font-weight="800" text-anchor="middle" font-family="Pretendard,sans-serif">어휘 ×0.25</text>
+
+                <circle cx="748" cy="224" r="20" fill="#000000" stroke="#F8FAFC" stroke-width="1.8"/>
+                <text x="748" y="231" fill="#F8FAFC" font-size="22" font-weight="600" text-anchor="middle">+</text>
+                <text x="748" y="266" class="m-sub" style="fill:#86EFAC;">Top-6 근거</text>
               </g>
 
               <!-- ── GROUP 2: DEEPSEEK 4.1 GENERATOR (LARGE OFFICIAL DEEPSEEK LOGO) ── -->
               <g class="m-group" data-group="gen">
-                <path id="p-plus-gen" d="M 661 301 L 696 301 L 696 146 L 716 146" class="m-edge green" marker-end="url(#arr-g)"/>
-                <rect x="722" y="74" width="210" height="144" class="m-box green"/>
-                <rect x="734" y="84" width="186" height="54" rx="8" fill="#FFFFFF"/>
-                <image href="{logo_deepseek}" x="744" y="90" width="44" height="42" preserveAspectRatio="xMidYMid meet"/>
-                <text x="850" y="109" fill="#0F172A" font-size="15.5" font-weight="900" text-anchor="middle" font-family="Pretendard, sans-serif">DeepSeek</text>
-                <text x="850" y="128" fill="#2563EB" font-size="12.5" font-weight="800" text-anchor="middle" font-family="JetBrains Mono, monospace">v4.1 Flash</text>
-                <text x="827" y="166" class="m-title" style="font-size:15px;">수업안·자료 생성기</text>
-                <text x="827" y="187" class="m-sub">OpenCode Go CLI</text>
-                <text x="827" y="205" class="m-sub" style="fill:#6DA35C;">RAG + Criteria 합성</text>
-                <text x="958" y="134" class="m-math" text-anchor="middle">y<tspan baseline-shift="super" font-size="11">(t)</tspan></text>
+                <path id="p-plus-gen" d="M 768 224 L 792 224 L 792 142 L 808 142" class="m-edge green" marker-end="url(#arr-g)"/>
+                <rect x="814" y="68" width="204" height="148" class="m-box green"/>
+                <rect x="824" y="78" width="184" height="54" rx="8" fill="#FFFFFF"/>
+                <image href="{logo_deepseek}" x="834" y="84" width="44" height="42" preserveAspectRatio="xMidYMid meet"/>
+                <text x="940" y="103" fill="#0F172A" font-size="15.5" font-weight="900" text-anchor="middle" font-family="Pretendard,sans-serif">DeepSeek</text>
+                <text x="940" y="122" fill="#2563EB" font-size="12.5" font-weight="800" text-anchor="middle" font-family="JetBrains Mono,monospace">v4.1 Flash</text>
+                <text x="916" y="160" class="m-title" style="font-size:15px;">수업안·자료 생성기</text>
+                <text x="916" y="182" class="m-sub">OpenCode Go CLI</text>
+                <text x="916" y="200" class="m-sub" style="fill:#6DA35C;">근거 기반 초안·교정 생성</text>
               </g>
 
-              <!-- ── GROUP 3: QWEN3-4B MLX LORA CRITIC (LARGE OFFICIAL QWEN LOGO) ── -->
+              <!-- ── GROUP 3: QWEN3-4B MLX LORA CRITIC & LABELED 4-AXIS METRICS ── -->
               <g class="m-group" data-group="critic">
-                <path id="p-gen-cri" d="M 932 146 L 980 146" class="m-edge" marker-end="url(#arr-w)"/>
-                <rect x="986" y="74" width="212" height="144" class="m-box"/>
-                <rect x="998" y="84" width="188" height="54" rx="8" fill="#FFFFFF"/>
-                <image href="{logo_qwen}" x="1010" y="91" width="42" height="40" preserveAspectRatio="xMidYMid meet"/>
-                <text x="1116" y="109" fill="#0F172A" font-size="16" font-weight="900" text-anchor="middle" font-family="Pretendard, sans-serif">Qwen3-4B</text>
-                <text x="1116" y="128" fill="#6D28D9" font-size="11.5" font-weight="800" text-anchor="middle" font-family="JetBrains Mono, monospace">MLX LoRA</text>
-                <text x="1092" y="166" class="m-title" style="font-size:15px;">Magi Critic 평가기</text>
-                <text x="1092" y="187" class="m-sub">Apple M6 32GB</text>
-                <text x="1092" y="205" class="m-sub">4축 메트릭 채점 (S₁~S₄)</text>
+                <path id="p-gen-cri" d="M 1018 142 L 1068 142" class="m-edge" marker-end="url(#arr-w)"/>
+                <text x="1043" y="132" fill="#CBD5E1" font-size="11" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">초안</text>
 
-                <!-- 4-Axis Metric Vector Stack S -->
-                <path id="p-cri-s" d="M 1092 218 L 1092 246" class="m-edge"/>
-                <rect x="1082" y="248" width="20" height="20" fill="#6DA35C" class="m-tile"/>
-                <rect x="1082" y="272" width="20" height="20" fill="#6DA35C" class="m-tile"/>
-                <rect x="1082" y="296" width="20" height="20" fill="#6DA35C" class="m-tile"/>
-                <rect x="1082" y="320" width="20" height="20" fill="#C95B4E" class="m-tile"/>
-                <text x="1114" y="300" class="m-math">S<tspan baseline-shift="sub" font-size="12">1..4</tspan></text>
+                <rect x="1074" y="68" width="214" height="148" class="m-box"/>
+                <rect x="1084" y="78" width="194" height="54" rx="8" fill="#FFFFFF"/>
+                <image href="{logo_qwen}" x="1096" y="85" width="42" height="40" preserveAspectRatio="xMidYMid meet"/>
+                <text x="1204" y="103" fill="#0F172A" font-size="16" font-weight="900" text-anchor="middle" font-family="Pretendard,sans-serif">Qwen3-4B</text>
+                <text x="1204" y="122" fill="#6D28D9" font-size="11.5" font-weight="800" text-anchor="middle" font-family="JetBrains Mono,monospace">MLX LoRA</text>
+                <text x="1181" y="160" class="m-title" style="font-size:15px;">Magi Critic 평가기</text>
+                <text x="1181" y="182" class="m-sub">Apple M6 32GB</text>
+                <text x="1181" y="200" class="m-sub">4축 루브릭 정량 채점</text>
 
-                <!-- Iterative Refinement Feedback Loop -->
-                <path id="p-loop" d="M 1082 330 L 827 330 L 827 224" class="m-edge coral" marker-end="url(#arr-c)"/>
-                <text x="954" y="352" class="m-math coral" text-anchor="middle" style="font-size:13px;font-style:normal;font-family:Pretendard,sans-serif;font-weight:700;">Score &lt; 4.0 : 피드백 교정 루프 (Harness)</text>
+                <!-- 4 LABELED Metric Boxes (clear Korean labels, zero mystery squares!) -->
+                <path id="p-cri-s" d="M 1181 216 L 1181 240" class="m-edge"/>
+                <rect x="1102" y="242" width="158" height="22" rx="4" fill="#1B3A24" stroke="#6DA35C" stroke-width="1.2"/>
+                <text x="1181" y="257" fill="#86EFAC" font-size="11.5" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">S1 성취기준 정합성 (1~5)</text>
+                <rect x="1102" y="268" width="158" height="22" rx="4" fill="#1B3A24" stroke="#6DA35C" stroke-width="1.2"/>
+                <text x="1181" y="283" fill="#86EFAC" font-size="11.5" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">S2 학습자 발달적합성 (1~5)</text>
+                <rect x="1102" y="294" width="158" height="22" rx="4" fill="#1B3A24" stroke="#6DA35C" stroke-width="1.2"/>
+                <text x="1181" y="309" fill="#86EFAC" font-size="11.5" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">S3 표상 전개 구조 (1~5)</text>
+                <rect x="1102" y="320" width="158" height="22" rx="4" fill="#3B1A1A" stroke="#D15B4E" stroke-width="1.2"/>
+                <text x="1181" y="335" fill="#FCA5A5" font-size="11.5" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">S4 수업 구성 완결성 (1~5)</text>
+
+                <!-- Iterative Refinement Feedback Loop back to DeepSeek 4.1 -->
+                <path id="p-loop" d="M 1102 331 L 916 331 L 916 222" class="m-edge coral" marker-end="url(#arr-c)"/>
+                <text x="1008" y="352" fill="#E06C60" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">평균 &lt; 4.0 : 피드백 교정 루프</text>
               </g>
 
               <!-- ── GROUP 4: FINAL OUTPUTS (LARGE HOP HWP + PROCESSING / P5.JS LOGOS) ── -->
               <g class="m-group" data-group="out">
-                <path id="p-s-out1" d="M 1092 340 L 1092 422 L 1006 422" class="m-edge green" marker-end="url(#arr-g)"/>
-                <path id="p-s-out2" d="M 1092 340 L 1092 422 L 1126 422" class="m-edge cyan" marker-end="url(#arr-b)"/>
-                <text x="1092" y="408" class="m-math green" text-anchor="middle" style="font-size:12px;font-style:normal;font-family:JetBrains Mono,monospace;font-weight:700;">PASS ≥ 4.0</text>
+                <path id="p-s-out1" d="M 1181 342 L 1181 372 L 948 372 L 948 388" class="m-edge green" marker-end="url(#arr-g)"/>
+                <path id="p-s-out2" d="M 1181 342 L 1181 388" class="m-edge cyan" marker-end="url(#arr-b)"/>
+                <text x="1226" y="366" fill="#86EFAC" font-size="12" font-weight="800" text-anchor="middle" font-family="JetBrains Mono,monospace">PASS ≥ 4.0</text>
 
                 <!-- Output 1: HOP HWP Lesson Plan -->
-                <rect x="756" y="378" width="244" height="88" class="m-box green"/>
-                <rect x="770" y="398" width="48" height="48" rx="10" fill="#0095DA"/>
-                <text x="794" y="431" fill="#FFFFFF" font-size="26" font-weight="900" text-anchor="middle" font-family="Pretendard, sans-serif">한</text>
-                <text x="908" y="416" class="m-title" style="font-size:15px;">HOP · HWP 수업안</text>
-                <text x="908" y="438" class="m-sub">글꼴·크기·표 양식 정합</text>
+                <rect x="814" y="394" width="256" height="88" class="m-box green"/>
+                <rect x="828" y="414" width="48" height="48" rx="10" fill="#0095DA"/>
+                <text x="852" y="447" fill="#FFFFFF" font-size="26" font-weight="900" text-anchor="middle" font-family="Pretendard,sans-serif">한</text>
+                <text x="970" y="432" class="m-title" style="font-size:15px;">HOP · HWP 수업안</text>
+                <text x="970" y="454" class="m-sub">글꼴·크기·표 양식 정합</text>
 
                 <!-- Output 2: Processing + p5.js Interactive Slides -->
-                <rect x="1132" y="378" width="174" height="88" class="m-box cyan"/>
-                <rect x="1142" y="388" width="154" height="42" rx="8" fill="#FFFFFF"/>
-                <image href="{logo_processing}" x="1152" y="393" width="34" height="32" preserveAspectRatio="xMidYMid meet"/>
-                <image href="{logo_p5}" x="1194" y="393" width="92" height="32" preserveAspectRatio="xMidYMid meet"/>
-                <text x="1219" y="452" class="m-title" style="font-size:14.5px;">수업발표자료</text>
+                <rect x="1096" y="394" width="192" height="88" class="m-box cyan"/>
+                <rect x="1108" y="404" width="168" height="42" rx="8" fill="#FFFFFF"/>
+                <image href="{logo_processing}" x="1120" y="409" width="34" height="32" preserveAspectRatio="xMidYMid meet"/>
+                <image href="{logo_p5}" x="1164" y="409" width="96" height="32" preserveAspectRatio="xMidYMid meet"/>
+                <text x="1192" y="468" class="m-title" style="font-size:14.5px;">수업발표자료</text>
               </g>
 
-              <!-- Animated Manim signal packets traveling along exact orthogonal SVG paths -->
-              <circle class="m-pulse" r="4.5" fill="#F8FAFC"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#p-q-ret"/></animateMotion></circle>
-              <circle class="m-pulse" r="4.5" fill="#D99B58"><animateMotion dur="3.0s" repeatCount="indefinite"><mpath href="#p-db-lex"/></animateMotion></circle>
-              <circle class="m-pulse" r="4.5" fill="#58B8D0"><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#p-zd-plus"/></animateMotion></circle>
-              <circle class="m-pulse" r="4.5" fill="#6DA35C"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#p-plus-gen"/></animateMotion></circle>
-              <circle class="m-pulse" r="4.5" fill="#F8FAFC"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#p-gen-cri"/></animateMotion></circle>
-              <circle class="m-pulse" r="4.5" fill="#D15B4E"><animateMotion dur="3.4s" repeatCount="indefinite"><mpath href="#p-loop"/></animateMotion></circle>
-              <circle class="m-pulse" r="4.5" fill="#6DA35C"><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#p-s-out1"/></animateMotion></circle>
-              <circle class="m-pulse" r="4.5" fill="#58B8D0"><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#p-s-out2"/></animateMotion></circle>
+              <!-- Animated signal packets traveling along the real dataflow paths -->
+              <circle class="m-pulse" r="4" fill="#F8FAFC"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#p-q-gate"/></animateMotion></circle>
+              <circle class="m-pulse" r="4" fill="#D99B58"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#p-db-gate"/></animateMotion></circle>
+              <circle class="m-pulse" r="4" fill="#58B8D0"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#p-gate-dense"/></animateMotion></circle>
+              <circle class="m-pulse" r="4" fill="#D99B58"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#p-gate-lex"/></animateMotion></circle>
+              <circle class="m-pulse" r="4" fill="#58B8D0"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#p-dense-plus"/></animateMotion></circle>
+              <circle class="m-pulse" r="4" fill="#6DA35C"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#p-plus-gen"/></animateMotion></circle>
+              <circle class="m-pulse" r="4" fill="#F8FAFC"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#p-gen-cri"/></animateMotion></circle>
+              <circle class="m-pulse" r="4" fill="#D15B4E"><animateMotion dur="3.2s" repeatCount="indefinite"><mpath href="#p-loop"/></animateMotion></circle>
+              <circle class="m-pulse" r="4" fill="#6DA35C"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#p-s-out1"/></animateMotion></circle>
+              <circle class="m-pulse" r="4" fill="#58B8D0"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#p-s-out2"/></animateMotion></circle>
             </svg>
           </div>
 
