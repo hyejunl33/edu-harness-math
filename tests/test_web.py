@@ -13,7 +13,7 @@ def test_health_and_homepage() -> None:
 
     home = client.get("/")
     assert home.status_code == 200
-    assert "EduHarness" in home.text
+    assert "EVA-Magi" in home.text
     assert "시계 보기와 규칙 찾기" in home.text
 
     status = client.get("/api/status")
