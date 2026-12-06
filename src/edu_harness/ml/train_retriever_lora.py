@@ -76,19 +76,27 @@ class LoRARetrieverEmbedder:
         self.model = PeftModel.from_pretrained(base, str(adapter_dir)).to(self.device)
         self.model.eval()
 
-    def embed_texts(self, texts: Sequence[str]) -> np.ndarray:
-        """Encode texts into L2-normalized dense numpy embeddings."""
+    def embed_texts(self, texts: Sequence[str], batch_size: int = 32) -> np.ndarray:
+        """Encode texts into L2-normalized dense numpy embeddings using safe mini-batches."""
         import torch
         import torch.nn.functional as F
 
+        items = list(texts)
+        if not items:
+            return np.zeros((0, 768), dtype=np.float32)
+
+        parts: list[np.ndarray] = []
         with torch.no_grad():
-            batch = self.tokenizer(
-                list(texts), padding=True, truncation=True, max_length=512, return_tensors="pt"
-            ).to(self.device)
-            out = self.model(**batch)
-            pooled = _mean_pool(out.last_hidden_state, batch["attention_mask"])
-            normed = F.normalize(pooled, p=2, dim=-1)
-        return normed.cpu().float().numpy()
+            for i in range(0, len(items), batch_size):
+                chunk = items[i : i + batch_size]
+                batch = self.tokenizer(
+                    chunk, padding=True, truncation=True, max_length=512, return_tensors="pt"
+                ).to(self.device)
+                out = self.model(**batch)
+                pooled = _mean_pool(out.last_hidden_state, batch["attention_mask"])
+                normed = F.normalize(pooled, p=2, dim=-1)
+                parts.append(normed.cpu().float().numpy())
+        return np.vstack(parts)
 
 
 def run_lora_training(args: argparse.Namespace) -> None:

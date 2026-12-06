@@ -14,7 +14,7 @@ from edu_harness.ml.critic_model import CriticEvaluation, CriticScores
 class RemoteEmbedderClient:
     """Calls Mac mini `/v1/embeddings` over LAN — zero local torch/model RAM usage."""
 
-    def __init__(self, endpoint_url: str, timeout: int = 30) -> None:
+    def __init__(self, endpoint_url: str, timeout: int = 90) -> None:
         self.endpoint_url = endpoint_url.rstrip("/")
         self.timeout = timeout
 

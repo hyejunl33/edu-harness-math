@@ -18,6 +18,7 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[2]
 _CORPUS_DIR = _PROJECT_ROOT / "data" / "corpus"
 _DEFAULT_AIHUB = _CORPUS_DIR / "aihub_71855_math_sample.json"
 _DEFAULT_MULTISUBJECT = _CORPUS_DIR / "curriculum_multisubject_2022.jsonl"
+_DEFAULT_PRIMARY_SOURCES = _CORPUS_DIR / "primary_sources_ingested.jsonl"
 
 
 def _autoload_dotenv() -> None:
@@ -66,7 +67,7 @@ class EduRuntime:
             "generator_backend": self.generator_backend,
             "corpus_total": len(self.chunks),
             "aihub_71855_count": sum(1 for c in self.chunks if c.category == "aihub_71855"),
-            "llm_base_url": os.getenv("OPENAI_BASE_URL", "") or "local-synthesizer",
+            "llm_base_url": os.getenv("EDU_OPENCODE_MODEL", "") or os.getenv("OPENAI_BASE_URL", "") or "local-synthesizer",
             "mac_ml_url": os.getenv("EDU_MAC_ML_URL", "") or "off",
         }
 
@@ -85,7 +86,7 @@ def build_edu_runtime(
     3. Lightweight CPU NumPy/scikit-learn dev surrogate (<20MB RAM).
     """
     _autoload_dotenv()
-    extra_paths = [_DEFAULT_MULTISUBJECT] if _DEFAULT_MULTISUBJECT.exists() else []
+    extra_paths = [p for p in (_DEFAULT_MULTISUBJECT, _DEFAULT_PRIMARY_SOURCES) if p.exists()]
     chunks = load_combined_corpus(corpus_path, aihub_path, extra_jsonl_paths=extra_paths)
     base_retriever = EduRetriever(chunks)
 
@@ -122,12 +123,16 @@ def build_edu_runtime(
         critic_backend = "learned_rubric_critic+hwp_audit"
 
     harness = LessonHarness(retriever=ft_retriever, critic=critic, max_iterations=max_iterations)
+    opencode_model = os.getenv("EDU_OPENCODE_MODEL", "").strip()
     api_key = os.getenv("OPENAI_API_KEY", "").strip()
     base_url = os.getenv("OPENAI_BASE_URL", "").strip()
     model_name = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip()
-    generator_backend = (
-        f"llm:{model_name}@{base_url or 'openai'}" if api_key else "grounded_pedagogical_synthesizer"
-    )
+    if opencode_model:
+        generator_backend = f"opencode-go:{opencode_model}"
+    elif api_key:
+        generator_backend = f"llm:{model_name}@{base_url or 'openai'}"
+    else:
+        generator_backend = "grounded_pedagogical_synthesizer"
 
     return EduRuntime(
         chunks=chunks,

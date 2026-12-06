@@ -10,6 +10,7 @@ from edu_harness.harness.generators import (
     DraftGeneratorProtocol,
     GroundedPedagogicalSynthesizer,
     OpenAICompatibleDraftGenerator,
+    OpenCodeGoDraftGenerator,
 )
 from edu_harness.harness.slide_builder import build_slide_deck
 from edu_harness.harness.types import HarnessResult, HarnessTraceStep, LessonOutline, LessonRequest
@@ -290,16 +291,18 @@ class LessonHarness:
         if draft_generator is not None:
             self.generator: DraftGeneratorProtocol = draft_generator
         else:
+            opencode_model = os.getenv("EDU_OPENCODE_MODEL", "").strip()
             api_key = os.getenv("OPENAI_API_KEY", "").strip()
             base_url = os.getenv("OPENAI_BASE_URL", "").strip() or None
             model_name = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
-            self.generator = (
-                OpenAICompatibleDraftGenerator(
+            if opencode_model:
+                self.generator = OpenCodeGoDraftGenerator(model=opencode_model)
+            elif api_key:
+                self.generator = OpenAICompatibleDraftGenerator(
                     api_key=api_key, model=model_name, base_url=base_url
                 )
-                if api_key
-                else GroundedPedagogicalSynthesizer(simulate_imperfect_draft=True)
-            )
+            else:
+                self.generator = GroundedPedagogicalSynthesizer(simulate_imperfect_draft=True)
 
     def run(self, request: LessonRequest) -> HarnessResult:
         """Execute NL Curriculum Resolver -> FT-RAG -> Critic Refinement -> LessonPlan + Slides."""
