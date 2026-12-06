@@ -17,12 +17,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FIG_DIR = ROOT / "docs" / "figures"
+LOGO_DIR = ROOT / "docs" / "logos"
 OUT_HTML = ROOT / "docs" / "presentation.html"
 
 
-def _b64(name: str) -> str:
-    raw = (FIG_DIR / name).read_bytes()
-    return "data:image/png;base64," + base64.b64encode(raw).decode("ascii")
+def _b64(name: str, folder: Path = FIG_DIR) -> str:
+    path = folder / name
+    raw = path.read_bytes()
+    mime = "image/svg+xml" if path.suffix.lower() == ".svg" else "image/png"
+    return f"data:{mime};base64," + base64.b64encode(raw).decode("ascii")
 
 
 def build_presentation() -> Path:
@@ -30,6 +33,18 @@ def build_presentation() -> Path:
     fig2 = _b64("fig2_retriever_lora_before_after.png")
     fig3 = _b64("fig3_embedding_pca_shift.png")
     fig4 = _b64("fig4_critic_ablation.png")
+
+    logo_aihub = _b64("aihub.png", LOGO_DIR)
+    logo_moe = _b64("moe.svg", LOGO_DIR)
+    logo_hf = _b64("huggingface.svg", LOGO_DIR)
+    logo_google = _b64("google.svg", LOGO_DIR)
+    logo_deepmind = _b64("deepmind.svg", LOGO_DIR)
+    logo_gemma = _b64("gemma.svg", LOGO_DIR)
+    logo_deepseek = _b64("deepseek.svg", LOGO_DIR)
+    logo_qwen = _b64("qwen.svg", LOGO_DIR)
+    logo_apple = _b64("apple.svg", LOGO_DIR)
+    logo_processing = _b64("processing.svg", LOGO_DIR)
+    logo_p5 = _b64("p5js.svg", LOGO_DIR)
 
     lora_metrics = json.loads((ROOT / "docs" / "lora_before_after_metrics.json").read_text(encoding="utf-8"))
     qual = lora_metrics.get("qualitative_examples", [])[:2]
@@ -208,29 +223,71 @@ def build_presentation() -> Path:
     .formula-box .hl2 {{ color: #58C4DD; }}
     .formula-box .hl3 {{ color: #83C167; }}
 
-    /* 3Blue1Brown Animated 2D Architecture Stage */
+    /* Pure Black 3Blue1Brown Neural Architecture Stage (Slide 4) */
     .stage-3b1b {{
-      background: #0D1117; border-radius: 18px;
-      border: 1.5px solid rgba(88, 196, 221, 0.4);
-      box-shadow: 0 20px 50px -16px rgba(13, 17, 23, 0.65);
-      overflow: hidden; display: flex; flex-direction: column;
+      background: #000000; border-radius: 16px;
+      border: 1px solid #222630;
+      box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.72);
+      overflow: hidden; position: relative;
+      display: flex; flex-direction: column;
     }}
-    #arch-canvas {{ width: 100%; height: 475px; display: block; }}
-    .b1b-bar {{
+    .nn-stage-wrap {{
+      position: relative; width: 100%; height: 500px; background: #000000;
+    }}
+    #arch-canvas {{ width: 100%; height: 100%; display: block; background: #000000; }}
+    .nn-logo-row {{
+      position: absolute; top: 18px; left: 0; right: 0; z-index: 6;
+      pointer-events: none;
+    }}
+    .nn-col-head {{
+      position: absolute; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      text-align: center;
+    }}
+    .logo-pill {{
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #FFFFFF; padding: 6px 12px; border-radius: 10px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+    }}
+    .logo-pill img {{ height: 22px; width: auto; display: block; object-fit: contain; }}
+    .logo-pill.dark {{
+      background: #14171F; border: 1px solid #2D3342; color: #F8FAFC;
+    }}
+    .logo-pill span {{
+      font-family: var(--font-sans); font-size: 12px; font-weight: 800; color: #0F172A;
+      white-space: nowrap;
+    }}
+    .logo-pill.dark span {{ color: #F8FAFC; }}
+    .nn-col-sub {{
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      color: #CBD5E1; letter-spacing: 0.01em; white-space: nowrap;
+    }}
+    .nn-out-badges {{
+      position: absolute; right: 24px; top: 0; bottom: 0; z-index: 6;
+      display: flex; flex-direction: column; justify-content: center; gap: 86px;
+      pointer-events: none; padding-top: 44px;
+    }}
+    .hwp-mark {{
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 6px;
+      background: #0095DA; color: #FFFFFF;
+      font-size: 13px; font-weight: 900; font-family: var(--font-sans);
+    }}
+    .nn-footer-bar {{
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 18px; background: #131924; border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 10px 20px; background: #090B10; border-top: 1px solid #1C202A;
     }}
+    .nn-legend {{ display: flex; align-items: center; gap: 18px; font-size: 12.5px; color: #CBD5E1; font-weight: 600; }}
+    .leg-dot {{ display: inline-block; width: 22px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }}
     .b1b-btns {{ display: flex; gap: 8px; flex-wrap: wrap; }}
     .b1b-btn {{
-      padding: 6px 13px; border-radius: 999px;
-      border: 1px solid rgba(88, 196, 221, 0.32);
-      background: rgba(255,255,255,0.04); color: #CBD5E1;
-      font-size: 12.5px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;
+      padding: 5px 12px; border-radius: 999px;
+      border: 1px solid #2C3344; background: #11151E; color: #CBD5E1;
+      font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;
     }}
     .b1b-btn:hover, .b1b-btn.active {{
-      background: rgba(88, 196, 221, 0.18); color: #FFFFFF; border-color: #58C4DD;
+      background: #1B283A; color: #FFFFFF; border-color: #29B6F6;
     }}
-    .b1b-caption {{ font-size: 13px; color: #94A3B8; font-weight: 600; }}
 
     /* Video Slot */
     .video-shell {{
@@ -398,24 +455,83 @@ def build_presentation() -> Path:
       </div>
     </section>
 
-    <!-- SLIDE 4: 3BLUE1BROWN-STYLE ANIMATED ARCHITECTURE (BEFORE DATA & EDA) -->
-    <section class="slide" data-title="3. 시스템 전체 아키텍처 (3Blue1Brown 2D 애니메이션)">
+    <!-- SLIDE 4: 3BLUE1BROWN PURE-BLACK NEURAL ARCHITECTURE WITH OFFICIAL LOGOS -->
+    <section class="slide" data-title="3. 시스템 전체 아키텍처 (로고 포함 3b1b 신경망 구조)">
       <div class="slide-top"><span class="slide-idx">04 / 13</span></div>
-      <h2 class="s-title">EVA-Magi 멀티 에이전트 데이터·ML·LLM 파이프라인 아키텍처</h2>
-      <p class="s-sub">자연어 질의가 데이터셋 · FT-RAG · DeepSeek 4.1 · MLX LoRA Critic 교정 루프를 거쳐 최종 산출물로 변환되는 실시간 흐름</p>
+      <h2 class="s-title">EVA-Magi 멀티 에이전트 데이터 · ML · LLM 아키텍처</h2>
+      <p class="s-sub">AI-Hub·교육부 교육과정·교육론 데이터가 Fine-Tuned EmbeddingGemma-2, DeepSeek 4.1, Qwen3-4B Critic을 거쳐 최종 산출물로 수렴하는 흐름</p>
       <div class="content">
         <div class="stage-3b1b">
-          <canvas id="arch-canvas" width="1324" height="475"></canvas>
-          <div class="b1b-bar">
+          <div class="nn-stage-wrap">
+            <canvas id="arch-canvas" width="1324" height="500"></canvas>
+
+            <!-- Crisp Official Logos Aligned to Each Neural Layer Column -->
+            <div class="nn-logo-row">
+              <div class="nn-col-head" style="left: 16.5%;">
+                <div class="logo-pill">
+                  <img src="{logo_aihub}" alt="AI-Hub" style="height:20px;" />
+                  <img src="{logo_moe}" alt="교육부" style="height:20px;" />
+                  <img src="{logo_hf}" alt="HuggingFace" style="height:19px;" />
+                </div>
+                <span class="nn-col-sub">Input · AI-Hub / 2022 교육과정 / 교육론</span>
+              </div>
+
+              <div class="nn-col-head" style="left: 39.5%;">
+                <div class="logo-pill">
+                  <img src="{logo_google}" alt="Google" style="height:20px;" />
+                  <img src="{logo_deepmind}" alt="Google Brain / DeepMind" style="height:20px;" />
+                  <img src="{logo_gemma}" alt="Gemma" style="height:20px;" />
+                  <span>Google Brain · Gemma</span>
+                </div>
+                <span class="nn-col-sub">EmbeddingGemma-2 LoRA (FT-RAG)</span>
+              </div>
+
+              <div class="nn-col-head" style="left: 59.0%;">
+                <div class="logo-pill">
+                  <img src="{logo_deepseek}" alt="DeepSeek" style="height:22px;" />
+                  <span>DeepSeek 4.1</span>
+                </div>
+                <span class="nn-col-sub">OpenCode Go Generator</span>
+              </div>
+
+              <div class="nn-col-head" style="left: 74.5%;">
+                <div class="logo-pill">
+                  <img src="{logo_qwen}" alt="Qwen" style="height:21px;" />
+                  <span>Qwen3-4B</span>
+                </div>
+                <span class="nn-col-sub">Apple M6 MLX LoRA Critic</span>
+              </div>
+            </div>
+
+            <!-- Output Artifacts Next to Final Neurons -->
+            <div class="nn-out-badges">
+              <div class="logo-pill">
+                <span class="hwp-mark">한</span>
+                <span>HOP · HWP 수업안</span>
+              </div>
+              <div class="logo-pill">
+                <img src="{logo_processing}" alt="Processing" style="height:20px;" />
+                <img src="{logo_p5}" alt="p5.js" style="height:18px;" />
+                <span>수업발표자료</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="nn-footer-bar">
+            <div class="nn-legend">
+              <span><span class="leg-dot" style="background:#29B6F6;"></span>순방향 근거·생성 가중치 신호</span>
+              <span><span class="leg-dot" style="background:#EF5350;"></span>Critic 감점·교정 피드백 가중치</span>
+              <span style="display:inline-flex;align-items:center;gap:6px;color:#94A3B8;">
+                <img src="{logo_apple}" alt="Apple" style="height:13px;opacity:0.85;" /> Mac mini M6 32GB (LoRA/MLX)
+              </span>
+            </div>
             <div class="b1b-btns">
               <button class="b1b-btn active" type="button" onclick="setArchFocus('all', this)">전체 흐름</button>
-              <button class="b1b-btn" type="button" onclick="setArchFocus('rag', this)">① 데이터 · FT-RAG</button>
-              <button class="b1b-btn" type="button" onclick="setArchFocus('gen', this)">② DeepSeek 4.1 생성</button>
-              <button class="b1b-btn" type="button" onclick="setArchFocus('critic', this)">③ MLX Critic 교정 루프</button>
-              <button class="b1b-btn" type="button" onclick="setArchFocus('out', this)">④ HOP HWP · 발표자료</button>
-              <button class="b1b-btn" type="button" id="b1b-play-btn" onclick="toggleArchPlay()">⏸ 일시정지</button>
+              <button class="b1b-btn" type="button" onclick="setArchFocus('rag', this)">① RAG</button>
+              <button class="b1b-btn" type="button" onclick="setArchFocus('gen', this)">② DeepSeek</button>
+              <button class="b1b-btn" type="button" onclick="setArchFocus('critic', this)">③ Qwen Critic</button>
+              <button class="b1b-btn" type="button" id="b1b-play-btn" onclick="toggleArchPlay()">⏸ 정지</button>
             </div>
-            <div class="b1b-caption" id="b1b-caption">실시간 벡터 임베딩 → 생성 → 4축 메트릭 비평·교정 루프 → 최종 산출물</div>
           </div>
         </div>
       </div>
@@ -741,20 +857,12 @@ def build_presentation() -> Path:
       }});
     }}
 
-    // ── 3Blue1Brown-Style 2D Animated Architecture Canvas (Slide 4) ──
+    // ── Pure-Black 3Blue1Brown Neural Network Canvas (Modeled on classic 3b1b MNIST NN) ──
     const archCanvas = document.getElementById("arch-canvas");
     const actx = archCanvas.getContext("2d");
     let archTime = 0;
     let archPlaying = true;
     let archFocus = "all";
-
-    const FOCUS_CAPTIONS = {{
-      all: "실시간 벡터 임베딩 → DeepSeek 4.1 생성 → 4축 메트릭 비평·교정 루프 → HOP HWP · 발표자료 출력",
-      rag: "① 자연어 질의와 AI-Hub·교육과정·교육론 코퍼스가 EmbeddingGemma-2 LoRA(768d)로 투영되어 Top-K 근거를 추출합니다.",
-      gen: "② OpenCode Go(deepseek-v4.1-flash)가 검색된 근거와 Criteria를 종합해 수업안·발표자료 초안을 생성합니다.",
-      critic: "③ Apple M6 Qwen3-4B MLX LoRA가 4축 메트릭을 채점하며, 4.0 미만 시 피드백 루프를 통해 초안을 자동 교정합니다.",
-      out: "④ 메트릭 통과 산출물은 HOP 오픈소스 기반 HWP 수업안과 Processing 인터랙티브 발표자료로 동시 출력됩니다."
-    }};
 
     function setArchFocus(mode, btn) {{
       archFocus = mode;
@@ -762,191 +870,162 @@ def build_presentation() -> Path:
         if (b.id !== "b1b-play-btn") b.classList.remove("active");
       }});
       if (btn) btn.classList.add("active");
-      document.getElementById("b1b-caption").textContent = FOCUS_CAPTIONS[mode] || "";
     }}
     function toggleArchPlay() {{
       archPlaying = !archPlaying;
-      document.getElementById("b1b-play-btn").textContent = archPlaying ? "⏸ 일시정지" : "▶ 재생";
+      document.getElementById("b1b-play-btn").textContent = archPlaying ? "⏸ 정지" : "▶ 재생";
     }}
 
-    function roundRectPath(ctx, x, y, w, h, r) {{
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
+    // Build deterministic 5-layer neural topology matching 3Blue1Brown aesthetic
+    const NN_LAYERS = [
+      {{ x: 218, count: 10, r: 12, spread: 345, group: "rag" }},
+      {{ x: 522, count: 7,  r: 15, spread: 320, group: "rag" }},
+      {{ x: 781, count: 6,  r: 15, spread: 300, group: "gen" }},
+      {{ x: 986, count: 5,  r: 14, spread: 270, group: "critic" }},
+      {{ x: 1102, count: 2, r: 15, spread: 132, group: "out" }}
+    ];
+    const NN_NODES = NN_LAYERS.map((L) => {{
+      const arr = [];
+      const cy = 285;
+      for (let i = 0; i < L.count; i++) {{
+        const frac = L.count === 1 ? 0 : (i / (L.count - 1)) - 0.5;
+        arr.push({{ x: L.x, y: cy + frac * L.spread, r: L.r, phase: (i * 1.37 + L.x * 0.01) }});
+      }}
+      return arr;
+    }});
+
+    // Deterministic pseudo-random signed weights (cyan = positive, vermilion red = negative/feedback)
+    const NN_EDGES = [];
+    for (let li = 0; li < NN_NODES.length - 1; li++) {{
+      const src = NN_NODES[li];
+      const dst = NN_NODES[li + 1];
+      for (let i = 0; i < src.length; i++) {{
+        for (let j = 0; j < dst.length; j++) {{
+          const seed = Math.sin((li + 1) * 19.3 + i * 7.1 + j * 13.7) * 43758.5453;
+          const frac = seed - Math.floor(seed);
+          // Sparse-to-medium density just like 3b1b visual clarity
+          if (li === 0 && frac < 0.42) continue;
+          if (li > 0 && li < 3 && frac < 0.22) continue;
+          const weight = (frac * 2 - 1); // -1..+1
+          const strength = 0.25 + 0.75 * Math.abs(weight);
+          const isPos = weight >= -0.08;
+          NN_EDGES.push({{
+            li, a: src[i], b: dst[j],
+            isPos, strength,
+            width: 0.9 + strength * 3.1,
+            phase: frac * Math.PI * 2
+          }});
+        }}
+      }}
     }}
 
-    function drawBezierPacket(ctx, p0, p1, p2, p3, t, color, radius) {{
-      const u = 1 - t;
-      const x = u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0];
-      const y = u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1];
+    function drawPerspectiveInputGrid(ctx, t) {{
+      // Tilted 3b1b pixel/token input plane on far left (x: 42..150, y: 120..445)
+      const cols = 8, rows = 14;
+      const x0 = 42, x1 = 144;
+      for (let c = 0; c < cols; c++) {{
+        for (let r = 0; r < rows; r++) {{
+          const u0 = c / cols, u1 = (c + 1) / cols;
+          const v0 = r / rows, v1 = (r + 1) / rows;
+          // Perspective tilt (top right slightly higher, bottom right slightly lower)
+          const mapPt = (u, v) => {{
+            const px = x0 + u * (x1 - x0);
+            const topY = 140 - u * 26;
+            const botY = 430 + u * 26;
+            return [px, topY + v * (botY - topY)];
+          }};
+          const p00 = mapPt(u0, v0), p10 = mapPt(u1, v0), p11 = mapPt(u1, v1), p01 = mapPt(u0, v1);
+          const wave = 0.5 + 0.5 * Math.sin(t * 0.045 + r * 0.55 - c * 0.45);
+          // Highlight a clean vertical "E" / semantic token silhouette in white/gray
+          const inToken = (c >= 2 && c <= 5 && (r === 2 || r === 6 || r === 7 || r === 11)) || (c === 2 && r >= 2 && r <= 11);
+          const lum = inToken ? Math.floor(175 + wave * 80) : Math.floor(14 + wave * 34);
+          ctx.fillStyle = `rgb(${{lum}},${{lum}},${{lum}})`;
+          ctx.beginPath();
+          ctx.moveTo(p00[0], p00[1]); ctx.lineTo(p10[0], p10[1]);
+          ctx.lineTo(p11[0], p11[1]); ctx.lineTo(p01[0], p01[1]);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "rgba(180,190,205,0.28)";
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        }}
+      }}
+    }}
+
+    function drawShadedNeuron(ctx, x, y, r, activation) {{
+      // Classic 3Blue1Brown 3D-shaded white/gray sphere neuron with thin silver rim
+      const g = ctx.createRadialGradient(x - r * 0.32, y - r * 0.32, r * 0.1, x, y, r);
+      const bright = Math.floor(42 + activation * 213);
+      const mid = Math.floor(20 + activation * 175);
+      const dark = Math.floor(8 + activation * 95);
+      g.addColorStop(0, `rgb(${{Math.min(255, bright + 25)}},${{Math.min(255, bright + 25)}},${{Math.min(255, bright + 25)}})`);
+      g.addColorStop(0.55, `rgb(${{mid}},${{mid}},${{mid}})`);
+      g.addColorStop(1, `rgb(${{dark}},${{dark}},${{dark}})`);
+
       ctx.save();
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 16;
-      ctx.fillStyle = color;
+      if (activation > 0.72) {{
+        ctx.shadowColor = "rgba(255,255,255,0.55)";
+        ctx.shadowBlur = 12;
+      }}
       ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = g;
       ctx.fill();
-      ctx.fillStyle = "#FFFFFF";
-      ctx.beginPath();
-      ctx.arc(x, y, radius * 0.45, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = `rgba(220,228,240,${{0.45 + activation * 0.45}})`;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
       ctx.restore();
     }}
 
     function draw3b1bFrame() {{
       const W = archCanvas.width, H = archCanvas.height;
-      actx.clearRect(0, 0, W, H);
-
-      // 3b1b Deep Math Board + Subtle Coordinate Grid
-      actx.fillStyle = "#0D1117";
+      actx.fillStyle = "#000000";
       actx.fillRect(0, 0, W, H);
-      actx.strokeStyle = "rgba(88, 196, 221, 0.065)";
-      actx.lineWidth = 1;
-      for (let gx = 0; gx <= W; gx += 40) {{
-        actx.beginPath(); actx.moveTo(gx, 0); actx.lineTo(gx, H); actx.stroke();
-      }}
-      for (let gy = 0; gy <= H; gy += 40) {{
-        actx.beginPath(); actx.moveTo(0, gy); actx.lineTo(W, gy); actx.stroke();
-      }}
 
-      const phase = (archTime * 0.012) % 1;
-      const inFocus = (group) => archFocus === "all" || archFocus === group;
+      const wavePos = (archTime * 0.014) % 4.5; // sweeping activation wave across layers 0..4
+      const focusLayerIdx = {{ all: -1, rag: 0, gen: 1, critic: 2 }}[archFocus] ?? -1;
 
-      // Zone containers (Mac M6 vs OpenCode Go)
-      actx.save();
-      actx.setLineDash([6, 6]);
-      roundRectPath(actx, 265, 36, 750, 396, 18);
-      actx.strokeStyle = "rgba(199, 146, 234, 0.35)";
-      actx.lineWidth = 1.4;
-      actx.stroke();
-      actx.fillStyle = "rgba(199, 146, 234, 0.035)";
-      actx.fill();
-      actx.setLineDash([]);
-      actx.fillStyle = "#C792EA";
-      actx.font = "700 12px 'JetBrains Mono', monospace";
-      actx.fillText("EVA-MAGI ORCHESTRATION CORE  (Apple M6 32GB ML Worker  +  OpenCode Go LLM)", 286, 58);
-      actx.restore();
+      // 1) Far-left perspective input grid
+      drawPerspectiveInputGrid(actx, archTime);
 
-      // Node definitions
-      const nodes = [
-        {{ id: "nl", group: "rag", x: 34, y: 88, w: 185, h: 96, color: "#FF7EB6", tag: "INPUT", title: "자연어 수업 요청", sub: "과목·단원 자유 서술" }},
-        {{ id: "db", group: "rag", x: 34, y: 244, w: 185, h: 152, color: "#F0C674", tag: "CORPUS (261)", title: "신뢰 원천 데이터셋", sub: "AI-Hub #71855\\n2022 개정 교육과정\\n교육론 원전 · 지도서" }},
-        {{ id: "ret", group: "rag", x: 296, y: 148, w: 210, h: 162, color: "#58C4DD", tag: "MAC M6 · MPS LoRA", title: "EmbeddingGemma-2", sub: "768d Hybrid FT-RAG\\nRecall@5 1.000 · Δ 4.1×" }},
-        {{ id: "gen", group: "gen", x: 554, y: 148, w: 204, h: 162, color: "#83C167", tag: "OPENCODE GO", title: "DeepSeek 4.1 Flash", sub: "RAG 근거 + Criteria\\n수업안·슬라이드 생성" }},
-        {{ id: "cri", group: "critic", x: 804, y: 148, w: 190, h: 162, color: "#C792EA", tag: "MAC M6 · MLX LoRA", title: "Qwen3-4B Critic", sub: "4축 메트릭 정량 평가\\nOverall ≥ 4.0 게이트" }},
-        {{ id: "hwp", group: "out", x: 1054, y: 94, w: 236, h: 120, color: "#58C4DD", tag: "HOP OPEN-SOURCE", title: "HWP 수업안 작성", sub: "글꼴·크기·표 양식 정합\\nA4 문서 자동 출력" }},
-        {{ id: "sld", group: "out", x: 1054, y: 248, w: 236, h: 120, color: "#FF7EB6", tag: "PROCESSING (p5.js)", title: "인터랙티브 발표자료", sub: "수업 흐름 연계 시각화\\n3D / 2D 교실 교구" }}
-      ];
-
-      // Edges (Cubic Bezier paths)
-      const edges = [
-        {{ g: "rag", col: "#FF7EB6", pts: [[219, 136], [260, 136], [260, 200], [296, 200]], spd: 1.0 }},
-        {{ g: "rag", col: "#F0C674", pts: [[219, 315], [262, 315], [262, 255], [296, 255]], spd: 0.85 }},
-        {{ g: "gen", col: "#58C4DD", pts: [[506, 229], [528, 229], [534, 229], [554, 229]], spd: 1.1 }},
-        {{ g: "critic", col: "#83C167", pts: [[758, 229], [778, 229], [786, 229], [804, 229]], spd: 1.1 }},
-        // Refinement Feedback Loop (Critic -> Generator arc at bottom)
-        {{ g: "critic", col: "#F0C674", pts: [[899, 310], [899, 404], [656, 404], [656, 310]], spd: 0.72, dashed: true, label: "Score < 4.0 : Critic 피드백 자동 교정 루프 (Harness)" }},
-        {{ g: "out", col: "#58C4DD", pts: [[994, 204], [1028, 204], [1024, 154], [1054, 154]], spd: 0.95 }},
-        {{ g: "out", col: "#FF7EB6", pts: [[994, 254], [1028, 254], [1024, 308], [1054, 308]], spd: 0.95 }}
-      ];
-
-      edges.forEach((e, ei) => {{
-        const active = inFocus(e.g);
-        actx.save();
-        actx.globalAlpha = active ? 0.92 : 0.18;
-        actx.strokeStyle = e.col;
-        actx.lineWidth = active ? 2.4 : 1.3;
-        if (e.dashed) actx.setLineDash([7, 6]);
+      // Subtle connecting lines from tilted input plane to Layer 0 neurons
+      NN_NODES[0].forEach((n, i) => {{
+        actx.strokeStyle = "rgba(255,255,255,0.14)";
+        actx.lineWidth = 1;
         actx.beginPath();
-        actx.moveTo(e.pts[0][0], e.pts[0][1]);
-        actx.bezierCurveTo(e.pts[1][0], e.pts[1][1], e.pts[2][0], e.pts[2][1], e.pts[3][0], e.pts[3][1]);
+        actx.moveTo(146, 145 + i * 31);
+        actx.lineTo(n.x - n.r, n.y);
         actx.stroke();
-        actx.setLineDash([]);
-        if (e.label) {{
-          actx.fillStyle = "#F0C674";
-          actx.font = "700 12px 'Pretendard', sans-serif";
-          actx.textAlign = "center";
-          actx.fillText(e.label, 778, 418);
-          actx.textAlign = "left";
-        }}
-        if (active) {{
-          const t1 = (archTime * 0.011 * e.spd + ei * 0.19) % 1;
-          const t2 = (t1 + 0.5) % 1;
-          drawBezierPacket(actx, e.pts[0], e.pts[1], e.pts[2], e.pts[3], t1, e.col, 5.2);
-          drawBezierPacket(actx, e.pts[0], e.pts[1], e.pts[2], e.pts[3], t2, e.col, 3.6);
-        }}
-        actx.restore();
       }});
 
-      // Draw nodes with 3b1b vector visuals inside
-      nodes.forEach((n) => {{
-        const active = inFocus(n.group);
-        actx.save();
-        actx.globalAlpha = active ? 1.0 : 0.25;
-        roundRectPath(actx, n.x, n.y, n.w, n.h, 14);
-        actx.fillStyle = "#161B26";
-        actx.fill();
-        actx.strokeStyle = n.color;
-        actx.lineWidth = active ? 2.0 : 1.1;
-        if (active) {{
-          actx.shadowColor = n.color;
-          actx.shadowBlur = 14;
-        }}
+      // 2) Draw weighted Cyan (#29B6F6) & Vermilion-Red (#EF5350) straight neural connections
+      NN_EDGES.forEach((e) => {{
+        const distWave = Math.abs((e.li + 0.5) - wavePos);
+        const pulse = Math.max(0, 1 - distWave * 0.9);
+        const dimmed = focusLayerIdx >= 0 && e.li !== focusLayerIdx && !(focusLayerIdx === 2 && e.li === 3);
+        const baseAlpha = dimmed ? 0.08 : (0.22 + e.strength * 0.42 + pulse * 0.36);
+
+        actx.strokeStyle = e.isPos
+          ? `rgba(41, 182, 246, ${{Math.min(0.95, baseAlpha)}})`
+          : `rgba(239, 83, 80, ${{Math.min(0.92, baseAlpha)}})`;
+        actx.lineWidth = dimmed ? 0.7 : (e.width * (0.85 + pulse * 0.4));
+        actx.beginPath();
+        actx.moveTo(e.a.x, e.a.y);
+        actx.lineTo(e.b.x, e.b.y);
         actx.stroke();
-        actx.shadowBlur = 0;
+      }});
 
-        // Tag
-        actx.fillStyle = n.color;
-        actx.font = "700 10.5px 'JetBrains Mono', monospace";
-        actx.fillText(n.tag, n.x + 14, n.y + 22);
-
-        // Title
-        actx.fillStyle = "#F8FAFC";
-        actx.font = "800 16px 'Pretendard', sans-serif";
-        actx.fillText(n.title, n.x + 14, n.y + 46);
-
-        // Subtitle lines
-        actx.fillStyle = "#94A3B8";
-        actx.font = "500 12.2px 'Pretendard', sans-serif";
-        n.sub.split("\\n").forEach((line, li) => {{
-          actx.fillText(line, n.x + 14, n.y + 68 + li * 18);
+      // 3) Draw shaded 3D-like spherical neuron nodes per layer
+      NN_NODES.forEach((layer, li) => {{
+        const distWave = Math.abs(li - wavePos);
+        const waveBoost = Math.max(0, 1 - distWave * 0.85);
+        layer.forEach((n, ni) => {{
+          const osc = 0.5 + 0.5 * Math.sin(archTime * 0.035 + n.phase);
+          // Final output neurons stay bright when wave reaches output
+          const act = li === 4 ? (0.65 + 0.35 * waveBoost) : Math.min(1, 0.18 + osc * 0.48 + waveBoost * 0.42);
+          drawShadedNeuron(actx, n.x, n.y, n.r, act);
         }});
-
-        // Live 3b1b micro-visualizations inside ML nodes!
-        if (n.id === "ret") {{
-          // Animated 768d vector dot-product bars
-          for (let b = 0; b < 9; b++) {{
-            const bh = 8 + Math.abs(Math.sin(archTime * 0.06 + b * 0.7)) * 22;
-            actx.fillStyle = b % 2 === 0 ? "#58C4DD" : "#FF7EB6";
-            actx.fillRect(n.x + 16 + b * 19, n.y + n.h - 14 - bh, 11, bh);
-          }}
-        }} else if (n.id === "gen") {{
-          // Animated streaming token waves
-          for (let row = 0; row < 3; row++) {{
-            const bw = 40 + ((archTime * (1.8 + row * 0.5) + row * 50) % 130);
-            actx.fillStyle = "rgba(131, 193, 103, 0.75)";
-            actx.fillRect(n.x + 14, n.y + 108 + row * 14, bw, 7);
-          }}
-        }} else if (n.id === "cri") {{
-          // Animated 4-axis metric gauge bars converging toward PASS (5.0)
-          const labels = ["S1", "S2", "S3", "S4"];
-          const prog = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(archTime * 0.04));
-          labels.forEach((lb, li) => {{
-            const by = n.y + 102 + li * 13;
-            actx.fillStyle = "#CBD5E1";
-            actx.font = "700 9.5px 'JetBrains Mono', monospace";
-            actx.fillText(lb, n.x + 14, by + 7);
-            actx.fillStyle = "rgba(255,255,255,0.1)";
-            actx.fillRect(n.x + 36, by, 134, 7);
-            actx.fillStyle = prog > 0.8 ? "#83C167" : "#F0C674";
-            actx.fillRect(n.x + 36, by, 134 * Math.min(1, prog + li * 0.03), 7);
-          }});
-        }}
-        actx.restore();
       }});
 
       if (archPlaying) archTime += 1;
