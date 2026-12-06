@@ -85,23 +85,39 @@ def build_presentation() -> Path:
           </div>"""
 
     slides_html = f"""
-    <!-- SLIDE 01: CLEAN HERO COVER -->
+    <!-- SLIDE 01: HERO COVER WITH AUTOPLAYING CROPPED INTRO VIDEO -->
     <section class="slide active" data-title="표지 · EVA-Magi Multi Agent Orchestration System">
       <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
-      <div class="content" style="justify-content:center;padding:0 16px;">
-        <h1 class="hero-title">EVA-Magi<br/>Multi Agent Orchestration System</h1>
-        <p style="font-size:24px;color:var(--ink-2);line-height:1.62;max-width:1240px;font-weight:500;">
-          <strong>AI-Hub · 2022 개정 교육과정 · 교육론 원전 데이터셋</strong>을 직접 구축해 RAG로 검색하고,<br/>
-          신뢰할 수 있는 정량 메트릭 평가·교정 루프를 거쳐 <strong>수업안(HWP)과 인터랙티브 수업발표자료</strong>를 자동 생성하는 멀티 에이전트 시스템
-        </p>
-        <div class="hero-flow">
-          <div class="flow-node">AI-Hub · 교육과정 · 교육론 데이터셋</div>
-          <span class="flow-arrow">→</span>
-          <div class="flow-node">Fine-Tuned RAG 검색</div>
-          <span class="flow-arrow">→</span>
-          <div class="flow-node accent">신뢰 메트릭 평가 · 교정 (Magi)</div>
-          <span class="flow-arrow">→</span>
-          <div class="flow-node">수업안(HWP) &amp; 수업발표자료 생성</div>
+      <div class="content" style="justify-content:center;padding:0 8px;">
+        <div style="display:grid;grid-template-columns:1.14fr 0.86fr;gap:34px;align-items:center;">
+          <div>
+            <h1 class="hero-title" style="font-size:56px;margin-bottom:20px;">EVA-Magi<br/>Multi Agent<br/>Orchestration System</h1>
+            <p style="font-size:20.5px;color:var(--ink-2);line-height:1.62;font-weight:500;">
+              <strong>AI-Hub · 2022 개정 교육과정 · 교육론 원전 데이터셋</strong>을 직접 구축해 RAG로 검색하고,
+              신뢰할 수 있는 정량 메트릭 평가·교정 루프를 거쳐 <strong>수업안(HWP)과 인터랙티브 수업발표자료</strong>를 자동 생성하는 멀티 에이전트 시스템
+            </p>
+            <div class="hero-flow" style="margin-top:24px;gap:10px;">
+              <div class="flow-node" style="padding:11px 16px;font-size:15.5px;">AI-Hub · 교육과정 · 교육론</div>
+              <span class="flow-arrow" style="font-size:19px;">→</span>
+              <div class="flow-node" style="padding:11px 16px;font-size:15.5px;">Fine-Tuned RAG</div>
+              <span class="flow-arrow" style="font-size:19px;">→</span>
+              <div class="flow-node accent" style="padding:11px 16px;font-size:15.5px;">Magi 메트릭 평가·교정</div>
+              <span class="flow-arrow" style="font-size:19px;">→</span>
+              <div class="flow-node" style="padding:11px 16px;font-size:15.5px;">HWP 수업안 &amp; 발표자료</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+            <div class="intro-video-frame">
+              <video id="intro-video" autoplay muted loop playsinline controls preload="auto">
+                <source src="intro_clip.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button type="button" id="intro-mute-btn" class="video-btn" style="padding:7px 16px;font-size:14px;" onclick="toggleIntroMute()">🔊 소리 켜기</button>
+              <button type="button" class="video-btn secondary" style="padding:7px 14px;font-size:13.5px;color:var(--ink);background:#FFFFFF;border:1.2px solid var(--border);" onclick="restartIntroVideo()">↺ 처음부터</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1055,48 +1071,41 @@ def build_presentation() -> Path:
     </section>
 
     <!-- SLIDE 19: E2E DEMO VIDEO WITH LARGE OUTPUT PREVIEWS -->
-    <section class="slide" data-title="10. E2E 실행 동영상 시연">
+    <section class="slide" data-title="10. E2E 실행 동영상 시연" data-demo-slide="1">
       <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
       <h2 class="s-title">EVA-Magi 전 교과 E2E 실행 시연 동영상</h2>
-      <p class="s-sub">자연어 입력부터 HOP HWP 수업안과 인터랙티브 수업발표자료 생성까지의 전체 로컬 실행 화면입니다.</p>
+      <p class="s-sub">자연어 입력부터 Mac M6 RAG·DeepSeek 4.1·Qwen3-4B 5.0 PASS, 학생용 수업발표자료, 4쪽 A4 HWP 수업안까지의 실제 실행 녹화입니다.</p>
       <div class="content">
-        <div class="grid-12" style="grid-template-columns:1.18fr 0.82fr;">
+        <div class="grid-12" style="grid-template-columns:1.28fr 0.72fr;">
           <div class="video-shell" id="video-dropzone">
-            <video id="demo-video" controls playsinline>
+            <video id="demo-video" controls muted playsinline preload="auto">
               <source src="demo.mp4" type="video/mp4" />
             </video>
-            <div class="video-placeholder" id="video-placeholder">
-              <div style="font-size:48px;">🎬</div>
-              <div style="font-size:22px;font-weight:800;">E2E 시연 영상 슬롯 (<code>docs/demo.mp4</code>)</div>
-              <p style="font-size:16px;color:#CBD5E1;max-width:520px;line-height:1.6;">
-                녹화한 영상을 <code>docs/demo.mp4</code>로 저장하면 자동 로드됩니다.<br/>
-                또는 아래 버튼으로 로컬 영상 파일을 선택하거나 드래그&amp;드롭해 바로 재생하세요.
-              </p>
-              <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
-                <button class="video-btn" type="button" onclick="document.getElementById('video-picker').click()">📁 녹화 영상 불러오기</button>
-                <a class="video-btn secondary" href="http://127.0.0.1:7860" target="_blank" style="text-decoration:none;display:inline-flex;align-items:center;">라이브 시스템 열기 (:7860)</a>
-              </div>
+            <div class="video-placeholder" id="video-placeholder" style="display:none;">
+              <div style="font-size:42px;">🎬</div>
+              <div style="font-size:18px;font-weight:800;">시연 영상 불러오기 (<code>docs/demo.mp4</code>)</div>
+              <button class="video-btn" type="button" onclick="document.getElementById('video-picker').click()">📁 로컬 영상 선택</button>
               <input type="file" id="video-picker" accept="video/*" style="display:none" onchange="loadLocalVideo(this.files[0])" />
             </div>
           </div>
 
           <div style="display:flex;flex-direction:column;gap:14px;">
             <div class="card" style="padding:16px 20px;">
-              <span class="card-kicker">60초 E2E 시연 흐름</span>
-              <ul style="font-size:15.5px;gap:8px;">
-                <li><strong>1단계 [자연어 입력]:</strong> 자유 자연어 입력 → 교육과정 자동 매칭</li>
-                <li><strong>2단계 [멀티 에이전트]:</strong> M6 <code>EmbeddingGemma-2</code> → <code>DeepSeek 4.1</code> → <code>Qwen3-4B</code> 5.0 PASS</li>
-                <li><strong>3단계 [산출물 확인]:</strong> 인터랙티브 발표자료 조작 &amp; HOP 양식 수업안 확인</li>
+              <span class="card-kicker">실제 49초 E2E 시연 구성</span>
+              <ul style="font-size:15px;gap:7px;">
+                <li><strong>① 자연어 입력 · 실시간 실행:</strong> 초2 시계 경계 오개념 요청 → M6 + DeepSeek 4.1 <code>5.0 PASS</code></li>
+                <li><strong>② 학생용 수업발표자료:</strong> 표지 → 생각 열기 → 배움순서 → 3D/2D 시계 조작·타이머 → 자기점검</li>
+                <li><strong>③ 4쪽 A4 HWP &amp; RAG·벤치마크:</strong> 표지·개요·활동 1~3·판서·배움확인 스크롤 &amp; 근거·점수 확인</li>
               </ul>
             </div>
-            <div class="grid-2" style="gap:12px;flex:1;">
-              <div class="img-showcase" style="padding:10px;justify-content:space-between;">
-                <img src="{img_slide_3d}" style="width:100%;height:195px;object-fit:cover;border-radius:8px;border:1px solid #E2E8F0;" alt="생성 발표자료 실물" />
-                <div class="img-cap">실제 생성 수업발표자료</div>
+            <div class="grid-2" style="gap:10px;flex:1;">
+              <div class="img-showcase" style="padding:8px;justify-content:space-between;">
+                <img src="{img_slide_3d}" style="width:100%;height:175px;object-fit:contain;border-radius:8px;border:1px solid #E2E8F0;background:#FAF6EE;" alt="생성 발표자료 실물" />
+                <div class="img-cap" style="font-size:13.5px;">생성 수업발표자료</div>
               </div>
-              <div class="img-showcase" style="padding:10px;justify-content:space-between;">
-                <img src="{img_hwp_body}" style="width:100%;height:195px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid #E2E8F0;" alt="생성 HWP 수업안 실물" />
-                <div class="img-cap">실제 생성 HWP 수업안</div>
+              <div class="img-showcase" style="padding:8px;justify-content:space-between;">
+                <img src="{img_hwp_body}" style="width:100%;height:175px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid #E2E8F0;" alt="생성 HWP 수업안 실물" />
+                <div class="img-cap" style="font-size:13.5px;">생성 A4 HWP 수업안</div>
               </div>
             </div>
           </div>
@@ -1404,13 +1413,26 @@ def build_presentation() -> Path:
       background: #1B283A; color: #FFFFFF; border-color: #58B8D0;
     }}
 
-    /* Video Slot */
+    /* Intro Cropped Video Frame (Slide 1) */
+    .intro-video-frame {{
+      width: 500px; height: 500px; max-width: 100%;
+      border-radius: 22px; overflow: hidden; background: #000000;
+      border: 2.5px solid rgba(229, 110, 148, 0.55);
+      box-shadow: 0 24px 56px -16px rgba(26, 29, 36, 0.35), 0 0 0 6px rgba(255, 255, 255, 0.6);
+      display: flex; align-items: center; justify-content: center;
+    }}
+    .intro-video-frame video {{
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }}
+
+    /* Video Slot (Slide 22) */
     .video-shell {{
       background: #14121D; border-radius: 16px; border: 2px solid rgba(229, 110, 148, 0.58);
       overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      min-height: 495px; position: relative;
+      min-height: 500px; position: relative;
+      box-shadow: 0 18px 42px -14px rgba(20, 18, 29, 0.45);
     }}
-    .video-shell video {{ width: 100%; height: 100%; max-height: 515px; object-fit: contain; display: none; background: #000; }}
+    .video-shell video {{ width: 100%; height: 100%; max-height: 540px; object-fit: contain; display: block; background: #000; }}
     .video-placeholder {{
       text-align: center; color: #F8FAFC; padding: 28px; display: flex; flex-direction: column; align-items: center; gap: 16px;
     }}
@@ -1504,11 +1526,48 @@ def build_presentation() -> Path:
       vp.style.transform = `scale(${{s}})`;
     }}
 
+    const introVid = document.getElementById("intro-video");
+    const vid = document.getElementById("demo-video");
+    const ph = document.getElementById("video-placeholder");
+
+    function syncSlideVideos() {{
+      if (introVid) {{
+        if (idx === 0) {{
+          introVid.play().catch(() => {{}});
+        }} else {{
+          introVid.pause();
+        }}
+      }}
+      if (vid) {{
+        const isDemo = slides[idx] && slides[idx].dataset.demoSlide === "1";
+        if (isDemo) {{
+          vid.play().catch(() => {{}});
+        }} else {{
+          vid.pause();
+        }}
+      }}
+    }}
+
+    function toggleIntroMute() {{
+      if (!introVid) return;
+      introVid.muted = !introVid.muted;
+      if (!introVid.muted) introVid.play().catch(() => {{}});
+      const btn = document.getElementById("intro-mute-btn");
+      if (btn) btn.textContent = introVid.muted ? "🔊 소리 켜기" : "🔇 음소거";
+    }}
+
+    function restartIntroVideo() {{
+      if (!introVid) return;
+      introVid.currentTime = 0;
+      introVid.play().catch(() => {{}});
+    }}
+
     function renderSlide() {{
       slides.forEach((el, i) => el.classList.toggle("active", i === idx));
       document.getElementById("counter").textContent = `${{idx + 1}} / ${{slides.length}}`;
       document.getElementById("progress").style.width = `${{((idx + 1) / slides.length) * 100}}%`;
       buildToc();
+      syncSlideVideos();
     }}
     function prevSlide() {{ if (idx > 0) {{ idx--; renderSlide(); }} }}
     function nextSlide() {{ if (idx < slides.length - 1) {{ idx++; renderSlide(); }} }}
@@ -1538,14 +1597,15 @@ def build_presentation() -> Path:
       }});
     }}
 
-    const vid = document.getElementById("demo-video");
-    const ph = document.getElementById("video-placeholder");
-    vid.addEventListener("loadeddata", () => {{ vid.style.display = "block"; ph.style.display = "none"; }});
+    if (vid) {{
+      vid.addEventListener("error", () => {{ vid.style.display = "none"; if (ph) ph.style.display = "flex"; }});
+      vid.addEventListener("loadeddata", () => {{ vid.style.display = "block"; if (ph) ph.style.display = "none"; }});
+    }}
     function loadLocalVideo(file) {{
-      if (!file) return;
+      if (!file || !vid) return;
       vid.src = URL.createObjectURL(file);
       vid.style.display = "block";
-      ph.style.display = "none";
+      if (ph) ph.style.display = "none";
       vid.play().catch(() => {{}});
     }}
     const dz = document.getElementById("video-dropzone");

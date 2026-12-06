@@ -7,8 +7,8 @@ from dataclasses import asdict
 from functools import lru_cache
 from pathlib import Path
 
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse, Response
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, HTMLResponse, Response
 
 from edu_harness.harness.benchmark import run_three_way_benchmark
 from edu_harness.harness.pdf_export import export_lesson_plan_pdf
@@ -52,6 +52,20 @@ def create_app(corpus_path: Path | None = None) -> FastAPI:
         if pres_path.exists():
             return pres_path.read_text(encoding="utf-8")
         return "<h1>Presentation not built yet. Run scripts/build_presentation.py</h1>"
+
+    @application.get("/intro_clip.mp4")
+    def intro_clip_video() -> FileResponse:
+        vid_path = _PROJECT_ROOT / "docs" / "intro_clip.mp4"
+        if not vid_path.exists():
+            raise HTTPException(status_code=404, detail="intro_clip.mp4 not found")
+        return FileResponse(vid_path, media_type="video/mp4")
+
+    @application.get("/demo.mp4")
+    def demo_video() -> FileResponse:
+        vid_path = _PROJECT_ROOT / "docs" / "demo.mp4"
+        if not vid_path.exists():
+            raise HTTPException(status_code=404, detail="demo.mp4 not found")
+        return FileResponse(vid_path, media_type="video/mp4")
 
     @application.post("/api/generate")
     def generate(payload: LessonRequest) -> dict:
