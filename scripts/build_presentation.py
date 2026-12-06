@@ -57,6 +57,7 @@ def build_presentation() -> Path:
     img_aihub_table = _b64("aihub_71855_sample_table.jpg", ASSET_DIR)
     img_teacher_meme = _b64("teacher_ai_meme.jpg", ASSET_DIR)
     img_growth_team = _b64("growth_team_fde.jpg", ASSET_DIR)
+    img_eva_magi = _b64("eva_magi_system.jpg", ASSET_DIR)
 
     lora_metrics = json.loads((ROOT / "docs" / "lora_before_after_metrics.json").read_text(encoding="utf-8"))
     qual = lora_metrics.get("qualitative_examples", [])[:2]
@@ -218,15 +219,9 @@ def build_presentation() -> Path:
                 <div class="ex-txt" style="font-size:15.2px;">① 신뢰 교육 데이터셋 FT-RAG 검색 → ② 근거 기반 수업안·자료 생성 → ③ 4축 메트릭 교차 검증·교정 후 최종 출력</div>
               </div>
             </div>
-            <div class="grid-2" style="gap:10px;">
-              <div class="img-showcase" style="padding:8px;">
-                <img src="{img_hwp_body}" style="width:100%;height:150px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid #E2E8F0;" alt="자동 생성 A4 HWP" />
-                <div class="img-cap" style="font-size:13.5px;">규격 정합 A4 HWP 수업안</div>
-              </div>
-              <div class="img-showcase" style="padding:8px;">
-                <img src="{img_slide_3d}" style="width:100%;height:150px;object-fit:contain;border-radius:8px;border:1px solid #E2E8F0;background:#FAF6EE;" alt="자동 생성 교실 발표자료" />
-                <div class="img-cap" style="font-size:13.5px;">학생용 인터랙티브 발표자료</div>
-              </div>
+            <div class="img-showcase" style="padding:8px;background:#090D0A;border-color:rgba(16,185,129,0.45);">
+              <img src="{img_eva_magi}" style="width:100%;height:245px;object-fit:contain;border-radius:8px;background:#000;" alt="에반게리온 MAGI 시스템" />
+              <div class="img-cap" style="font-size:13.5px;color:#86EFAC;">Evangelion MAGI System (1·2·3 다중 합의·검증 구조에서 착안)</div>
             </div>
           </div>
         </div>
