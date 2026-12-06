@@ -134,19 +134,20 @@ def build_presentation() -> Path:
     </section>
 
     <!-- SLIDE 03: MOTIVATION STORY (COMPANY FDE EXPERIENCE) -->
-    <section class="slide" data-title="1. 제작 동기 (회사 경험) · 현업 페인포인트와 FDE의 역할">
+    <section class="slide" data-title="1. 제작 동기 (회사 경험) · 현업 페인포인트와 FDE의 역할" style="padding:20px 36px 56px 36px;">
       <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
-      <h2 class="s-title">제작 동기 (현업 경험): 왜 FDE(Forward Deployed Engineer)인가?</h2>
-      <p class="s-sub">현업자는 개발을 모르고, 개발자는 현업을 모른다 — 현업의 페인포인트를 엔지니어링으로 끝까지 해결하는 FDE(Forward Deployed Engineer)의 역할</p>
+      <h2 class="s-title" style="font-size:33px;margin-bottom:10px;">제작 동기 (현업 경험): 왜 FDE(Forward Deployed Engineer)인가?</h2>
       <div class="content">
-        <div class="grid-12" style="grid-template-columns:0.95fr 1.05fr;gap:22px;">
-          <div class="img-showcase" style="padding:8px;background:#FFFFFF;justify-content:space-between;">
-            <img src="{img_growth_team}" style="width:100%;height:535px;object-fit:cover;object-position:center 58%;border-radius:12px;border:1px solid #E2E8F0;" alt="그로스 마케팅팀 팀원 사진" />
-            <div class="img-cap" style="font-size:17px;color:var(--rose-deep);">여기서 개발자는 단 두 명</div>
+        <div class="grid-12" style="grid-template-columns:1.18fr 0.82fr;gap:20px;align-items:stretch;">
+          <div style="position:relative;border-radius:18px;overflow:hidden;border:2px solid var(--border);background:#000;box-shadow:0 16px 38px -12px rgba(15,23,42,0.28);height:615px;">
+            <img src="{img_growth_team}" style="width:100%;height:100%;object-fit:cover;object-position:center 78%;display:block;" alt="그로스 마케팅팀 팀원 사진" />
+            <div style="position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(20,18,29,0.84);color:#FFF;padding:8px 22px;border-radius:999px;font-size:18px;font-weight:850;white-space:nowrap;border:1.5px solid rgba(255,183,197,0.75);backdrop-filter:blur(8px);">
+              여기서 개발자는 단 두 명
+            </div>
           </div>
 
           <div style="display:flex;flex-direction:column;gap:14px;justify-content:space-between;">
-            <div class="card" style="padding:18px 22px;gap:10px;">
+            <div class="card" style="padding:18px 20px;gap:10px;">
               <span class="card-kicker">실제 현업에서 겪은 대화</span>
               <div class="chat-wrap">
                 <div class="chat-bubble left">
@@ -157,22 +158,22 @@ def build_presentation() -> Path:
                   <span class="chat-who">혜준</span>
                   “오 아이디어 좋은데요? 빅쿼리에서 데이터는 어떻게 받아와요? 배포는 어떻게 하실 건가요?”
                 </div>
-                <div class="chat-bubble left" style="max-width:42%;">
+                <div class="chat-bubble left" style="max-width:44%;">
                   <span class="chat-who">마케터</span>
                   “네?”
                 </div>
-                <div class="chat-bubble right" style="max-width:42%;">
+                <div class="chat-bubble right" style="max-width:44%;">
                   <span class="chat-who">혜준</span>
                   “네?”
                 </div>
               </div>
             </div>
 
-            <div class="card indigo" style="padding:18px 22px;gap:10px;">
-              <span class="card-kicker indigo">페인포인트 → FDE(Forward Deployed Engineer)의 역할</span>
-              <ul style="font-size:16.5px;gap:8px;">
+            <div class="card indigo" style="padding:18px 20px;gap:10px;">
+              <span class="card-kicker indigo">FDE(Forward Deployed Engineer)의 역할</span>
+              <ul style="font-size:16px;gap:8px;">
                 <li>현업 마케터가 직접 에이전트를 만들었지만, <strong>DB 연동(BigQuery) · 모델 오케스트레이션 · 도메인 FT 오픈소스 모델 적용 · 배포</strong>에서 벽에 부딪힘.</li>
-                <li><strong>핵심 목표:</strong> 현업자의 실제 페인포인트를 정확히 포착하고, 데이터·모델·파이프라인까지 끝까지 구현하는 <strong>FDE(Forward Deployed Engineer) 시점으로 교실 문제 해결</strong>.</li>
+                <li><strong>핵심 목표:</strong> 현업자는 개발을 모르고, 개발자는 현업을 모른다 → <strong>FDE(Forward Deployed Engineer) 시점으로 교실 문제 해결</strong>.</li>
               </ul>
             </div>
           </div>
