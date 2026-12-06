@@ -263,54 +263,44 @@ def build_presentation() -> Path:
     .formula-box .hl2 {{ color: #58C4DD; }}
     .formula-box .hl3 {{ color: #83C167; }}
 
-    /* Pure Black 3Blue1Brown Neural Architecture Stage (Slide 4) */
+    /* Pure-Black Manim / KGW Paper-Style Architecture Diagram (Slide 4) */
     .stage-3b1b {{
-      background: #000000; border-radius: 16px;
-      border: 1px solid #222630;
-      box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.72);
+      background: #000000; border-radius: 14px;
+      border: 1px solid #262A34;
+      box-shadow: 0 22px 54px -18px rgba(0, 0, 0, 0.72);
       overflow: hidden; position: relative;
       display: flex; flex-direction: column;
     }}
-    .nn-stage-wrap {{
+    .manim-wrap {{
       position: relative; width: 100%; height: 500px; background: #000000;
     }}
-    #arch-canvas {{ width: 100%; height: 100%; display: block; background: #000000; }}
-    .nn-logo-row {{
-      position: absolute; top: 18px; left: 0; right: 0; z-index: 6; pointer-events: none;
-    }}
-    .nn-col-head {{
-      position: absolute; transform: translateX(-50%);
-      display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
-    }}
-    .logo-pill {{
-      display: inline-flex; align-items: center; gap: 8px;
-      background: #FFFFFF; padding: 6px 12px; border-radius: 10px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
-    }}
-    .logo-pill img {{ height: 22px; width: auto; display: block; object-fit: contain; }}
-    .logo-pill span {{
-      font-family: var(--font-sans); font-size: 12px; font-weight: 800; color: #0F172A; white-space: nowrap;
-    }}
-    .nn-col-sub {{
-      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
-      color: #CBD5E1; letter-spacing: 0.01em; white-space: nowrap;
-    }}
-    .nn-out-badges {{
-      position: absolute; right: 24px; top: 0; bottom: 0; z-index: 6;
-      display: flex; flex-direction: column; justify-content: center; gap: 86px;
-      pointer-events: none; padding-top: 44px;
-    }}
-    .hwp-mark {{
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 24px; height: 24px; border-radius: 6px;
-      background: #0095DA; color: #FFFFFF; font-size: 13px; font-weight: 900;
-    }}
+    #arch-svg {{ width: 100%; height: 100%; display: block; }}
+    .m-box {{ fill: #000000; stroke: #E2E8F0; stroke-width: 1.6; }}
+    .m-box.orange {{ stroke: #D99B58; }}
+    .m-box.green {{ stroke: #6DA35C; }}
+    .m-box.cyan {{ stroke: #58B8D0; }}
+    .m-box.coral {{ stroke: #D15B4E; }}
+    .m-title {{ fill: #F8FAFC; font-family: var(--font-sans); font-size: 15px; font-weight: 700; text-anchor: middle; }}
+    .m-sub {{ fill: #94A3B8; font-family: var(--font-mono); font-size: 11px; font-weight: 500; text-anchor: middle; }}
+    .m-math {{ fill: #F8FAFC; font-family: 'Georgia', 'Times New Roman', serif; font-style: italic; font-size: 18px; }}
+    .m-math.green {{ fill: #78B866; }}
+    .m-math.orange {{ fill: #E2A35E; }}
+    .m-math.coral {{ fill: #E06C60; }}
+    .m-edge {{ fill: none; stroke: #CBD5E1; stroke-width: 1.5; }}
+    .m-edge.orange {{ stroke: #D99B58; }}
+    .m-edge.green {{ stroke: #6DA35C; }}
+    .m-edge.coral {{ stroke: #D15B4E; stroke-dasharray: 6 5; }}
+    .m-edge.cyan {{ stroke: #58B8D0; }}
+    .m-tile {{ stroke: #E2E8F0; stroke-width: 1; }}
+    .m-group {{ transition: opacity 0.25s ease; }}
+    .m-group.dim {{ opacity: 0.16; }}
+    .m-pulse {{ opacity: 0.95; }}
     .nn-footer-bar {{
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 20px; background: #090B10; border-top: 1px solid #1C202A;
+      padding: 10px 20px; background: #080A0F; border-top: 1px solid #1E222D;
     }}
-    .nn-legend {{ display: flex; align-items: center; gap: 18px; font-size: 12.5px; color: #CBD5E1; font-weight: 600; }}
-    .leg-dot {{ display: inline-block; width: 22px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }}
+    .nn-legend {{ display: flex; align-items: center; gap: 18px; font-size: 12.2px; color: #CBD5E1; font-weight: 600; }}
+    .leg-dot {{ display: inline-block; width: 18px; height: 2.5px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }}
     .b1b-btns {{ display: flex; gap: 8px; flex-wrap: wrap; }}
     .b1b-btn {{
       padding: 5px 12px; border-radius: 999px;
@@ -318,7 +308,7 @@ def build_presentation() -> Path:
       font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;
     }}
     .b1b-btn:hover, .b1b-btn.active {{
-      background: #1B283A; color: #FFFFFF; border-color: #29B6F6;
+      background: #1B283A; color: #FFFFFF; border-color: #58B8D0;
     }}
 
     /* Video Slot */
@@ -513,80 +503,196 @@ def build_presentation() -> Path:
       </div>
     </section>
 
-    <!-- SLIDE 4: 3BLUE1BROWN PURE-BLACK NEURAL ARCHITECTURE WITH OFFICIAL LOGOS -->
-    <section class="slide" data-title="3. 시스템 전체 아키텍처 (로고 포함 3b1b 신경망 구조)">
+    <!-- SLIDE 4: MANIM / KGW PAPER-STYLE BLOCK & VECTOR ARCHITECTURE WITH OFFICIAL LOGOS -->
+    <section class="slide" data-title="3. 시스템 전체 아키텍처 (Manim 블록·벡터 다이어그램)">
       <div class="slide-top"><span class="slide-idx">04 / 13</span></div>
       <h2 class="s-title">EVA-Magi 멀티 에이전트 데이터 · ML · LLM 아키텍처</h2>
-      <p class="s-sub">AI-Hub·교육부 교육과정·교육론 데이터가 Fine-Tuned EmbeddingGemma-2, DeepSeek 4.1, Qwen3-4B Critic을 거쳐 최종 산출물로 수렴하는 흐름</p>
+      <p class="s-sub">자연어 입력(q)이 Fine-Tuned RAG 검색, DeepSeek 4.1 생성, Qwen3-4B 4축 메트릭 평가·교정을 거쳐 최종 산출물로 출력되는 실제 구조</p>
       <div class="content">
         <div class="stage-3b1b">
-          <div class="nn-stage-wrap">
-            <canvas id="arch-canvas" width="1324" height="500"></canvas>
+          <div class="manim-wrap">
+            <svg id="arch-svg" viewBox="0 0 1324 500" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M0 1 L10 5 L0 9 z" fill="#CBD5E1"/>
+                </marker>
+                <marker id="arr-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M0 1 L10 5 L0 9 z" fill="#D99B58"/>
+                </marker>
+                <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M0 1 L10 5 L0 9 z" fill="#6DA35C"/>
+                </marker>
+                <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M0 1 L10 5 L0 9 z" fill="#D15B4E"/>
+                </marker>
+                <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M0 1 L10 5 L0 9 z" fill="#58B8D0"/>
+                </marker>
+              </defs>
 
-            <div class="nn-logo-row">
-              <div class="nn-col-head" style="left: 16.5%;">
-                <div class="logo-pill">
-                  <img src="{logo_aihub}" alt="AI-Hub" style="height:20px;" />
-                  <img src="{logo_moe}" alt="교육부" style="height:20px;" />
-                  <img src="{logo_hf}" alt="HuggingFace" style="height:19px;" />
-                </div>
-                <span class="nn-col-sub">Input · AI-Hub / 2022 교육과정 / 교육론</span>
-              </div>
+              <!-- Title inside black board (like KGW header) -->
+              <text x="662" y="34" fill="#F8FAFC" font-size="20" font-weight="700" text-anchor="middle" font-family="Pretendard, sans-serif">EVA-Magi Orchestration Pipeline</text>
 
-              <div class="nn-col-head" style="left: 39.5%;">
-                <div class="logo-pill">
-                  <img src="{logo_google}" alt="Google" style="height:20px;" />
-                  <img src="{logo_deepmind}" alt="Google Brain / DeepMind" style="height:20px;" />
-                  <img src="{logo_gemma}" alt="Gemma" style="height:20px;" />
-                  <span>Google Brain · Gemma</span>
-                </div>
-                <span class="nn-col-sub">EmbeddingGemma-2 LoRA (FT-RAG)</span>
-              </div>
+              <!-- ── GROUP 1: INPUT TOKENS + TRUSTED CORPUS + EMBEDDINGGEMMA-2 RAG ── -->
+              <g class="m-group" data-group="rag">
+                <!-- Natural Language Query Token Tiles (x < t style) -->
+                <text x="112" y="88" class="m-math" text-anchor="middle">q (자연어 요청)</text>
+                <rect x="34" y="102" width="22" height="22" fill="#C95B4E" class="m-tile"/>
+                <rect x="60" y="102" width="22" height="22" fill="#4C9BB0" class="m-tile"/>
+                <rect x="86" y="102" width="22" height="22" fill="#D4746A" class="m-tile"/>
+                <rect x="112" y="102" width="22" height="22" fill="#C9975B" class="m-tile"/>
+                <rect x="138" y="102" width="22" height="22" fill="#6DA35C" class="m-tile"/>
+                <rect x="164" y="102" width="22" height="22" fill="#8C6A9E" class="m-tile"/>
+                <rect x="190" y="102" width="22" height="22" fill="#4FA392" class="m-tile"/>
 
-              <div class="nn-col-head" style="left: 59.0%;">
-                <div class="logo-pill">
-                  <img src="{logo_deepseek}" alt="DeepSeek" style="height:22px;" />
-                  <span>DeepSeek 4.1</span>
-                </div>
-                <span class="nn-col-sub">OpenCode Go Generator</span>
-              </div>
+                <!-- Arrow q -> EmbeddingGemma-2 LoRA -->
+                <path id="p-q-ret" d="M 216 113 L 288 113" class="m-edge" marker-end="url(#arr-w)"/>
+                <!-- Arrow q -> Subject/Criteria Lexical Branch (warm orange) -->
+                <path id="p-q-lex" d="M 122 128 L 288 270" class="m-edge orange" marker-end="url(#arr-o)"/>
 
-              <div class="nn-col-head" style="left: 74.5%;">
-                <div class="logo-pill">
-                  <img src="{logo_qwen}" alt="Qwen" style="height:21px;" />
-                  <span>Qwen3-4B</span>
-                </div>
-                <span class="nn-col-sub">Apple M6 MLX LoRA Critic</span>
-              </div>
-            </div>
+                <!-- Trusted Corpus Box (AI-Hub + 교육부 + HF) -->
+                <rect x="34" y="236" width="178" height="122" class="m-box orange"/>
+                <rect x="44" y="246" width="158" height="32" rx="6" fill="#FFFFFF"/>
+                <image href="{logo_aihub}" x="49" y="251" width="54" height="22" preserveAspectRatio="xMidYMid meet"/>
+                <image href="{logo_moe}" x="108" y="251" width="56" height="22" preserveAspectRatio="xMidYMid meet"/>
+                <image href="{logo_hf}" x="169" y="251" width="24" height="22" preserveAspectRatio="xMidYMid meet"/>
+                <text x="123" y="302" class="m-title" style="font-size:14px;">신뢰 원천 데이터셋</text>
+                <text x="123" y="322" class="m-sub">AI-Hub · 교육과정 · 교육론</text>
+                <text x="123" y="340" class="m-sub">261 Balanced Chunks</text>
 
-            <div class="nn-out-badges">
-              <div class="logo-pill">
-                <span class="hwp-mark">한</span>
-                <span>HOP · HWP 수업안</span>
-              </div>
-              <div class="logo-pill">
-                <img src="{logo_processing}" alt="Processing" style="height:20px;" />
-                <img src="{logo_p5}" alt="p5.js" style="height:18px;" />
-                <span>수업발표자료</span>
-              </div>
-            </div>
+                <!-- Arrow Corpus -> Hybrid Chunk Search -->
+                <path id="p-db-lex" d="M 212 297 L 288 297" class="m-edge orange" marker-end="url(#arr-o)"/>
+
+                <!-- Box 1 (Top): EmbeddingGemma-2 LoRA (Google Brain / Gemma) -->
+                <rect x="294" y="64" width="206" height="114" class="m-box cyan"/>
+                <rect x="306" y="74" width="182" height="30" rx="6" fill="#FFFFFF"/>
+                <image href="{logo_google}" x="313" y="79" width="20" height="20" preserveAspectRatio="xMidYMid meet"/>
+                <image href="{logo_deepmind}" x="338" y="79" width="20" height="20" preserveAspectRatio="xMidYMid meet"/>
+                <image href="{logo_gemma}" x="363" y="79" width="20" height="20" preserveAspectRatio="xMidYMid meet"/>
+                <text x="435" y="94" fill="#0F172A" font-size="11.5" font-weight="800" text-anchor="middle" font-family="Pretendard, sans-serif">Google Brain</text>
+                <text x="397" y="132" class="m-title" style="font-size:14.5px;">EmbeddingGemma-2</text>
+                <text x="397" y="152" class="m-sub">MPS LoRA (768d Dense)</text>
+                <text x="397" y="168" class="m-sub" style="fill:#58B8D0;">Recall@5 1.000 · Δ 4.1×</text>
+
+                <!-- Box 2 (Bottom): Subject Gate & Lexical Match -->
+                <rect x="294" y="252" width="206" height="86" class="m-box orange"/>
+                <text x="397" y="286" class="m-title" style="font-size:14.5px;">교과 게이트 · 하이브리드</text>
+                <text x="397" y="308" class="m-sub">Subject Gate + char(2,4)</text>
+                <text x="397" y="325" class="m-sub" style="fill:#D99B58;">Metadata Prefix Filter</text>
+
+                <!-- Dense Vector Stack z_d (Top Vertical Tiles) -->
+                <path id="p-ret-zd" d="M 500 121 L 548 121" class="m-edge cyan" marker-end="url(#arr-b)"/>
+                <rect x="556" y="54" width="20" height="20" fill="#C95B4E" class="m-tile"/>
+                <rect x="556" y="78" width="20" height="20" fill="#4C9BB0" class="m-tile"/>
+                <rect x="556" y="102" width="20" height="20" fill="#C9975B" class="m-tile"/>
+                <rect x="556" y="126" width="20" height="20" fill="#6DA35C" class="m-tile"/>
+                <rect x="556" y="150" width="20" height="20" fill="#8C6A9E" class="m-tile"/>
+                <rect x="556" y="174" width="20" height="20" fill="#4FA392" class="m-tile"/>
+                <text x="586" y="125" class="m-math">s<tspan baseline-shift="sub" font-size="12">d</tspan></text>
+
+                <!-- Lexical + Gate Vector Stack (Bottom Vertical Tiles) -->
+                <path id="p-lex-sl" d="M 500 295 L 548 295" class="m-edge orange" marker-end="url(#arr-o)"/>
+                <rect x="556" y="228" width="20" height="20" fill="#6DA35C" class="m-tile"/>
+                <rect x="556" y="252" width="20" height="20" fill="#C95B4E" class="m-tile"/>
+                <rect x="556" y="276" width="20" height="20" fill="#6DA35C" class="m-tile"/>
+                <rect x="556" y="300" width="20" height="20" fill="#6DA35C" class="m-tile"/>
+                <rect x="556" y="324" width="20" height="20" fill="#C95B4E" class="m-tile"/>
+                <text x="566" y="366" class="m-math green" text-anchor="middle">α·s<tspan baseline-shift="sub" font-size="12">lex</tspan></text>
+
+                <!-- Fusion Operator (+) Circle -->
+                <path id="p-zd-plus" d="M 576 121 L 644 121 L 644 268" class="m-edge" marker-end="url(#arr-w)"/>
+                <path id="p-sl-plus" d="M 576 295 L 620 295" class="m-edge green" marker-end="url(#arr-g)"/>
+                <circle cx="644" cy="295" r="19" fill="#000000" stroke="#F8FAFC" stroke-width="1.8"/>
+                <text x="644" y="302" fill="#F8FAFC" font-size="22" font-weight="600" text-anchor="middle">+</text>
+                <text x="644" y="334" class="m-sub">Top-K 근거 C<tspan baseline-shift="sub" font-size="9">K</tspan></text>
+              </g>
+
+              <!-- ── GROUP 2: DEEPSEEK 4.1 GENERATOR (OPENCODE GO) ── -->
+              <g class="m-group" data-group="gen">
+                <path id="p-plus-gen" d="M 663 295 L 708 295 L 708 164 L 732 164" class="m-edge green" marker-end="url(#arr-g)"/>
+                <rect x="738" y="102" width="184" height="122" class="m-box green"/>
+                <rect x="752" y="112" width="156" height="32" rx="6" fill="#FFFFFF"/>
+                <image href="{logo_deepseek}" x="762" y="116" width="24" height="24" preserveAspectRatio="xMidYMid meet"/>
+                <text x="844" y="133" fill="#0F172A" font-size="13" font-weight="800" text-anchor="middle" font-family="Pretendard, sans-serif">DeepSeek 4.1</text>
+                <text x="830" y="170" class="m-title" style="font-size:14.5px;">수업안·자료 생성기</text>
+                <text x="830" y="191" class="m-sub">OpenCode Go CLI</text>
+                <text x="830" y="209" class="m-sub" style="fill:#6DA35C;">RAG + Criteria 합성</text>
+                <text x="954" y="152" class="m-math" text-anchor="middle">y<tspan baseline-shift="super" font-size="11">(t)</tspan></text>
+              </g>
+
+              <!-- ── GROUP 3: QWEN3-4B MLX LORA CRITIC & HARNESS LOOP ── -->
+              <g class="m-group" data-group="critic">
+                <path id="p-gen-cri" d="M 922 164 L 986 164" class="m-edge" marker-end="url(#arr-w)"/>
+                <rect x="992" y="102" width="184" height="122" class="m-box"/>
+                <rect x="1006" y="112" width="156" height="32" rx="6" fill="#FFFFFF"/>
+                <image href="{logo_qwen}" x="1018" y="117" width="22" height="22" preserveAspectRatio="xMidYMid meet"/>
+                <text x="1096" y="133" fill="#0F172A" font-size="13" font-weight="800" text-anchor="middle" font-family="Pretendard, sans-serif">Qwen3-4B</text>
+                <text x="1084" y="170" class="m-title" style="font-size:14.5px;">Magi Critic 평가기</text>
+                <text x="1084" y="191" class="m-sub">Apple M6 MLX LoRA</text>
+                <text x="1084" y="209" class="m-sub">4축 메트릭 채점 (S₁~S₄)</text>
+
+                <!-- 4-Axis Metric Vector Stack S (Vertical 4 Tiles under Critic, just like p̃ in KGW) -->
+                <path id="p-cri-s" d="M 1084 224 L 1084 252" class="m-edge"/>
+                <rect x="1074" y="254" width="20" height="20" fill="#6DA35C" class="m-tile"/>
+                <rect x="1074" y="278" width="20" height="20" fill="#6DA35C" class="m-tile"/>
+                <rect x="1074" y="302" width="20" height="20" fill="#6DA35C" class="m-tile"/>
+                <rect x="1074" y="326" width="20" height="20" fill="#C95B4E" class="m-tile"/>
+                <text x="1106" y="306" class="m-math">S<tspan baseline-shift="sub" font-size="12">1..4</tspan></text>
+
+                <!-- Iterative Refinement Feedback Loop (Coral dashed arrow back to DeepSeek) -->
+                <path id="p-loop" d="M 1074 336 L 830 336 L 830 230" class="m-edge coral" marker-end="url(#arr-c)"/>
+                <text x="952" y="358" class="m-math coral" text-anchor="middle" style="font-size:13.5px;font-style:normal;font-family:Pretendard,sans-serif;font-weight:700;">Score &lt; 4.0 : 피드백 교정 루프 (Harness)</text>
+              </g>
+
+              <!-- ── GROUP 4: FINAL OUTPUTS (HOP HWP + PROCESSING SLIDES) ── -->
+              <g class="m-group" data-group="out">
+                <path id="p-s-out1" d="M 1084 346 L 1084 418 L 1020 418" class="m-edge green" marker-end="url(#arr-g)"/>
+                <path id="p-s-out2" d="M 1084 346 L 1084 418 L 1142 418" class="m-edge cyan" marker-end="url(#arr-b)"/>
+                <text x="1084" y="408" class="m-math green" text-anchor="middle" style="font-size:12.5px;font-style:normal;font-family:JetBrains Mono,monospace;font-weight:700;">PASS ≥ 4.0</text>
+
+                <!-- Output 1: HOP HWP Lesson Plan -->
+                <rect x="782" y="382" width="232" height="72" class="m-box green"/>
+                <rect x="794" y="401" width="32" height="32" rx="7" fill="#0095DA"/>
+                <text x="810" y="423" fill="#FFFFFF" font-size="18" font-weight="900" text-anchor="middle" font-family="Pretendard, sans-serif">한</text>
+                <text x="916" y="413" class="m-title" style="font-size:14px;">HOP · HWP 수업안</text>
+                <text x="916" y="434" class="m-sub">글꼴·크기·표 양식 정합</text>
+
+                <!-- Output 2: Processing Interactive Slides -->
+                <rect x="1148" y="382" width="154" height="72" class="m-box cyan"/>
+                <rect x="1160" y="391" width="130" height="26" rx="5" fill="#FFFFFF"/>
+                <image href="{logo_processing}" x="1174" y="395" width="22" height="18" preserveAspectRatio="xMidYMid meet"/>
+                <image href="{logo_p5}" x="1204" y="395" width="66" height="18" preserveAspectRatio="xMidYMid meet"/>
+                <text x="1225" y="439" class="m-title" style="font-size:13.5px;">수업발표자료</text>
+              </g>
+
+              <!-- Animated Manim signal packets traveling along exact orthogonal SVG paths -->
+              <circle class="m-pulse" r="4.5" fill="#F8FAFC"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#p-q-ret"/></animateMotion></circle>
+              <circle class="m-pulse" r="4.5" fill="#D99B58"><animateMotion dur="3.0s" repeatCount="indefinite"><mpath href="#p-db-lex"/></animateMotion></circle>
+              <circle class="m-pulse" r="4.5" fill="#58B8D0"><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#p-zd-plus"/></animateMotion></circle>
+              <circle class="m-pulse" r="4.5" fill="#6DA35C"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#p-plus-gen"/></animateMotion></circle>
+              <circle class="m-pulse" r="4.5" fill="#F8FAFC"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#p-gen-cri"/></animateMotion></circle>
+              <circle class="m-pulse" r="4.5" fill="#D15B4E"><animateMotion dur="3.4s" repeatCount="indefinite"><mpath href="#p-loop"/></animateMotion></circle>
+              <circle class="m-pulse" r="4.5" fill="#6DA35C"><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#p-s-out1"/></animateMotion></circle>
+              <circle class="m-pulse" r="4.5" fill="#58B8D0"><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#p-s-out2"/></animateMotion></circle>
+            </svg>
           </div>
 
           <div class="nn-footer-bar">
             <div class="nn-legend">
-              <span><span class="leg-dot" style="background:#29B6F6;"></span>순방향 근거·생성 가중치 신호</span>
-              <span><span class="leg-dot" style="background:#EF5350;"></span>Critic 감점·교정 피드백 가중치</span>
-              <span style="display:inline-flex;align-items:center;gap:6px;color:#94A3B8;">
-                <img src="{logo_apple}" alt="Apple" style="height:13px;opacity:0.85;" /> Mac mini M6 32GB (LoRA/MLX)
+              <span><span class="leg-dot" style="background:#58B8D0;"></span>Dense 임베딩 / 발표자료</span>
+              <span><span class="leg-dot" style="background:#D99B58;"></span>원천 데이터 / 메타 게이트</span>
+              <span><span class="leg-dot" style="background:#6DA35C;"></span>근거 합성 / PASS 출력</span>
+              <span><span class="leg-dot" style="background:#D15B4E;"></span>Critic 피드백 교정 루프</span>
+              <span style="display:inline-flex;align-items:center;gap:5px;color:#94A3B8;">
+                <img src="{logo_apple}" alt="Apple" style="height:12px;opacity:0.85;" /> Mac M6 32GB
               </span>
             </div>
             <div class="b1b-btns">
               <button class="b1b-btn active" type="button" onclick="setArchFocus('all', this)">전체 흐름</button>
-              <button class="b1b-btn" type="button" onclick="setArchFocus('rag', this)">① RAG</button>
+              <button class="b1b-btn" type="button" onclick="setArchFocus('rag', this)">① 데이터·RAG</button>
               <button class="b1b-btn" type="button" onclick="setArchFocus('gen', this)">② DeepSeek</button>
               <button class="b1b-btn" type="button" onclick="setArchFocus('critic', this)">③ Qwen Critic</button>
-              <button class="b1b-btn" type="button" id="b1b-play-btn" onclick="toggleArchPlay()">⏸ 정지</button>
+              <button class="b1b-btn" type="button" onclick="setArchFocus('out', this)">④ 최종 출력</button>
             </div>
           </div>
         </div>
@@ -987,166 +1093,14 @@ def build_presentation() -> Path:
       }});
     }}
 
-    // ── Pure-Black 3Blue1Brown Neural Network Canvas (Slide 4) ──
-    const archCanvas = document.getElementById("arch-canvas");
-    const actx = archCanvas.getContext("2d");
-    let archTime = 0;
-    let archPlaying = true;
-    let archFocus = "all";
-
+    // ── Manim / KGW Paper-Style Architecture Focus Controller (Slide 4) ──
     function setArchFocus(mode, btn) {{
-      archFocus = mode;
-      document.querySelectorAll(".b1b-btn").forEach((b) => {{
-        if (b.id !== "b1b-play-btn") b.classList.remove("active");
-      }});
+      document.querySelectorAll(".b1b-btn").forEach((b) => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
-    }}
-    function toggleArchPlay() {{
-      archPlaying = !archPlaying;
-      document.getElementById("b1b-play-btn").textContent = archPlaying ? "⏸ 정지" : "▶ 재생";
-    }}
-
-    const NN_LAYERS = [
-      {{ x: 218, count: 10, r: 12, spread: 345, group: "rag" }},
-      {{ x: 522, count: 7,  r: 15, spread: 320, group: "rag" }},
-      {{ x: 781, count: 6,  r: 15, spread: 300, group: "gen" }},
-      {{ x: 986, count: 5,  r: 14, spread: 270, group: "critic" }},
-      {{ x: 1102, count: 2, r: 15, spread: 132, group: "out" }}
-    ];
-    const NN_NODES = NN_LAYERS.map((L) => {{
-      const arr = [];
-      const cy = 285;
-      for (let i = 0; i < L.count; i++) {{
-        const frac = L.count === 1 ? 0 : (i / (L.count - 1)) - 0.5;
-        arr.push({{ x: L.x, y: cy + frac * L.spread, r: L.r, phase: (i * 1.37 + L.x * 0.01) }});
-      }}
-      return arr;
-    }});
-
-    const NN_EDGES = [];
-    for (let li = 0; li < NN_NODES.length - 1; li++) {{
-      const src = NN_NODES[li];
-      const dst = NN_NODES[li + 1];
-      for (let i = 0; i < src.length; i++) {{
-        for (let j = 0; j < dst.length; j++) {{
-          const seed = Math.sin((li + 1) * 19.3 + i * 7.1 + j * 13.7) * 43758.5453;
-          const frac = seed - Math.floor(seed);
-          if (li === 0 && frac < 0.42) continue;
-          if (li > 0 && li < 3 && frac < 0.22) continue;
-          const weight = (frac * 2 - 1);
-          const strength = 0.25 + 0.75 * Math.abs(weight);
-          const isPos = weight >= -0.08;
-          NN_EDGES.push({{
-            li, a: src[i], b: dst[j],
-            isPos, strength,
-            width: 0.9 + strength * 3.1,
-            phase: frac * Math.PI * 2
-          }});
-        }}
-      }}
-    }}
-
-    function drawPerspectiveInputGrid(ctx, t) {{
-      const cols = 8, rows = 14;
-      const x0 = 42, x1 = 144;
-      for (let c = 0; c < cols; c++) {{
-        for (let r = 0; r < rows; r++) {{
-          const u0 = c / cols, u1 = (c + 1) / cols;
-          const v0 = r / rows, v1 = (r + 1) / rows;
-          const mapPt = (u, v) => {{
-            const px = x0 + u * (x1 - x0);
-            const topY = 140 - u * 26;
-            const botY = 430 + u * 26;
-            return [px, topY + v * (botY - topY)];
-          }};
-          const p00 = mapPt(u0, v0), p10 = mapPt(u1, v0), p11 = mapPt(u1, v1), p01 = mapPt(u0, v1);
-          const wave = 0.5 + 0.5 * Math.sin(t * 0.045 + r * 0.55 - c * 0.45);
-          const inToken = (c >= 2 && c <= 5 && (r === 2 || r === 6 || r === 7 || r === 11)) || (c === 2 && r >= 2 && r <= 11);
-          const lum = inToken ? Math.floor(175 + wave * 80) : Math.floor(14 + wave * 34);
-          ctx.fillStyle = `rgb(${{lum}},${{lum}},${{lum}})`;
-          ctx.beginPath();
-          ctx.moveTo(p00[0], p00[1]); ctx.lineTo(p10[0], p10[1]);
-          ctx.lineTo(p11[0], p11[1]); ctx.lineTo(p01[0], p01[1]);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = "rgba(180,190,205,0.28)";
-          ctx.lineWidth = 0.7;
-          ctx.stroke();
-        }}
-      }}
-    }}
-
-    function drawShadedNeuron(ctx, x, y, r, activation) {{
-      const g = ctx.createRadialGradient(x - r * 0.32, y - r * 0.32, r * 0.1, x, y, r);
-      const bright = Math.floor(42 + activation * 213);
-      const mid = Math.floor(20 + activation * 175);
-      const dark = Math.floor(8 + activation * 95);
-      g.addColorStop(0, `rgb(${{Math.min(255, bright + 25)}},${{Math.min(255, bright + 25)}},${{Math.min(255, bright + 25)}})`);
-      g.addColorStop(0.55, `rgb(${{mid}},${{mid}},${{mid}})`);
-      g.addColorStop(1, `rgb(${{dark}},${{dark}},${{dark}})`);
-
-      ctx.save();
-      if (activation > 0.72) {{
-        ctx.shadowColor = "rgba(255,255,255,0.55)";
-        ctx.shadowBlur = 12;
-      }}
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = g;
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = `rgba(220,228,240,${{0.45 + activation * 0.45}})`;
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      ctx.restore();
-    }}
-
-    function draw3b1bFrame() {{
-      const W = archCanvas.width, H = archCanvas.height;
-      actx.fillStyle = "#000000";
-      actx.fillRect(0, 0, W, H);
-
-      const wavePos = (archTime * 0.014) % 4.5;
-      const focusLayerIdx = {{ all: -1, rag: 0, gen: 1, critic: 2 }}[archFocus] ?? -1;
-
-      drawPerspectiveInputGrid(actx, archTime);
-      NN_NODES[0].forEach((n, i) => {{
-        actx.strokeStyle = "rgba(255,255,255,0.14)";
-        actx.lineWidth = 1;
-        actx.beginPath();
-        actx.moveTo(146, 145 + i * 31);
-        actx.lineTo(n.x - n.r, n.y);
-        actx.stroke();
+      document.querySelectorAll("#arch-svg .m-group").forEach((g) => {{
+        const grp = g.getAttribute("data-group");
+        g.classList.toggle("dim", mode !== "all" && grp !== mode);
       }});
-
-      NN_EDGES.forEach((e) => {{
-        const distWave = Math.abs((e.li + 0.5) - wavePos);
-        const pulse = Math.max(0, 1 - distWave * 0.9);
-        const dimmed = focusLayerIdx >= 0 && e.li !== focusLayerIdx && !(focusLayerIdx === 2 && e.li === 3);
-        const baseAlpha = dimmed ? 0.08 : (0.22 + e.strength * 0.42 + pulse * 0.36);
-
-        actx.strokeStyle = e.isPos
-          ? `rgba(41, 182, 246, ${{Math.min(0.95, baseAlpha)}})`
-          : `rgba(239, 83, 80, ${{Math.min(0.92, baseAlpha)}})`;
-        actx.lineWidth = dimmed ? 0.7 : (e.width * (0.85 + pulse * 0.4));
-        actx.beginPath();
-        actx.moveTo(e.a.x, e.a.y);
-        actx.lineTo(e.b.x, e.b.y);
-        actx.stroke();
-      }});
-
-      NN_NODES.forEach((layer, li) => {{
-        const distWave = Math.abs(li - wavePos);
-        const waveBoost = Math.max(0, 1 - distWave * 0.85);
-        layer.forEach((n) => {{
-          const osc = 0.5 + 0.5 * Math.sin(archTime * 0.035 + n.phase);
-          const act = li === 4 ? (0.65 + 0.35 * waveBoost) : Math.min(1, 0.18 + osc * 0.48 + waveBoost * 0.42);
-          drawShadedNeuron(actx, n.x, n.y, n.r, act);
-        }});
-      }});
-
-      if (archPlaying) archTime += 1;
-      requestAnimationFrame(draw3b1bFrame);
     }}
 
     // Video loader
@@ -1175,7 +1129,7 @@ def build_presentation() -> Path:
       else if (e.key === "Escape") {{ document.getElementById("toc-modal").classList.remove("open"); }}
     }});
     window.addEventListener("resize", scaleDeck);
-    window.addEventListener("DOMContentLoaded", () => {{ scaleDeck(); renderSlide(); draw3b1bFrame(); }});
+    window.addEventListener("DOMContentLoaded", () => {{ scaleDeck(); renderSlide(); }});
   </script>
 </body>
 </html>
