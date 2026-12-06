@@ -141,8 +141,8 @@ def build_presentation() -> Path:
               </ul>
             </div>
             <div class="img-showcase">
-              <img src="{img_slide_3d}" style="width:100%;height:230px;object-fit:cover;border-radius:10px;border:1px solid #CBD5E1;" alt="수업발표자료 해결 예시" />
-              <div class="img-cap">해결 예시: 발문·예상 반응과 1:1 연동되는 인터랙티브 수업발표자료 동시 생성</div>
+              <img src="{img_slide_3d}" style="width:100%;height:240px;object-fit:contain;border-radius:10px;border:1px solid #CBD5E1;background:#FAF6EE;" alt="수업발표자료 해결 예시" />
+              <div class="img-cap">해결 예시: 학생 활동 안내·타이머·인터랙티브 교구로 구성된 교실용 수업발표자료 동시 생성</div>
             </div>
           </div>
         </div>
@@ -216,11 +216,11 @@ def build_presentation() -> Path:
             </div>
             <div class="grid-2" style="gap:12px;">
               <div class="img-showcase" style="padding:8px;">
-                <img src="{img_slide_cover}" style="width:100%;height:200px;object-fit:cover;border-radius:8px;border:1px solid #E2E8F0;" alt="수업발표자료 표지" />
+                <img src="{img_slide_cover}" style="width:100%;height:200px;object-fit:contain;border-radius:8px;border:1px solid #E2E8F0;background:#FAF6EE;" alt="수업발표자료 표지" />
                 <div class="img-cap">자동 생성 발표자료 표지</div>
               </div>
               <div class="img-showcase" style="padding:8px;">
-                <img src="{img_slide_3d}" style="width:100%;height:200px;object-fit:cover;border-radius:8px;border:1px solid #E2E8F0;" alt="수업발표자료 활동" />
+                <img src="{img_slide_3d}" style="width:100%;height:200px;object-fit:contain;border-radius:8px;border:1px solid #E2E8F0;background:#FAF6EE;" alt="수업발표자료 활동" />
                 <div class="img-cap">자동 생성 활동 화면</div>
               </div>
             </div>
