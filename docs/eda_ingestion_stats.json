@@ -1,0 +1,7 @@
+{
+  "raw_pdf_chunks_before_filter": 992,
+  "clean_pdf_chunks_after_filter": 941,
+  "noise_filtered_count": 51,
+  "noise_filter_ratio": 0.0514,
+  "balanced_selected_chunks": 213
+}

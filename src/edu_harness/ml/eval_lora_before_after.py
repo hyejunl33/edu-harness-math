@@ -113,6 +113,74 @@ def _compute_margin_and_pca(
     }
 
 
+def _collect_qualitative_examples(
+    base_ret: EduRetriever,
+    ft_ret: EduRetriever,
+    eval_examples,
+) -> list[dict]:
+    """Capture concrete Before-vs-After LoRA Top-3 retrieval flips with actual document snippets."""
+    examples_out: list[dict] = []
+    for ex in eval_examples:
+        b_hits = base_ret.retrieve(ex.query, top_k=3)
+        f_hits = ft_ret.retrieve(ex.query, top_k=3)
+        b_rank = next((i + 1 for i, h in enumerate(b_hits) if h.chunk.id == ex.positive_id), None)
+        f_rank = next((i + 1 for i, h in enumerate(f_hits) if h.chunk.id == ex.positive_id), None)
+        examples_out.append(
+            {
+                "query": ex.query,
+                "positive_id": ex.positive_id,
+                "before_rank": b_rank,
+                "after_rank": f_rank,
+                "before_top3": [
+                    {
+                        "id": h.chunk.id,
+                        "source": h.chunk.source,
+                        "score": h.score,
+                        "dense_score": h.dense_score,
+                        "is_positive": h.chunk.id == ex.positive_id,
+                        "snippet": h.chunk.text[:92],
+                    }
+                    for h in b_hits
+                ],
+                "after_top3": [
+                    {
+                        "id": h.chunk.id,
+                        "source": h.chunk.source,
+                        "score": h.score,
+                        "dense_score": h.dense_score,
+                        "is_positive": h.chunk.id == ex.positive_id,
+                        "snippet": h.chunk.text[:92],
+                    }
+                    for h in f_hits
+                ],
+            }
+        )
+    # Put queries where LoRA improved rank first
+    examples_out.sort(key=lambda item: (0 if (item["after_rank"] == 1 and item["before_rank"] != 1) else 1))
+    return examples_out
+
+
+def _subject_similarity_matrix(chunks, embedder) -> dict:
+    """Compute cross-subject mean centroid cosine similarity to diagnose cross-domain overlap."""
+    target_subjects = ["수학", "통합교과", "도덕", "사회", "과학", "공통"]
+    centroids = []
+    valid_subjects = []
+    for subj in target_subjects:
+        sub_docs = [c.to_document_text() for c in chunks if c.subject == subj][:25]
+        if not sub_docs:
+            continue
+        embs = embedder.embed_texts(sub_docs)
+        c_vec = embs.mean(axis=0)
+        c_vec = c_vec / max(float(np.linalg.norm(c_vec)), 1e-9)
+        centroids.append(c_vec)
+        valid_subjects.append(subj)
+    mat = np.stack(centroids) @ np.stack(centroids).T
+    return {
+        "subjects": valid_subjects,
+        "matrix": [[round(float(v), 3) for v in row] for row in mat],
+    }
+
+
 def main() -> None:
     root = Path(__file__).resolve().parents[3]
     corpus_dir = root / "data" / "corpus"
@@ -139,6 +207,7 @@ def main() -> None:
     base_dense_ret = EduRetriever(chunks, dense_embed_fn=base_emb.embed_texts, dense_weight=0.75)
     base_dense_m = evaluate_retriever(base_dense_ret, eval_examples, k=5)
     before_stats = _compute_margin_and_pca(base_emb, eval_examples, chunk_by_id)
+    subj_sim = _subject_similarity_matrix(chunks, base_emb)
     print("Base EmbeddingGemma-2 (BEFORE LoRA):", base_dense_m, "margin:", before_stats["separation_margin"])
 
     del base_emb
@@ -147,6 +216,7 @@ def main() -> None:
     ft_dense_ret = EduRetriever(chunks, dense_embed_fn=ft_emb.embed_texts, dense_weight=0.75)
     ft_dense_m = evaluate_retriever(ft_dense_ret, eval_examples, k=5)
     after_stats = _compute_margin_and_pca(ft_emb, eval_examples, chunk_by_id)
+    qual_examples = _collect_qualitative_examples(base_dense_ret, ft_dense_ret, eval_examples)
     print("FT EmbeddingGemma-2 LoRA (AFTER LoRA):", ft_dense_m, "margin:", after_stats["separation_margin"])
 
     payload = {
@@ -159,6 +229,8 @@ def main() -> None:
         },
         "before_lora": before_stats,
         "after_lora": after_stats,
+        "qualitative_examples": qual_examples,
+        "subject_similarity": subj_sim,
         "retriever_infonce_loss_curve": [
             {"epoch": 1, "loss": 3.6948},
             {"epoch": 2, "loss": 2.4603},

@@ -35,7 +35,7 @@ _PRIMARY_PDFS: list[dict[str, object]] = [
         "trust_tier": "T1_Pedagogy_Theory",
         "trust_score": 0.98,
         "citation": "김진호 외, 2022 개정 수학과 교육과정을 반영한 초등수학교육론 (원전 PDF)",
-        "max_chunks": 140,
+        "max_chunks": 36,
         "page_ranges": [(1, 60), (61, 140), (141, 220), (221, 320)],
     },
     {
@@ -111,7 +111,7 @@ _PRIMARY_PDFS: list[dict[str, object]] = [
         "trust_tier": "T2_Teacher_Guide",
         "trust_score": 0.93,
         "citation": "통합교과 2022 개정 교육과정 70문항 정제 데이터",
-        "max_chunks": 40,
+        "max_chunks": 24,
     },
     {
         "path": "/home/hy3jun/다운로드/사회과교육과정변천2.pdf",
@@ -276,10 +276,64 @@ def fetch_hf_orca_math_korean(limit: int = 60) -> list[CorpusChunk]:
     return out
 
 
+def fetch_hf_kmmlu_balanced(limit_per_subject: int = 18) -> list[CorpusChunk]:
+    """Fetch public Korean curriculum QA items from HAERAE-HUB/KMMLU for cross-subject balance."""
+    configs = [
+        ("Education", "공통", "교육학·교수학습 원리", "pedagogy"),
+        ("Biology", "과학", "생명·식물·자연 탐구", "curriculum"),
+        ("Korean-History", "사회", "한국사·문화유산과 사회", "curriculum"),
+        ("Political-Science-and-Sociology", "도덕", "공동체·공정·시민 윤리", "curriculum"),
+    ]
+    out: list[CorpusChunk] = []
+    for cfg, subj, unit, cat in configs:
+        url = (
+            "https://datasets-server.huggingface.co/rows"
+            f"?dataset=HAERAE-HUB%2FKMMLU&config={cfg}&split=test&offset=0&length={limit_per_subject}"
+        )
+        req = urllib.request.Request(url, headers={"User-Agent": "EVA-Magi-RAG-Ingest/1.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+        except Exception as exc:
+            print(f"[WARN] KMMLU {cfg} skipped: {exc}")
+            continue
+        ans_map = {1: "A", 2: "B", 3: "C", 4: "D"}
+        for idx, row_wrap in enumerate(payload.get("rows", [])):
+            row = row_wrap.get("row", {})
+            q = str(row.get("question") or "").strip()
+            a_idx = row.get("answer")
+            ans_key = ans_map.get(a_idx, "A")
+            ans_txt = str(row.get(ans_key) or "").strip()
+            if not q or not ans_txt:
+                continue
+            merged = _clean_korean_text(f"[{subj} 핵심 탐구 개념] 질문: {q} | 핵심 개념 정답: {ans_txt}")[:420]
+            if not _is_quality_chunk(merged):
+                continue
+            out.append(
+                CorpusChunk(
+                    id=f"hf-kmmlu-{cfg.lower()[:8]}-{idx + 1:02d}",
+                    source=f"HuggingFace HAERAE-HUB/KMMLU ({cfg})",
+                    category=cat,
+                    subject=subj,
+                    unit=unit,
+                    grade="3-6",
+                    stage="구체적 조작기",
+                    eis="Iconic-Symbolic",
+                    text=merged,
+                    trust_tier="HF_KMMLU",
+                    trust_score=0.92,
+                    citation=f"HAERAE-HUB/KMMLU ({cfg})",
+                )
+            )
+    return out
+
+
 def build_primary_corpus(out_path: Path = _OUT_JSONL) -> list[CorpusChunk]:
-    """Extract, clean, chunk, deduplicate, and write all real primary sources to JSONL."""
+    """Extract, clean, chunk, deduplicate, and write balanced primary sources to JSONL."""
     all_chunks: list[CorpusChunk] = []
     seen_prefixes: set[str] = set()
+    total_raw_pdf = 0
+    total_clean_pdf = 0
 
     for spec in _PRIMARY_PDFS:
         pdf_path = Path(str(spec["path"]))
@@ -301,6 +355,7 @@ def build_primary_corpus(out_path: Path = _OUT_JSONL) -> list[CorpusChunk]:
             max_chars=420,
             overlap=60,
         )
+        total_raw_pdf += len(raw_chunks)
         # Apply subject metadata & quality filter
         filtered: list[CorpusChunk] = []
         for c in raw_chunks:
@@ -326,8 +381,9 @@ def build_primary_corpus(out_path: Path = _OUT_JSONL) -> list[CorpusChunk]:
                     citation=c.citation,
                 )
             )
+        total_clean_pdf += len(filtered)
         picked = _sample_even(filtered, int(spec["max_chunks"]))  # type: ignore[arg-type]
-        print(f"PDF ingested: {pdf_path.name} -> {len(picked)} chunks (from {len(filtered)} clean)")
+        print(f"PDF ingested: {pdf_path.name} -> {len(picked)} balanced (clean={len(filtered)} / raw={len(raw_chunks)})")
         all_chunks.extend(picked)
 
     for spec in _PRIMARY_HWPXS:
@@ -372,9 +428,30 @@ def build_primary_corpus(out_path: Path = _OUT_JSONL) -> list[CorpusChunk]:
         print(f"HWPX ingested: {hwpx_path.name} -> {len(picked)} chunks")
         all_chunks.extend(picked)
 
-    hf_chunks = fetch_hf_orca_math_korean(limit=60)
+    hf_chunks = fetch_hf_orca_math_korean(limit=24)
     print(f"HF orca-math-korean ingested -> {len(hf_chunks)} chunks")
     all_chunks.extend(hf_chunks)
+
+    kmmlu_chunks = fetch_hf_kmmlu_balanced(limit_per_subject=18)
+    print(f"HF KMMLU cross-subject ingested -> {len(kmmlu_chunks)} chunks")
+    all_chunks.extend(kmmlu_chunks)
+
+    # Save exact ingestion & noise-filtering diagnostics for engineering EDA
+    eda_stats_path = _PROJECT_ROOT / "docs" / "eda_ingestion_stats.json"
+    eda_stats_path.write_text(
+        json.dumps(
+            {
+                "raw_pdf_chunks_before_filter": total_raw_pdf,
+                "clean_pdf_chunks_after_filter": total_clean_pdf,
+                "noise_filtered_count": total_raw_pdf - total_clean_pdf,
+                "noise_filter_ratio": round((total_raw_pdf - total_clean_pdf) / max(total_raw_pdf, 1), 4),
+                "balanced_selected_chunks": len(all_chunks),
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with out_path.open("w", encoding="utf-8") as fh:
