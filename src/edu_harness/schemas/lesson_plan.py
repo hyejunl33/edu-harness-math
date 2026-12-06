@@ -163,17 +163,50 @@ class LessonPlanSchema(BaseModel):
         declarative = "수 있다" not in self.core_idea
         in_range = 17 <= total_prompts <= 18
 
+        all_text_parts = [
+            self.core_idea,
+            self.teacher_intent,
+            self.board_plan.topic_and_order,
+            self.board_plan.core_board,
+            self.board_plan.auxiliary_board,
+        ]
+        for act in all_activities:
+            all_text_parts.append(act.core_content)
+            all_text_parts.extend(act.teacher_prompts)
+            all_text_parts.extend(act.expected_student_responses)
+            all_text_parts.extend(act.materials)
+            all_text_parts.extend(act.teaching_notes)
+        for item in self.assessment_plan:
+            all_text_parts.extend(
+                [
+                    item.criterion,
+                    item.levels.excellent,
+                    item.levels.proficient,
+                    item.levels.needs_support,
+                    item.feedback_by_level.excellent,
+                    item.feedback_by_level.proficient,
+                    item.feedback_by_level.needs_support,
+                ]
+            )
+        joined_lower = " ".join(all_text_parts).lower()
+        forbidden_hits = [tok for tok in ("p5.js", "webgl", "hwp 지침") if tok in joined_lower]
+        clean_classroom_terms = not forbidden_hits
+
         warnings: list[str] = []
         if total_minutes != 40:
             warnings.append(f"총 수업 시간이 40분이 아닙니다 ({total_minutes}분).")
         if not in_range:
             warnings.append(
-                f"HWP 메모 기준 저학년 권장 발문 수(17~18개)를 벗어났습니다 ({total_prompts}개)."
+                f"저학년 권장 발문 수(17~18개)를 벗어났습니다 ({total_prompts}개)."
             )
         if not has_all_objs:
             warnings.append("배움 목표에 지식·이해, 과정·기능, 가치·태도 3영역이 모두 포함되어야 합니다.")
         if not notes_ok:
             warnings.append("중심 내용별 발문/활동 안내에 대응하는 유의점(※) 보강이 필요합니다.")
+        if not clean_classroom_terms:
+            warnings.append(
+                f"수업안 본문에 개발/기술 용어({', '.join(forbidden_hits)})가 포함되었습니다. '수업 발표자료' 등 현장 교실 용어로 대체하세요."
+            )
 
         return RuleAuditReport(
             total_minutes=total_minutes,
@@ -190,6 +223,7 @@ class LessonPlanSchema(BaseModel):
                 and has_all_objs
                 and notes_ok
                 and declarative
+                and clean_classroom_terms
             ),
             warnings=warnings,
         )

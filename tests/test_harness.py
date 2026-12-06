@@ -34,6 +34,11 @@ def test_harness_generates_passing_lesson_plan_pdf_and_3d_slides(tmp_path: Path)
     assert "p5.min.js" in result.slides_html
     assert "배움 확인 계획" in result.lesson_plan_markdown
     assert "cover-page" in result.lesson_plan_html
+    assert result.lesson_plan_html.count('class="a4-page') == 4
+    assert "p5.js" not in result.lesson_plan_html.lower()
+    assert "webgl" not in result.lesson_plan_html.lower()
+    assert "hwp 지침" not in result.lesson_plan_html.lower()
+    assert len(result.lesson_plan.assessment_plan) >= 2
 
     pdf_file = export_lesson_plan_pdf(result.lesson_plan, tmp_path / "lesson.pdf")
     assert pdf_file.exists()

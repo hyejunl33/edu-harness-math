@@ -110,6 +110,7 @@ def _extract_misconception_from_hits(
         if "대표 오개념" in hit.chunk.text:
             snippet = hit.chunk.text.split("대표 오개념", 1)[1]
             sentence = snippet.split(".", 1)[0].strip(" :()")
+            sentence = re.sub(r"\)\s*:\s*", " - ", sentence).lstrip("(): ")
             if len(sentence) >= 8:
                 return sentence[:70]
     if subject == "과학":
@@ -240,16 +241,16 @@ class LessonPlanner:
         is_pattern = widget_mode == "pattern"
 
         if widget_mode == "pattern":
-            enactive = "실물·p5.js 3D 패턴 블록 직접 배열 및 반복 마디 묶기"
+            enactive = "실물·수업 발표자료 입체 패턴 블록 직접 배열 및 반복 마디 묶기"
             iconic = "도형·색·시각 변화 시퀀스 시각화"
             symbolic = "말·기호·시각(+15분) 규칙 표현"
         elif widget_mode == "clock":
-            enactive = "1:12 기어 연동 3D/2D 모형시계 직접 돌리기"
+            enactive = "1:12 기어 연동 실물·수업 발표자료 모형시계 직접 돌리기"
             iconic = "5분 단위 색띠 스캐폴딩 및 시침 궤적 관찰"
             symbolic = "몇 시 몇 분(디지털 시각) 표기 연결"
         else:
-            enactive = f"p5.js 3D 개념 프리즘 회전·노드 탐색 및 {resolved_subject} 구체 사례 조작"
-            iconic = f"p5.js 2D 인터랙티브 분류·탐구 보드에서 {resolved_unit} 핵심 속성 시각화"
+            enactive = f"수업 발표자료 입체 개념 모형 탐색 및 {resolved_subject} 구체 사례 조작"
+            iconic = f"수업 발표자료 분류·탐구 보드에서 {resolved_unit} 핵심 속성 시각화"
             symbolic = f"{resolved_topic}의 원리를 자기 언어로 구조화하고 생활 맥락에 적용"
 
         query = (
