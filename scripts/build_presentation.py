@@ -136,13 +136,13 @@ def build_presentation() -> Path:
     <!-- SLIDE 03: MOTIVATION STORY (COMPANY FDE EXPERIENCE) -->
     <section class="slide" data-title="1. 제작 동기 (회사 경험) · 현업 페인포인트와 FDE의 역할">
       <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
-      <h2 class="s-title">제작 동기 (현업 경험): 왜 FDE의 시점이 필요한가?</h2>
-      <p class="s-sub">현업자는 개발을 모르고, 개발자는 현업을 모른다 — 현업의 페인포인트를 엔지니어링으로 끝까지 해결하는 FDE의 역할</p>
+      <h2 class="s-title">제작 동기 (현업 경험): 왜 FDE(Forward Deployed Engineer)인가?</h2>
+      <p class="s-sub">현업자는 개발을 모르고, 개발자는 현업을 모른다 — 현업의 페인포인트를 엔지니어링으로 끝까지 해결하는 FDE(Forward Deployed Engineer)의 역할</p>
       <div class="content">
-        <div class="grid-12" style="grid-template-columns:0.78fr 1.22fr;gap:24px;">
-          <div class="img-showcase" style="padding:12px;background:#FFFFFF;justify-content:space-between;">
-            <img src="{img_growth_team}" style="width:100%;height:485px;object-fit:cover;object-position:center 60%;border-radius:12px;border:1px solid #E2E8F0;" alt="그로스 마케팅팀 팀원 사진" />
-            <div class="img-cap" style="font-size:16px;color:var(--rose-deep);">그로스 마케팅팀의 개발자는 단 두 명</div>
+        <div class="grid-12" style="grid-template-columns:0.95fr 1.05fr;gap:22px;">
+          <div class="img-showcase" style="padding:8px;background:#FFFFFF;justify-content:space-between;">
+            <img src="{img_growth_team}" style="width:100%;height:535px;object-fit:cover;object-position:center 58%;border-radius:12px;border:1px solid #E2E8F0;" alt="그로스 마케팅팀 팀원 사진" />
+            <div class="img-cap" style="font-size:17px;color:var(--rose-deep);">여기서 개발자는 단 두 명</div>
           </div>
 
           <div style="display:flex;flex-direction:column;gap:14px;justify-content:space-between;">
@@ -154,7 +154,7 @@ def build_presentation() -> Path:
                   “혜준! 클로드 이용해서 ○○한 에이전트 만들었어요! 어때요?”
                 </div>
                 <div class="chat-bubble right">
-                  <span class="chat-who">혜준 (개발자)</span>
+                  <span class="chat-who">혜준</span>
                   “오 아이디어 좋은데요? 빅쿼리에서 데이터는 어떻게 받아와요? 배포는 어떻게 하실 건가요?”
                 </div>
                 <div class="chat-bubble left" style="max-width:42%;">
@@ -162,7 +162,7 @@ def build_presentation() -> Path:
                   “네?”
                 </div>
                 <div class="chat-bubble right" style="max-width:42%;">
-                  <span class="chat-who">혜준 (개발자)</span>
+                  <span class="chat-who">혜준</span>
                   “네?”
                 </div>
               </div>
@@ -170,9 +170,9 @@ def build_presentation() -> Path:
 
             <div class="card indigo" style="padding:18px 22px;gap:10px;">
               <span class="card-kicker indigo">페인포인트 → FDE(Forward Deployed Engineer)의 역할</span>
-              <ul style="font-size:16.8px;gap:8px;">
+              <ul style="font-size:16.5px;gap:8px;">
                 <li>현업 마케터가 직접 에이전트를 만들었지만, <strong>DB 연동(BigQuery) · 모델 오케스트레이션 · 도메인 FT 오픈소스 모델 적용 · 배포</strong>에서 벽에 부딪힘.</li>
-                <li><strong>핵심 목표:</strong> 현업자의 실제 페인포인트를 정확히 포착하고, 데이터·모델·파이프라인까지 끝까지 구현하는 <strong>FDE 시점으로 교실 문제 해결</strong>.</li>
+                <li><strong>핵심 목표:</strong> 현업자의 실제 페인포인트를 정확히 포착하고, 데이터·모델·파이프라인까지 끝까지 구현하는 <strong>FDE(Forward Deployed Engineer) 시점으로 교실 문제 해결</strong>.</li>
               </ul>
             </div>
           </div>
