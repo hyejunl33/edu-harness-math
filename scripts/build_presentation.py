@@ -56,6 +56,7 @@ def build_presentation() -> Path:
     img_mathed_p1 = _b64("mathed_p1-001.png", ASSET_DIR)
     img_aihub_table = _b64("aihub_71855_sample_table.jpg", ASSET_DIR)
     img_teacher_meme = _b64("teacher_ai_meme.jpg", ASSET_DIR)
+    img_growth_team = _b64("growth_team_fde.jpg", ASSET_DIR)
 
     lora_metrics = json.loads((ROOT / "docs" / "lora_before_after_metrics.json").read_text(encoding="utf-8"))
     qual = lora_metrics.get("qualitative_examples", [])[:2]
@@ -127,6 +128,106 @@ def build_presentation() -> Path:
 
           <div class="intro-video-frame" style="width:440px;height:520px;background:#FFFFFF;">
             <img src="{img_teacher_meme}" style="width:100%;height:100%;object-fit:cover;display:block;" alt="개꿀쌉야르인 상황" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 03: MOTIVATION STORY (COMPANY FDE EXPERIENCE) -->
+    <section class="slide" data-title="1. 제작 동기 (회사 경험) · 현업 페인포인트와 FDE의 역할">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">제작 동기 (현업 경험): 왜 FDE의 시점이 필요한가?</h2>
+      <p class="s-sub">현업자는 개발을 모르고, 개발자는 현업을 모른다 — 현업의 페인포인트를 엔지니어링으로 끝까지 해결하는 FDE의 역할</p>
+      <div class="content">
+        <div class="grid-12" style="grid-template-columns:0.78fr 1.22fr;gap:24px;">
+          <div class="img-showcase" style="padding:12px;background:#FFFFFF;justify-content:space-between;">
+            <img src="{img_growth_team}" style="width:100%;height:485px;object-fit:cover;object-position:center 60%;border-radius:12px;border:1px solid #E2E8F0;" alt="그로스 마케팅팀 팀원 사진" />
+            <div class="img-cap" style="font-size:16px;color:var(--rose-deep);">그로스 마케팅팀의 개발자는 단 두 명</div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;justify-content:space-between;">
+            <div class="card" style="padding:18px 22px;gap:10px;">
+              <span class="card-kicker">실제 현업에서 겪은 대화</span>
+              <div class="chat-wrap">
+                <div class="chat-bubble left">
+                  <span class="chat-who">마케터</span>
+                  “혜준! 클로드 이용해서 ○○한 에이전트 만들었어요! 어때요?”
+                </div>
+                <div class="chat-bubble right">
+                  <span class="chat-who">혜준 (개발자)</span>
+                  “오 아이디어 좋은데요? 빅쿼리에서 데이터는 어떻게 받아와요? 배포는 어떻게 하실 건가요?”
+                </div>
+                <div class="chat-bubble left" style="max-width:42%;">
+                  <span class="chat-who">마케터</span>
+                  “네?”
+                </div>
+                <div class="chat-bubble right" style="max-width:42%;">
+                  <span class="chat-who">혜준 (개발자)</span>
+                  “네?”
+                </div>
+              </div>
+            </div>
+
+            <div class="card indigo" style="padding:18px 22px;gap:10px;">
+              <span class="card-kicker indigo">페인포인트 → FDE(Forward Deployed Engineer)의 역할</span>
+              <ul style="font-size:16.8px;gap:8px;">
+                <li>현업 마케터가 직접 에이전트를 만들었지만, <strong>DB 연동(BigQuery) · 모델 오케스트레이션 · 도메인 FT 오픈소스 모델 적용 · 배포</strong>에서 벽에 부딪힘.</li>
+                <li><strong>핵심 목표:</strong> 현업자의 실제 페인포인트를 정확히 포착하고, 데이터·모델·파이프라인까지 끝까지 구현하는 <strong>FDE 시점으로 교실 문제 해결</strong>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 04: MOTIVATION STORY (STUDENT-TEACHING PRACTICUM EXPERIENCE) -->
+    <section class="slide" data-title="1. 제작 동기 (교생실습 경험) · 반복 수정 리소스 낭비">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">제작 동기 (교생실습 경험): 수업안·수업자료 반복 수정의 비효율</h2>
+      <p class="s-sub">실제 초등 교생실습에서 수업안과 발표자료를 직접 제작하며 겪은 극심한 수정 절차와 시간 리소스 낭비</p>
+      <div class="content">
+        <div class="grid-2" style="gap:22px;">
+          <div class="card rose" style="justify-content:space-between;padding:22px 24px;">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <span class="card-kicker">실제 교생실습 현장의 페인포인트</span>
+              <h3>비효율적인 수정 절차와 시간 소모</h3>
+              <ul style="font-size:17.2px;gap:10px;">
+                <li>교육과정 성취기준·지도서 확인 → 수업안(HWP) 작성 → 지도교사 피드백 반영 → 발문·유의점 전면 수정 → 발표자료 재제작의 <strong>끝없는 반복 루프</strong>.</li>
+                <li>수업 본질(학생과의 상호작용)에 써야 할 시간과 에너지를 <strong>문서 수정·서식 맞추기·자료 동기화</strong>에 소모함.</li>
+              </ul>
+            </div>
+            <div class="ex-box dark" style="padding:15px 18px;font-size:14.2px;line-height:1.72;">
+              <div style="color:#FF7EB6;font-weight:700;margin-bottom:4px;">실제 교생실습 폴더 속 수업안 수정 이력</div>
+              <div>📄 1차수정_3-2_이혜준_배움중심수업안.hwp</div>
+              <div>📄 3차수정_3-2_이혜준_도덕_배움중심수업안.hwp</div>
+              <div>📄 4차수정_3-2_이혜준_도덕_배움중심수업안-피드백(1022수정).hwp</div>
+              <div style="color:#86EFAC;">📄 5차수정_시나리오_3-2_이혜준_도덕_배움중심수업안-피드백(최종)(1).hwp</div>
+            </div>
+          </div>
+
+          <div class="card emerald" style="justify-content:space-between;padding:22px 24px;">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <span class="card-kicker emerald">FDE 관점의 교실 문제 해결 → EVA-Magi</span>
+              <h3>교사의 반복 업무를 멀티 에이전트로 구조화</h3>
+              <div class="ex-box warn" style="padding:12px 16px;">
+                <div class="ex-head warn">기존 실습 현장 (수동 반복)</div>
+                <div class="ex-txt" style="font-size:15.5px;">교과서·지도서 수동 탐색 → HWP 5차 반복 수정 → 발표자료 별도 제작</div>
+              </div>
+              <div class="ex-box ok" style="padding:12px 16px;">
+                <div class="ex-head ok">EVA-Magi (FDE 엔지니어링 파이프라인)</div>
+                <div class="ex-txt" style="font-size:15.5px;">자연어 1회 입력 → 신뢰 원천 FT-RAG → 정량 메트릭 자동 교정 → <strong>A4 HWP 수업안 &amp; 학생용 발표자료 동시 생성</strong></div>
+              </div>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div class="img-showcase" style="padding:8px;">
+                <img src="{img_hwp_body}" style="width:100%;height:150px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid #E2E8F0;" alt="자동 생성 A4 HWP" />
+                <div class="img-cap" style="font-size:13.5px;">규격 정합 A4 HWP 수업안</div>
+              </div>
+              <div class="img-showcase" style="padding:8px;">
+                <img src="{img_slide_3d}" style="width:100%;height:150px;object-fit:contain;border-radius:8px;border:1px solid #E2E8F0;background:#FAF6EE;" alt="자동 생성 교실 발표자료" />
+                <div class="img-cap" style="font-size:13.5px;">학생용 인터랙티브 발표자료</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1423,7 +1524,23 @@ def build_presentation() -> Path:
       background: #1B283A; color: #FFFFFF; border-color: #58B8D0;
     }}
 
-    /* Intro Cropped Video Frame (Slide 1) */
+    /* Intro Cropped Video Frame (Slide 2) & Chat Bubbles (Slide 3) */
+    .chat-wrap {{ display: flex; flex-direction: column; gap: 9px; }}
+    .chat-bubble {{
+      padding: 10px 15px; border-radius: 14px; font-size: 16.5px; line-height: 1.48;
+      max-width: 92%; font-weight: 600; color: var(--ink);
+    }}
+    .chat-bubble.left {{
+      align-self: flex-start; background: #FFF1F2; border: 1.2px solid #FDA4AF; border-bottom-left-radius: 4px;
+    }}
+    .chat-bubble.right {{
+      align-self: flex-end; background: #EEF2FF; border: 1.2px solid #A5B4FC; border-bottom-right-radius: 4px;
+    }}
+    .chat-who {{
+      display: block; font-size: 12.5px; font-weight: 800; margin-bottom: 2px; color: var(--rose-deep);
+    }}
+    .chat-bubble.right .chat-who {{ color: #3730A3; }}
+
     .intro-video-frame {{
       width: 500px; height: 500px; max-width: 100%;
       border-radius: 22px; overflow: hidden; background: #000000;
