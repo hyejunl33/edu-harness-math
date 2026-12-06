@@ -57,22 +57,17 @@ def _render_slide_section(slide: Slide, deck: SlideDeckSchema, idx: int, total: 
     esc = html.escape
     active_cls = " active" if idx == 0 else ""
 
-    # 1) COVER SLIDE (Warm editorial classroom cover — zero curriculum/RAG/teacher jargon)
+    # 1) COVER SLIDE (Clean classroom cover: 과목·학년, 단원, 배움주제만 표시)
     if slide.slide_kind == "cover":
-        meta_lines = "".join(f"<div>{esc(b)}</div>" for b in slide.bullet_points)
         return f"""
     <section class="slide cover{active_cls}" id="slide-{idx + 1}" data-title="{esc(slide.title)}">
       <div class="cover-left">
-        <div class="cover-kicker">{esc(slide.badge or f"{deck.subject} · {deck.grade}학년")}</div>
+        <div class="cover-kicker">{esc(f"{deck.subject} · {deck.grade}학년")}</div>
         <h1 class="cover-title">
           <span class="unit">{esc(deck.unit)}</span>
           <span class="topic">{esc(deck.topic)}</span>
         </h1>
         <div class="cover-line"></div>
-        <div class="cover-meta">
-          <div><b>{esc(slide.teacher_script or f"{deck.grade}학년 · {deck.lesson_number}차시")}</b></div>
-          {meta_lines}
-        </div>
       </div>
       <div class="cover-art">{_COVER_ART_SVG}</div>
       <div class="cover-pagenum">01 / {total:02d}</div>

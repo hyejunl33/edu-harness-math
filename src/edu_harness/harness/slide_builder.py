@@ -313,11 +313,8 @@ def build_slide_deck(
             badge=f"{plan.subject} · {plan.grade}학년",
             title=plan.unit,
             subtitle=plan.topic,
-            teacher_script=f"{plan.target_class} · {plan.lesson_number}차시",
-            bullet_points=[
-                f"{plan.lesson_datetime}",
-                f"{plan.school_name} · 지도교생 {plan.instructor}",
-            ],
+            teacher_script=f"{plan.subject} · {plan.grade}학년",
+            bullet_points=[],
             teaching_tip="",
         ),
         Slide(
