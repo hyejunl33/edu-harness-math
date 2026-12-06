@@ -326,13 +326,13 @@ def build_presentation() -> Path:
                 <!-- 1C) Subject Gate -->
                 <rect x="274" y="148" width="156" height="168" class="m-box orange"/>
                 <text x="352" y="176" class="m-title" style="font-size:16px;">교과 게이트</text>
-                <text x="352" y="196" class="m-sub" style="font-size:12px;">질의 과목 자동 추출</text>
+                <text x="352" y="196" class="m-sub" style="font-size:12px;">룰·RAG 과목 판별</text>
                 <rect x="284" y="208" width="136" height="25" rx="4" fill="#1B3A24" stroke="#6DA35C" stroke-width="1.2"/>
                 <text x="352" y="225" fill="#86EFAC" font-size="13" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">해당 과목 (도덕) ✓</text>
                 <rect x="284" y="238" width="136" height="25" rx="4" fill="#1B3A24" stroke="#6DA35C" stroke-width="1.2"/>
                 <text x="352" y="255" fill="#86EFAC" font-size="13" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">공통 교육론 ✓</text>
                 <rect x="284" y="268" width="136" height="25" rx="4" fill="#3B1A1A" stroke="#D15B4E" stroke-width="1.2"/>
-                <text x="352" y="285" fill="#FCA5A5" font-size="13" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">타 교과 제외 ✕</text>
+                <text x="352" y="285" fill="#FCA5A5" font-size="13" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">타 교과 차단</text>
                 <text x="352" y="309" class="m-sub" style="fill:#D99B58;font-size:12px;">후보 풀 1차 필터링</text>
 
                 <!-- Subject Gate -> Parallel Dense + Lexical -->
