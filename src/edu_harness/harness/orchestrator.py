@@ -154,7 +154,7 @@ class LessonPlanner:
         if retriever is not None and probe_query:
             stage0_hits = retriever.retrieve(
                 probe_query,
-                top_k=5,
+                top_k=10,
                 subject=explicit_subject,
                 categories={"curriculum", "aihub_71855", "teacher_guide"},
                 diversify_categories=True,
@@ -162,9 +162,14 @@ class LessonPlanner:
 
         best_curr: RetrievalResult | None = None
         for h in stage0_hits:
-            if h.chunk.category == "curriculum" and h.chunk.unit != "공통":
+            if h.chunk.category == "curriculum" and h.chunk.unit != "공통" and _extract_standard_code(h.chunk.text):
                 best_curr = h
                 break
+        if best_curr is None:
+            for h in stage0_hits:
+                if h.chunk.category == "curriculum" and h.chunk.unit != "공통":
+                    best_curr = h
+                    break
         if best_curr is None:
             for h in stage0_hits:
                 if h.chunk.unit != "공통":
