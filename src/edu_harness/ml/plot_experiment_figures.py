@@ -170,19 +170,49 @@ def plot_retriever_before_after(data: dict, out_dir: Path) -> None:
 
 
 def plot_pca_shift(data: dict, out_dir: Path) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.3), dpi=180)
+    from matplotlib.patches import FancyBboxPatch
+
+    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.8), dpi=180)
+    b_pos = data["before_lora"]["mean_pos_sim"]
+    b_neg = data["before_lora"]["mean_neg_sim"]
+    b_mar = data["before_lora"]["separation_margin"]
+    a_pos = data["after_lora"]["mean_pos_sim"]
+    a_neg = data["after_lora"]["mean_neg_sim"]
+    a_mar = data["after_lora"]["separation_margin"]
+
     fig.suptitle(
-        "EmbeddingGemma-2 2D PCA 임베딩 공간 변화 (LoRA 전 vs 후 · Query→Positive 정렬)",
-        fontsize=12.5,
+        "EmbeddingGemma-2 임베딩 공간 변화 (2D PCA) · 정답–오답 구분 격차(Δ) 4.10배 확대",
+        fontsize=13.2,
         fontweight="bold",
         color=INK,
-        y=0.98,
+        y=0.985,
+    )
+    fig.text(
+        0.5,
+        0.922,
+        "※ 구분 격차 Δ = (정답 문서 유사도) - (오답 문서 유사도)  |  오차가 아니라 '정답·오답 분리 여유폭'이므로 클수록 정확하게 구분함",
+        ha="center",
+        fontsize=9.6,
+        fontweight="bold",
+        color="#3730A3",
     )
 
-    for ax, key, title in (
-        (axes[0], "before_lora", f"LoRA 전 (Base) · 마진 Δ = {data['before_lora']['separation_margin']:.4f}"),
-        (axes[1], "after_lora", f"LoRA 후 (FT) · 마진 Δ = {data['after_lora']['separation_margin']:.4f}"),
-    ):
+    configs = (
+        (
+            axes[0],
+            "before_lora",
+            f"LoRA 전 (Base) · 정답 {b_pos:.3f} vs 오답 {b_neg:.3f} → 격차 Δ = {b_mar:.3f}",
+            "#B45309",
+        ),
+        (
+            axes[1],
+            "after_lora",
+            f"LoRA 후 (FT) · 정답 {a_pos:.3f} vs 오답 {a_neg:.3f} → 격차 Δ = {a_mar:.3f} (4.10×)",
+            "#047857",
+        ),
+    )
+
+    for ax, key, title, tcolor in configs:
         pca = data[key]["pca"]
         doc_map = {d["id"]: d for d in pca["docs"]}
         qx = [q["x"] for q in pca["queries"]]
@@ -197,21 +227,65 @@ def plot_pca_shift(data: dict, out_dir: Path) -> None:
                     "",
                     xy=(target["x"], target["y"]),
                     xytext=(q["x"], q["y"]),
-                    arrowprops=dict(arrowstyle="->", color=INDIGO, alpha=0.45, lw=1.3, linestyle="--"),
+                    arrowprops=dict(arrowstyle="->", color=INDIGO, alpha=0.5, lw=1.4, linestyle="--"),
                 )
 
-        ax.scatter(dx, dy, s=85, c=ROSE, marker="s", alpha=0.88, edgecolors="#FFFFFF", linewidths=1.1, label="문서 청크", zorder=3)
-        ax.scatter(qx, qy, s=105, c=INDIGO, marker="o", alpha=0.95, edgecolors="#FFFFFF", linewidths=1.1, label="교사 질의 (Q1~Q8)", zorder=4)
+        ax.scatter(dx, dy, s=95, c=ROSE, marker="s", alpha=0.9, edgecolors="#FFFFFF", linewidths=1.1, label="문서 청크", zorder=3)
+        ax.scatter(qx, qy, s=115, c=INDIGO, marker="o", alpha=0.95, edgecolors="#FFFFFF", linewidths=1.1, label="교사 질의 (Q1~Q8)", zorder=4)
+        ax.plot([], [], color=INDIGO, linestyle="--", lw=1.4, label="점선: 질의→정답 문서")
         for i, q in enumerate(pca["queries"]):
-            ax.text(q["x"] + 0.015, q["y"] + 0.015, f"Q{i+1}", fontsize=8.5, fontweight="bold", color=INDIGO)
+            ax.text(q["x"] + 0.018, q["y"] + 0.018, f"Q{i+1}", fontsize=9.0, fontweight="bold", color=INDIGO)
 
-        ax.set_title(title, fontsize=10.8, fontweight="bold", color=INK)
-        ax.set_xlabel("PC 1")
-        ax.set_ylabel("PC 2")
+        if key == "before_lora":
+            box = FancyBboxPatch(
+                (-0.01, -0.24),
+                0.30,
+                0.46,
+                boxstyle="round,pad=0.02",
+                facecolor="#FEF3C7",
+                edgecolor="#D97706",
+                linestyle="--",
+                linewidth=1.3,
+                alpha=0.35,
+                zorder=1,
+            )
+            ax.add_patch(box)
+            ax.text(
+                -0.19,
+                -0.27,
+                "문서들이 오른쪽에 밀집\n→ 정답(0.777)·오답(0.701) 혼동",
+                ha="center",
+                va="top",
+                fontsize=8.6,
+                fontweight="bold",
+                color="#92400E",
+                bbox=dict(boxstyle="round,pad=0.35", facecolor="#FFFBEB", edgecolor="#F59E0B", lw=1.1),
+                zorder=6,
+            )
+            ax.set_ylim(-0.56, 0.28)
+        else:
+            ax.text(
+                -0.41,
+                0.52,
+                "오답 유사도 0.701 → 0.166 억제\n주제별 분산 배치 (MRR 0.681→0.938)",
+                ha="center",
+                va="top",
+                fontsize=8.6,
+                fontweight="bold",
+                color="#065F46",
+                bbox=dict(boxstyle="round,pad=0.35", facecolor="#ECFDF5", edgecolor="#10B981", lw=1.1),
+                zorder=6,
+            )
+            ax.set_xlim(-0.66, 0.62)
+            ax.set_ylim(-0.62, 0.58)
+
+        ax.set_title(title, fontsize=10.4, fontweight="bold", color=tcolor, pad=8)
+        ax.set_xlabel("PC 1 (주성분 1)", fontsize=9.5)
+        ax.set_ylabel("PC 2 (주성분 2)", fontsize=9.5)
         ax.grid(True, linestyle="--", alpha=0.55)
-        ax.legend(fontsize=8.2, loc="best", frameon=True, facecolor="#FFFFFF")
+        ax.legend(fontsize=8.3, loc="lower left" if key == "after_lora" else "lower right", frameon=True, facecolor="#FFFFFF")
 
-    plt.tight_layout(rect=[0, 0, 1, 0.92])
+    plt.tight_layout(rect=[0, 0, 1, 0.89])
     fig.savefig(out_dir / "fig3_embedding_pca_shift.png", dpi=180)
     plt.close(fig)
 

@@ -893,15 +893,15 @@ def build_presentation() -> Path:
     <!-- SLIDE 15: EXPERIMENT 2 (1/2) - FULL-SIZE 2D PCA CHART -->
     <section class="slide" data-title="8. 실험 ② (1/2) · 2D PCA 임베딩 공간 변화">
       <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
-      <h2 class="s-title">실험 ② (1/2): LoRA 전 vs 후 2D PCA 임베딩 공간 변화</h2>
-      <p class="s-sub">Base 모델(좌)에서 한데 뭉쳐 있던 교과·오개념 벡터가 LoRA 파인튜닝(우) 이후 뚜렷하게 분리 재배치되었습니다.</p>
+      <h2 class="s-title">실험 ② (1/2): LoRA 전 vs 후 임베딩 공간 변화 &amp; 정답–오답 격차(Δ)</h2>
+      <p class="s-sub"><strong>구분 격차 Δ = (정답 유사도) − (오답 유사도)</strong>는 오차가 아니라 분리 여유폭으로, <strong>클수록 정답·오답 구분력이 우수</strong>합니다.</p>
       <div class="content">
         <div class="fig-frame fig-large">
           <img src="{fig3}" alt="2D PCA LoRA 전후 임베딩 공간 비교" />
         </div>
         <div class="metric-strip">
-          <span><strong>LoRA 전 (좌):</strong> 도덕·수학·교육론 문서가 동일 영역에 혼재</span>
-          <span><strong>LoRA 후 (우):</strong> 교과별·오개념별 명확한 클러스터 형성 및 정답 인접 이동</span>
+          <span><strong>LoRA 전 (좌):</strong> 정답 <code>0.777</code> vs 오답 <code>0.701</code> (격차 Δ=<code>0.076</code> · 문서 오른쪽 밀집→혼동)</span>
+          <span><strong>LoRA 후 (우):</strong> 정답 <code>0.476</code> vs 오답 <code>0.166</code> (격차 Δ=<code>0.310</code> · <strong>4.10× 확대</strong> · 주제별 분산)</span>
         </div>
       </div>
     </section>
