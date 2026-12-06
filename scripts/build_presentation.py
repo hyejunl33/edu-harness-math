@@ -55,6 +55,7 @@ def build_presentation() -> Path:
     img_moral_guide = _b64("guide_moral_p1-1.jpg", ASSET_DIR)
     img_mathed_p1 = _b64("mathed_p1-001.png", ASSET_DIR)
     img_aihub_table = _b64("aihub_71855_sample_table.jpg", ASSET_DIR)
+    img_teacher_meme = _b64("teacher_ai_meme.jpg", ASSET_DIR)
 
     lora_metrics = json.loads((ROOT / "docs" / "lora_before_after_metrics.json").read_text(encoding="utf-8"))
     qual = lora_metrics.get("qualitative_examples", [])[:2]
@@ -85,38 +86,47 @@ def build_presentation() -> Path:
           </div>"""
 
     slides_html = f"""
-    <!-- SLIDE 01: HERO COVER WITH AUTOPLAYING CROPPED INTRO VIDEO -->
+    <!-- SLIDE 01: CLEAN HERO COVER -->
     <section class="slide active" data-title="표지 · EVA-Magi Multi Agent Orchestration System">
       <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
-      <div class="content" style="justify-content:center;padding:0 8px;">
-        <div style="display:grid;grid-template-columns:1.14fr 0.86fr;gap:34px;align-items:center;">
-          <div>
-            <h1 class="hero-title" style="font-size:56px;margin-bottom:20px;">EVA-Magi<br/>Multi Agent<br/>Orchestration System</h1>
-            <p style="font-size:20.5px;color:var(--ink-2);line-height:1.62;font-weight:500;">
-              <strong>AI-Hub · 2022 개정 교육과정 · 교육론 원전 데이터셋</strong>을 직접 구축해 RAG로 검색하고,
-              신뢰할 수 있는 정량 메트릭 평가·교정 루프를 거쳐 <strong>수업안(HWP)과 인터랙티브 수업발표자료</strong>를 자동 생성하는 멀티 에이전트 시스템
-            </p>
-            <div class="hero-flow" style="margin-top:24px;gap:10px;">
-              <div class="flow-node" style="padding:11px 16px;font-size:15.5px;">AI-Hub · 교육과정 · 교육론</div>
-              <span class="flow-arrow" style="font-size:19px;">→</span>
-              <div class="flow-node" style="padding:11px 16px;font-size:15.5px;">Fine-Tuned RAG</div>
-              <span class="flow-arrow" style="font-size:19px;">→</span>
-              <div class="flow-node accent" style="padding:11px 16px;font-size:15.5px;">Magi 메트릭 평가·교정</div>
-              <span class="flow-arrow" style="font-size:19px;">→</span>
-              <div class="flow-node" style="padding:11px 16px;font-size:15.5px;">HWP 수업안 &amp; 발표자료</div>
-            </div>
-          </div>
+      <div class="content" style="justify-content:center;padding:0 16px;">
+        <h1 class="hero-title">EVA-Magi<br/>Multi Agent Orchestration System</h1>
+        <p style="font-size:24px;color:var(--ink-2);line-height:1.62;max-width:1240px;font-weight:500;">
+          <strong>AI-Hub · 2022 개정 교육과정 · 교육론 원전 데이터셋</strong>을 직접 구축해 RAG로 검색하고,<br/>
+          신뢰할 수 있는 정량 메트릭 평가·교정 루프를 거쳐 <strong>수업안(HWP)과 인터랙티브 수업발표자료</strong>를 자동 생성하는 멀티 에이전트 시스템
+        </p>
+        <div class="hero-flow">
+          <div class="flow-node">AI-Hub · 교육과정 · 교육론 데이터셋</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">Fine-Tuned RAG 검색</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node accent">신뢰 메트릭 평가 · 교정 (Magi)</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">수업안(HWP) &amp; 수업발표자료 생성</div>
+        </div>
+      </div>
+    </section>
 
-          <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
-            <div class="intro-video-frame">
-              <video id="intro-video" autoplay muted loop playsinline controls preload="auto">
+    <!-- SLIDE 02: INTRO VIDEO + MEME (교사 + AI = 개꿀쌉야르 교사) -->
+    <section class="slide" data-title="0. 교사 + AI = 개꿀쌉야르 교사" data-intro-slide="1">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title" style="text-align:center;font-size:42px;margin-bottom:14px;">교사 + AI = 개꿀쌉야르 교사</h2>
+      <div class="content" style="justify-content:center;align-items:center;">
+        <div style="display:flex;align-items:flex-start;justify-content:center;gap:42px;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+            <div class="intro-video-frame" style="width:520px;height:520px;">
+              <video id="intro-video" muted loop playsinline controls preload="auto">
                 <source src="intro_clip.mp4" type="video/mp4" />
               </video>
             </div>
-            <div style="display:flex;align-items:center;gap:10px;">
-              <button type="button" id="intro-mute-btn" class="video-btn" style="padding:7px 16px;font-size:14px;" onclick="toggleIntroMute()">🔊 소리 켜기</button>
-              <button type="button" class="video-btn secondary" style="padding:7px 14px;font-size:13.5px;color:var(--ink);background:#FFFFFF;border:1.2px solid var(--border);" onclick="restartIntroVideo()">↺ 처음부터</button>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <button type="button" id="intro-mute-btn" class="video-btn" style="padding:8px 18px;font-size:15px;" onclick="toggleIntroMute()">🔊 소리 켜기</button>
+              <button type="button" class="video-btn secondary" style="padding:8px 16px;font-size:14.5px;color:var(--ink);background:#FFFFFF;border:1.2px solid var(--border);" onclick="restartIntroVideo()">↺ 처음부터</button>
             </div>
+          </div>
+
+          <div class="intro-video-frame" style="width:440px;height:520px;background:#FFFFFF;">
+            <img src="{img_teacher_meme}" style="width:100%;height:100%;object-fit:cover;display:block;" alt="개꿀쌉야르인 상황" />
           </div>
         </div>
       </div>
@@ -1532,7 +1542,8 @@ def build_presentation() -> Path:
 
     function syncSlideVideos() {{
       if (introVid) {{
-        if (idx === 0) {{
+        const isIntro = slides[idx] && slides[idx].dataset.introSlide === "1";
+        if (isIntro) {{
           introVid.play().catch(() => {{}});
         }} else {{
           introVid.pause();
