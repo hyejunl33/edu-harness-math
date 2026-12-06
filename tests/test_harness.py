@@ -32,6 +32,10 @@ def test_harness_generates_passing_lesson_plan_pdf_and_3d_slides(tmp_path: Path)
     assert len(result.slide_deck.slides) == 7
     assert any(s.p5_widget and s.p5_widget.widget_type == "clock3d" for s in result.slide_deck.slides)
     assert "p5.min.js" in result.slides_html
+    for forbidden_slide_txt in ("예상 학생 반응", "교사 핵심 발문", "지도 유의점", "교육과정 성취기준", "RAG 근거"):
+        assert forbidden_slide_txt not in result.slides_html
+    for expected_slide_txt in ("&lt;배움주제&gt;", "배움순서", "활동 방법 1", "자기점검", "생각 나누기", "다음 차시 예고"):
+        assert expected_slide_txt in result.slides_html
     assert "배움 확인 계획" in result.lesson_plan_markdown
     assert "cover-page" in result.lesson_plan_html
     assert result.lesson_plan_html.count('class="a4-page') == 4
