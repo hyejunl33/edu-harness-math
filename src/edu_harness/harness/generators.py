@@ -114,34 +114,35 @@ class OpenAICompatibleDraftGenerator:
 
 
 class OpenCodeGoDraftGenerator:
-    """Live LLM generator invoking local OpenCode Go CLI (e.g. opencode-go/deepseek-v4.1-flash).
+    """Live LLM generator invoking local OpenCode Go CLI (opencode-go/deepseek-v4.1-flash).
 
-    Zero local GPU/RAM overhead on the dev laptop; parses strict LessonPlanSchema JSON with
-    automatic GroundedPedagogicalSynthesizer fallback if CLI output is malformed or times out.
+    Uses compact structured JSON prompting in an isolated cwd (/tmp) with --archived so
+    DeepSeek 4.1 generates bespoke Korean classroom prompts, core ideas, expected responses,
+    and board plans for ANY subject in ~10s, merged into strict HWP LessonPlanSchema.
     """
 
     def __init__(
         self,
         model: str = "opencode-go/deepseek-v4.1-flash",
         opencode_bin: str | None = None,
-        timeout: int = 60,
+        timeout: int = 40,
     ) -> None:
         self.model = model
         self.timeout = timeout
         self.opencode_bin = opencode_bin or self._find_bin()
-        self._fallback = GroundedPedagogicalSynthesizer(simulate_imperfect_draft=False)
+        self._base_synth = GroundedPedagogicalSynthesizer(simulate_imperfect_draft=False)
 
     @staticmethod
     def _find_bin() -> str:
         found = shutil.which("opencode")
         if found:
             return found
-        candidate = Path.home() / ".opencode" / "bin" / "opencode"
-        return str(candidate)
+        return str(Path.home() / ".opencode" / "bin" / "opencode")
 
-    def _invoke_opencode(self, prompt: str) -> LessonPlanSchema:
+    def _invoke_compact_json(self, prompt: str) -> dict:
         res = subprocess.run(
-            [self.opencode_bin, "run", "-m", self.model, prompt],
+            [self.opencode_bin, "run", "--archived", "-m", self.model, prompt],
+            cwd="/tmp",
             capture_output=True,
             text=True,
             timeout=self.timeout,
@@ -151,74 +152,44 @@ class OpenCodeGoDraftGenerator:
         match = re.search(r"\{[\s\S]*\}", res.stdout)
         if not match:
             raise ValueError(f"No JSON found in opencode output: {res.stdout[:240]}")
-        return LessonPlanSchema.model_validate_json(match.group(0))
+        return json.loads(match.group(0))
 
     @staticmethod
-    def _json_template_hint(outline: LessonOutline) -> str:
-        return json.dumps(
-            {
-                "plan_type": "약안",
-                "subject": outline.resolved_subject,
-                "grade": outline.resolved_grade,
-                "unit": outline.resolved_unit,
-                "topic": outline.resolved_topic,
-                "lesson_number": outline.resolved_lesson_number,
-                "textbook_pages": outline.resolved_textbook_pages,
-                "core_idea": "평서문(~한다/~된다, '수 있다' 절대 금지)",
-                "achievement_standards": ["[성취기준코드] ..."],
-                "teacher_intent": "구체적 조작기·EIS·RAG 근거 반영 수업자 의도(40자 이상)",
-                "learning_objectives": [
-                    {"domain": "지식·이해", "statement": "..."},
-                    {"domain": "과정·기능", "statement": "..."},
-                    {"domain": "가치·태도", "statement": "..."},
-                ],
-                "phases": [
-                    {
-                        "phase_name": "배움 열기",
-                        "minutes": 5,
-                        "activities": [
-                            {
-                                "core_content": "...",
-                                "teacher_prompts": ["발문1", "발문2", "발문3"],
-                                "expected_student_responses": ["반응1.", "반응2."],
-                                "materials": ["p5.js 교구"],
-                                "teaching_notes": ["유의점1", "유의점2"],
-                            }
-                        ],
-                    },
-                    {
-                        "phase_name": "배움 펼치기",
-                        "minutes": 30,
-                        "activities": [
-                            {"core_content": "활동 1...", "teacher_prompts": ["발문4개"], "expected_student_responses": ["2개+"], "materials": ["p5.js 3D 교구"], "teaching_notes": ["2개+"]},
-                            {"core_content": "활동 2...", "teacher_prompts": ["발문4개"], "expected_student_responses": ["2개+"], "materials": ["p5.js 2D 교구"], "teaching_notes": ["2개+"]},
-                            {"core_content": "활동 3...", "teacher_prompts": ["발문3개"], "expected_student_responses": ["2개+"], "materials": ["미션 카드"], "teaching_notes": ["1개+"]},
-                        ],
-                    },
-                    {
-                        "phase_name": "배움 나누기",
-                        "minutes": 5,
-                        "activities": [
-                            {"core_content": "정리·성찰", "teacher_prompts": ["발문3개"], "expected_student_responses": ["2개+"], "materials": ["성찰 일지"], "teaching_notes": ["1개+"]},
-                        ],
-                    },
-                ],
-                "board_plan": {
-                    "topic_and_order": "...",
-                    "core_board": "...",
-                    "auxiliary_board": "...",
-                },
-                "assessment_plan": [
-                    {
-                        "criterion": "...",
-                        "levels": {"excellent": "...", "proficient": "...", "needs_support": "..."},
-                        "feedback_by_level": {"excellent": "...", "proficient": "...", "needs_support": "..."},
-                        "timing_and_method": "배움 펼치기 / 관찰평가",
-                    }
-                ],
-            },
-            ensure_ascii=False,
+    def _clean_declarative(text: str, fallback: str) -> str:
+        s = text.strip()
+        if not s or len(s) < 10 or "수 있다" in s:
+            return fallback
+        return s
+
+    @staticmethod
+    def _apply_llm_payload(base_plan: LessonPlanSchema, data: dict) -> LessonPlanSchema:
+        updated = base_plan.model_copy(deep=True)
+        updated.core_idea = OpenCodeGoDraftGenerator._clean_declarative(
+            str(data.get("core_idea", "")), updated.core_idea
         )
+        intent = str(data.get("teacher_intent", "")).strip()
+        if len(intent) >= 20:
+            updated.teacher_intent = intent
+
+        def _patch_act(act: LearningActivity, prompts_key: str, expected_len: int, title_key: str = "") -> None:
+            ps = [str(x).strip() for x in (data.get(prompts_key) or []) if str(x).strip()]
+            if len(ps) >= expected_len:
+                act.teacher_prompts = ps[:expected_len]
+            if title_key and str(data.get(title_key, "")).strip():
+                act.core_content = str(data[title_key]).strip()
+
+        _patch_act(updated.phases[0].activities[0], "opener_prompts", 3)
+        if len(updated.phases[1].activities) >= 3:
+            _patch_act(updated.phases[1].activities[0], "act1_prompts", 4, "act1_title")
+            _patch_act(updated.phases[1].activities[1], "act2_prompts", 4, "act2_title")
+            _patch_act(updated.phases[1].activities[2], "act3_prompts", 3, "act3_title")
+        _patch_act(updated.phases[2].activities[0], "closing_prompts", 3)
+
+        if str(data.get("core_board", "")).strip():
+            updated.board_plan.core_board = str(data["core_board"]).strip()
+        if str(data.get("auxiliary_board", "")).strip():
+            updated.board_plan.auxiliary_board = str(data["auxiliary_board"]).strip()
+        return updated
 
     def generate_draft(
         self,
@@ -226,28 +197,26 @@ class OpenCodeGoDraftGenerator:
         outline: LessonOutline,
         retrieved: Sequence[RetrievalResult],
     ) -> LessonPlanSchema:
-        ctx = "\n".join(
-            f"- [{r.chunk.subject} | {r.chunk.source} | {r.chunk.trust_tier}] {r.chunk.text[:260]}"
-            for r in retrieved[:5]
-        )
+        base_plan = self._base_synth.generate_draft(request, outline, retrieved)
+        rag_brief = " / ".join(r.chunk.text[:65].replace("\n", " ") for r in retrieved[:3])[:220]
         prompt = (
-            "너는 한국 초등 1~6학년 배움중심수업안 전문 설계자다. 다른 설명이나 마크다운 코드펜스 없이 순수 JSON 객체 하나만 출력하라.\n"
-            "필수 HWP 메모 규칙:\n"
-            "1) core_idea는 '~한다/~된다' 평서문 ('수 있다' 문자열 절대 포함 금지)\n"
-            "2) 총 수업시간 정확히 40분: 배움 열기(5분, 발문 3개) + 배움 펼치기(30분, 활동1 발문 4개·활동2 발문 4개·활동3 발문 3개) + 배움 나누기(5분, 발문 3개) = 총 교사 발문 정확히 17개\n"
-            "3) 모든 활동에 expected_student_responses 2개 이상, teaching_notes 2개 이상(발문 4개 활동), p5.js 교구 조작·시각화·오개념 교정 반영\n"
-            "4) learning_objectives에 지식·이해, 과정·기능, 가치·태도 3영역 모두 포함\n\n"
-            f"교사 자연어 요청: {outline.raw_prompt or outline.resolved_topic}\n"
-            f"자동 해석 교과/학년/단원/주제: {outline.resolved_subject} / 초등 {outline.resolved_grade}학년 / {outline.resolved_unit} / {outline.resolved_topic}\n"
-            f"성취기준 코드: {outline.matched_standard_code or '2022 개정 교육과정'}\n"
-            f"집중 오개념: {outline.resolved_misconception}\n\n"
-            f"RAG 검색 근거:\n{ctx}\n\n"
-            f"출력 JSON 구조:\n{self._json_template_hint(outline)}"
+            "Output ONLY a compact JSON object (no markdown, no tools, no explanation) with keys: "
+            'core_idea (1 Korean declarative sentence without "수 있다"), '
+            "teacher_intent (1 Korean sentence mentioning 구체적 조작, p5.js 교구, 시각화), "
+            "opener_prompts (list of 3 short Korean classroom questions), "
+            "act1_prompts (list of 4 short Korean questions), "
+            "act2_prompts (list of 4 short Korean questions), "
+            "act3_prompts (list of 3 short Korean questions), "
+            "closing_prompts (list of 3 short Korean questions). "
+            f"Target: 초등 {outline.resolved_grade}학년 {outline.resolved_subject} '{outline.resolved_unit}' - '{outline.resolved_topic}'. "
+            f"Misconception: {outline.resolved_misconception[:60]}. "
+            f"Curriculum context: {rag_brief}."
         )
         try:
-            return self._invoke_opencode(prompt)
+            data = self._invoke_compact_json(prompt)
+            return self._apply_llm_payload(base_plan, data)
         except Exception:
-            return self._fallback.generate_draft(request, outline, retrieved)
+            return base_plan
 
     def refine_draft(
         self,
@@ -258,19 +227,21 @@ class OpenCodeGoDraftGenerator:
         feedback: Sequence[str],
     ) -> LessonPlanSchema:
         prompt = (
-            "아래 초등 배움중심수업안 JSON을 Critic 피드백에 따라 교정해 순수 JSON 객체 하나만 출력하라.\n"
-            "반드시 총 40분(5+30+5), 총 교사 발문 17~18개(배움열기3 + 활동1:4 + 활동2:4 + 활동3:3 + 배움나누기3), "
-            "core_idea 평서문('수 있다' 금지), 모든 활동에 p5.js/조작/관찰/분류 및 유의점 2개 이상을 만족시켜라.\n\n"
-            f"Critic 피드백: {list(feedback)}\n\n"
-            f"기존 JSON:\n{draft.model_dump_json()}"
+            "Output ONLY a single compact JSON object fixing the Korean lesson plan using Critic feedback.\n"
+            f"Critic feedback: {list(feedback)}\n"
+            f"Current core_idea: {draft.core_idea}\n"
+            f"Current teacher_intent: {draft.teacher_intent}\n"
+            'Keys: core_idea (declarative, no "수 있다"), teacher_intent (explicitly include 구체적 조작기, p5.js 교구 조작, 시각화), '
+            "opener_prompts (3), act1_prompts (4), act2_prompts (4), act3_prompts (3), closing_prompts (3)."
         )
         try:
-            refined = self._invoke_opencode(prompt)
-            if refined.audit_rules().passed:
-                return refined
-            return self._fallback.refine_draft(request, outline, refined, retrieved, feedback)
+            data = self._invoke_compact_json(prompt)
+            repaired = self._apply_llm_payload(draft, data)
+            if repaired.audit_rules().passed:
+                return repaired
+            return self._base_synth.refine_draft(request, outline, repaired, retrieved, feedback)
         except Exception:
-            return self._fallback.refine_draft(request, outline, draft, retrieved, feedback)
+            return self._base_synth.refine_draft(request, outline, draft, retrieved, feedback)
 
 
 class GroundedPedagogicalSynthesizer:

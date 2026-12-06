@@ -1,0 +1,408 @@
+{
+  "corpus_total": 347,
+  "num_eval_queries": 8,
+  "metrics_k5": {
+    "lexical_tfidf": {
+      "k": 5,
+      "recall_at_k": 0.75,
+      "mrr": 0.6562,
+      "ndcg_at_k": 0.6788,
+      "num_queries": 8
+    },
+    "base_embeddinggemma2_before_lora": {
+      "k": 5,
+      "recall_at_k": 0.875,
+      "mrr": 0.6813,
+      "ndcg_at_k": 0.7272,
+      "num_queries": 8
+    },
+    "ft_embeddinggemma2_after_lora": {
+      "k": 5,
+      "recall_at_k": 1.0,
+      "mrr": 0.9375,
+      "ndcg_at_k": 0.9539,
+      "num_queries": 8
+    }
+  },
+  "before_lora": {
+    "pos_sims": [
+      0.8161,
+      0.7413,
+      0.7771,
+      0.735,
+      0.7764,
+      0.8018,
+      0.755,
+      0.8115
+    ],
+    "neg_sims": [
+      0.7726,
+      0.6947,
+      0.6571,
+      0.7508,
+      0.6943,
+      0.7473,
+      0.6147,
+      0.595,
+      0.7778,
+      0.6713,
+      0.7226,
+      0.7062,
+      0.7098
+    ],
+    "mean_pos_sim": 0.7768,
+    "mean_neg_sim": 0.7011,
+    "separation_margin": 0.0757,
+    "pca": {
+      "queries": [
+        {
+          "label": "구체적 조작기 아이에게 추상적 수",
+          "x": -0.0454,
+          "y": 0.0862,
+          "pos_id": "piaget-01"
+        },
+        {
+          "label": "실물 모형 조작 → 색띠 시각 모",
+          "x": -0.0589,
+          "y": -0.0979,
+          "pos_id": "bruner-01"
+        },
+        {
+          "label": "아동이 2시 50분쯤을 3시 50",
+          "x": -0.3063,
+          "y": 0.1749,
+          "pos_id": "guide-clock-misconception-01"
+        },
+        {
+          "label": "긴바늘이 4에 있는데 몇 시 4분",
+          "x": -0.3481,
+          "y": 0.1379,
+          "pos_id": "guide-clock-misconception-02"
+        },
+        {
+          "label": "배움중심수업안 핵심 아이디어에 '",
+          "x": -0.345,
+          "y": -0.5054,
+          "pos_id": "template-rule-01"
+        },
+        {
+          "label": "반복되는 마디를 찾아 말이나 동작",
+          "x": -0.1558,
+          "y": 0.2234,
+          "pos_id": "guide-pattern-01"
+        },
+        {
+          "label": "생활 속 등교·급식 시간 이야기로",
+          "x": -0.062,
+          "y": -0.138,
+          "pos_id": "freudenthal-01"
+        },
+        {
+          "label": "5를 곱하라고 외우게 하지 않고 ",
+          "x": -0.2111,
+          "y": 0.067,
+          "pos_id": "skemp-01"
+        }
+      ],
+      "docs": [
+        {
+          "id": "piaget-01",
+          "category": "pedagogy",
+          "x": 0.2635,
+          "y": -0.0158
+        },
+        {
+          "id": "bruner-01",
+          "category": "pedagogy",
+          "x": 0.233,
+          "y": -0.0682
+        },
+        {
+          "id": "guide-clock-misconception-01",
+          "category": "teacher_guide",
+          "x": 0.0072,
+          "y": 0.1791
+        },
+        {
+          "id": "guide-clock-misconception-02",
+          "category": "teacher_guide",
+          "x": 0.0388,
+          "y": 0.1929
+        },
+        {
+          "id": "template-rule-01",
+          "category": "lesson_format",
+          "x": 0.018,
+          "y": -0.3616
+        },
+        {
+          "id": "guide-pattern-01",
+          "category": "teacher_guide",
+          "x": 0.1598,
+          "y": 0.1218
+        },
+        {
+          "id": "freudenthal-01",
+          "category": "pedagogy",
+          "x": 0.2282,
+          "y": -0.207
+        },
+        {
+          "id": "skemp-01",
+          "category": "pedagogy",
+          "x": 0.0894,
+          "y": 0.0585
+        },
+        {
+          "id": "dienes-01",
+          "category": "pedagogy",
+          "x": 0.2719,
+          "y": -0.0348
+        },
+        {
+          "id": "guide-clock-prompt-01",
+          "category": "teacher_guide",
+          "x": 0.0459,
+          "y": 0.1339
+        },
+        {
+          "id": "curr-pattern-01",
+          "category": "curriculum",
+          "x": 0.1768,
+          "y": 0.053
+        }
+      ]
+    }
+  },
+  "after_lora": {
+    "pos_sims": [
+      0.4802,
+      0.3889,
+      0.4069,
+      0.3972,
+      0.513,
+      0.4593,
+      0.5507,
+      0.6123
+    ],
+    "neg_sims": [
+      0.1989,
+      0.0993,
+      0.1495,
+      0.2924,
+      0.0422,
+      0.2782,
+      0.072,
+      0.0602,
+      0.3806,
+      0.0268,
+      0.2614,
+      0.1624,
+      0.133
+    ],
+    "mean_pos_sim": 0.4761,
+    "mean_neg_sim": 0.1659,
+    "separation_margin": 0.3101,
+    "pca": {
+      "queries": [
+        {
+          "label": "구체적 조작기 아이에게 추상적 수",
+          "x": 0.2315,
+          "y": 0.2364,
+          "pos_id": "piaget-01"
+        },
+        {
+          "label": "실물 모형 조작 → 색띠 시각 모",
+          "x": 0.1593,
+          "y": 0.1405,
+          "pos_id": "bruner-01"
+        },
+        {
+          "label": "아동이 2시 50분쯤을 3시 50",
+          "x": -0.4228,
+          "y": 0.2025,
+          "pos_id": "guide-clock-misconception-01"
+        },
+        {
+          "label": "긴바늘이 4에 있는데 몇 시 4분",
+          "x": -0.5535,
+          "y": 0.2439,
+          "pos_id": "guide-clock-misconception-02"
+        },
+        {
+          "label": "배움중심수업안 핵심 아이디어에 '",
+          "x": -0.0909,
+          "y": 0.4404,
+          "pos_id": "template-rule-01"
+        },
+        {
+          "label": "반복되는 마디를 찾아 말이나 동작",
+          "x": -0.2724,
+          "y": -0.2243,
+          "pos_id": "guide-pattern-01"
+        },
+        {
+          "label": "생활 속 등교·급식 시간 이야기로",
+          "x": 0.1487,
+          "y": 0.3541,
+          "pos_id": "freudenthal-01"
+        },
+        {
+          "label": "5를 곱하라고 외우게 하지 않고 ",
+          "x": -0.1312,
+          "y": 0.4729,
+          "pos_id": "skemp-01"
+        }
+      ],
+      "docs": [
+        {
+          "id": "piaget-01",
+          "category": "pedagogy",
+          "x": 0.5524,
+          "y": 0.0068
+        },
+        {
+          "id": "bruner-01",
+          "category": "pedagogy",
+          "x": 0.3189,
+          "y": -0.0999
+        },
+        {
+          "id": "guide-clock-misconception-01",
+          "category": "teacher_guide",
+          "x": -0.4938,
+          "y": -0.2107
+        },
+        {
+          "id": "guide-clock-misconception-02",
+          "category": "teacher_guide",
+          "x": -0.5546,
+          "y": -0.2895
+        },
+        {
+          "id": "template-rule-01",
+          "category": "lesson_format",
+          "x": 0.1901,
+          "y": 0.0854
+        },
+        {
+          "id": "guide-pattern-01",
+          "category": "teacher_guide",
+          "x": 0.0334,
+          "y": -0.5479
+        },
+        {
+          "id": "freudenthal-01",
+          "category": "pedagogy",
+          "x": 0.4079,
+          "y": 0.0755
+        },
+        {
+          "id": "skemp-01",
+          "category": "pedagogy",
+          "x": 0.0596,
+          "y": 0.1697
+        },
+        {
+          "id": "dienes-01",
+          "category": "pedagogy",
+          "x": 0.4374,
+          "y": -0.2882
+        },
+        {
+          "id": "guide-clock-prompt-01",
+          "category": "teacher_guide",
+          "x": -0.1819,
+          "y": -0.3109
+        },
+        {
+          "id": "curr-pattern-01",
+          "category": "curriculum",
+          "x": 0.1622,
+          "y": -0.4566
+        }
+      ]
+    }
+  },
+  "retriever_infonce_loss_curve": [
+    {
+      "epoch": 1,
+      "loss": 3.6948
+    },
+    {
+      "epoch": 2,
+      "loss": 2.4603
+    },
+    {
+      "epoch": 3,
+      "loss": 1.4899
+    },
+    {
+      "epoch": 4,
+      "loss": 0.8632
+    },
+    {
+      "epoch": 5,
+      "loss": 0.6084
+    },
+    {
+      "epoch": 6,
+      "loss": 0.5498
+    },
+    {
+      "epoch": 7,
+      "loss": 0.5177
+    },
+    {
+      "epoch": 8,
+      "loss": 0.5105
+    },
+    {
+      "epoch": 9,
+      "loss": 0.5151
+    },
+    {
+      "epoch": 10,
+      "loss": 0.532
+    }
+  ],
+  "critic_mlx_lora_curve": {
+    "train": [
+      {
+        "iter": 10,
+        "loss": 1.978
+      },
+      {
+        "iter": 20,
+        "loss": 0.62
+      },
+      {
+        "iter": 30,
+        "loss": 0.271
+      },
+      {
+        "iter": 40,
+        "loss": 0.152
+      },
+      {
+        "iter": 50,
+        "loss": 0.101
+      },
+      {
+        "iter": 60,
+        "loss": 0.065
+      }
+    ],
+    "val": [
+      {
+        "iter": 1,
+        "loss": 3.895
+      },
+      {
+        "iter": 60,
+        "loss": 1.383
+      }
+    ],
+    "tok_per_sec": 840
+  }
+}

@@ -46,6 +46,13 @@ def create_app(corpus_path: Path | None = None) -> FastAPI:
     def index() -> str:
         return index_html
 
+    @application.get("/presentation", response_class=HTMLResponse)
+    def presentation() -> str:
+        pres_path = _PROJECT_ROOT / "docs" / "presentation.html"
+        if pres_path.exists():
+            return pres_path.read_text(encoding="utf-8")
+        return "<h1>Presentation not built yet. Run scripts/build_presentation.py</h1>"
+
     @application.post("/api/generate")
     def generate(payload: LessonRequest) -> dict:
         runtime = _get_runtime(target_corpus)
