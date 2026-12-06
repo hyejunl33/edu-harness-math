@@ -921,14 +921,88 @@ def build_presentation() -> Path:
       </div>
     </section>
 
-    <!-- SLIDE 17: EXPERIMENT 3 (1/2) - CRITIC METRIC & LARGE LOSS CHART -->
-    <section class="slide" data-title="9. 실험 ③ (1/2) · Qwen3-4B Critic 메트릭 & Loss 차트">
+    <!-- SLIDE 19: EXPERIMENT 3 (1/3) - 4-AXIS METRIC SCORING CRITERIA & REAL EXAMPLES -->
+    <section class="slide" data-title="9. 실험 ③ (1/3) · Magi Critic 4축 채점 기준 & 구체 예시">
       <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
-      <h2 class="s-title">실험 ③ (1/2): Qwen3-4B MLX LoRA Critic 메트릭 &amp; 학습 곡선</h2>
-      <p class="s-sub">4축 루브릭 메트릭을 설계해 Apple M6 MLX LoRA로 학습하고, Train/Val Loss 수렴 및 3-Way 품질 향상을 실측했습니다.</p>
+      <h2 class="s-title">실험 ③ (1/3): Magi Critic 4축 메트릭 채점 기준 &amp; 실제 예시</h2>
+      <p class="s-sub">Qwen3-4B MLX LoRA 채점과 결정론적 규칙 감사(<code>audit_rules</code>)를 결합해 4개 축(각 1~5점)을 판정합니다.</p>
+      <div class="content">
+        <div class="grid-2" style="gap:16px;">
+          <div class="card indigo" style="padding:18px 20px;gap:10px;">
+            <span class="card-kicker indigo">S1 · 성취기준 정합성 (curriculum_alignment)</span>
+            <h3 style="font-size:20px;">2022 성취기준·단원 개념·오개념 반영 여부</h3>
+            <p style="font-size:15.5px;">국가 교육과정 성취기준과 단원 수준에 맞는지, 대표 오개념 교정 전략이 포함됐는지 채점합니다.</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;">
+              <div class="ex-box ok" style="padding:10px 12px;">
+                <div class="ex-head ok">5점 실례</div>
+                <div class="ex-txt" style="font-size:14.2px;"><code>[2수03-01]</code> 명시 + 2시 55분 시침 경계 오개념 기어 연동 교정 포함</div>
+              </div>
+              <div class="ex-box warn" style="padding:10px 12px;">
+                <div class="ex-head warn">1~2점 실례</div>
+                <div class="ex-txt" style="font-size:14.2px;">성취기준 누락 · 초2에 중등 수준 <code>30°×시+0.5°×분</code> 각도식/등차수열 도입</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card rose" style="padding:18px 20px;gap:10px;">
+            <span class="card-kicker">S2 · 학습자 발달적합성 (developmental_appropriateness)</span>
+            <h3 style="font-size:20px;">초등 구체적 조작기·실생활 탐구 적합도</h3>
+            <p style="font-size:15.5px;">추상 공식 암기·강의식이 아닌 실생활 맥락·직접 조작·짝 토의 중심으로 설계됐는지 채점합니다.</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;">
+              <div class="ex-box ok" style="padding:10px 12px;">
+                <div class="ex-head ok">5점 실례</div>
+                <div class="ex-txt" style="font-size:14.2px;">등교·급식 시간 맥락에서 모형시계 직접 조작 + 정례/비례 비교 활동</div>
+              </div>
+              <div class="ex-box warn" style="padding:10px 12px;">
+                <div class="ex-head warn">1점 실례</div>
+                <div class="ex-txt" style="font-size:14.2px;">교구 조작 없이 칠판에 <code>5×4=20</code> 공식 암기 후 문제지 20문제 풀이</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:18px 20px;gap:10px;">
+            <span class="card-kicker indigo">S3 · 표상 전개 구조 (eis_progression)</span>
+            <h3 style="font-size:20px;">작동적(E) → 영상적(I) → 상징적(S) 순차 연결</h3>
+            <p style="font-size:15.5px;">실물·교구 조작(E)과 시각 스캐폴딩(I)을 거쳐 기호·언어 정리(S)로 단계적 전환이 이뤄지는지 채점합니다.</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;">
+              <div class="ex-box ok" style="padding:10px 12px;">
+                <div class="ex-head ok">5점 실례</div>
+                <div class="ex-txt" style="font-size:14.2px;">모형시계 돌리기(E) → 5분 색띠 시각화(I) → 디지털 시각 표기 연결(S)</div>
+              </div>
+              <div class="ex-box warn" style="padding:10px 12px;">
+                <div class="ex-head warn">1점 실례</div>
+                <div class="ex-txt" style="font-size:14.2px;">구체물·그림 단계(E·I)를 모두 건너뛰고 추상 수식·기호 변환으로 직행</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card emerald" style="padding:18px 20px;gap:10px;">
+            <span class="card-kicker emerald">S4 · 수업 구성 완결성 (lesson_format_compliance)</span>
+            <h3 style="font-size:20px;">수업안 필수 구조 + 결정론적 감사(<code>audit_rules</code>)</h3>
+            <p style="font-size:15.5px;">총 40분·발문 17~18개·목표 3영역·핵심아이디어 평서문·판서 3등분·유의점·평가 3단계를 자동 검증합니다.</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;">
+              <div class="ex-box ok" style="padding:10px 12px;">
+                <div class="ex-head ok">5점 실례</div>
+                <div class="ex-txt" style="font-size:14.2px;">40분·발문 17개·3영역 목표·평서문·판서 3등분·유의점 1:1 매칭 완비</div>
+              </div>
+              <div class="ex-box warn" style="padding:10px 12px;">
+                <div class="ex-head warn">1~2점 강제 감점</div>
+                <div class="ex-txt" style="font-size:14.2px;">발문 4~5개 · ‘~수 있다’ 혼용 · 유의점/판서 누락 → <code>S4≤2, FAIL</code></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 20: EXPERIMENT 3 (2/3) - CRITIC METRIC & LARGE LOSS CHART -->
+    <section class="slide" data-title="9. 실험 ③ (2/3) · Qwen3-4B Critic 학습 곡선 & 품질 비교">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">실험 ③ (2/3): Qwen3-4B MLX LoRA Critic 학습 곡선 &amp; 3-Way 비교</h2>
+      <p class="s-sub">4축 루브릭 데이터로 Apple M6 MLX LoRA를 학습해 Train/Val Loss 수렴과 3-Way 품질 향상을 실측했습니다.</p>
       <div class="content" style="gap:12px;">
         <div class="formula-box" style="font-size:16px;padding:12px 20px;">
-          <div><span class="hl2">4-Axis Metric (1~5점)</span>: <span class="hl">S₁ 성취기준 정합성</span> · <span class="hl">S₂ 발달적합성</span> · <span class="hl">S₃ 표상 전개(EIS)</span> · <span class="hl">S₄ 수업 완결성</span>  |  <span class="hl3">PASS: 평균 ≥ 4.0</span></div>
+          <div><span class="hl2">4-Axis Metric (1~5점)</span>: <span class="hl">S₁ 성취기준 정합성</span> · <span class="hl">S₂ 발달적합성</span> · <span class="hl">S₃ 표상 전개(EIS)</span> · <span class="hl">S₄ 수업 완결성</span>  |  <span class="hl3">PASS: 평균 ≥ 4.0 &amp; 감사 통과</span></div>
         </div>
         <div class="fig-frame" style="flex:1;padding:10px;">
           <img src="{fig4}" alt="Qwen3-4B MLX LoRA Loss 수렴 및 3-Way 품질 비교" style="max-height:475px;" />
@@ -936,10 +1010,10 @@ def build_presentation() -> Path:
       </div>
     </section>
 
-    <!-- SLIDE 18: EXPERIMENT 3 (2/2) - LARGE ACTUAL CRITIC JSON EXAMPLES -->
-    <section class="slide" data-title="9. 실험 ③ (2/2) · Critic 실제 채점 JSON (FAIL → PASS)">
+    <!-- SLIDE 21: EXPERIMENT 3 (3/3) - LARGE ACTUAL CRITIC JSON EXAMPLES -->
+    <section class="slide" data-title="9. 실험 ③ (3/3) · Critic 실제 채점 JSON (FAIL → PASS)">
       <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
-      <h2 class="s-title">실험 ③ (2/2): Qwen3-4B Critic 실제 채점 예시 (FAIL → PASS)</h2>
+      <h2 class="s-title">실험 ③ (3/3): Qwen3-4B Critic 실제 채점 예시 (FAIL → PASS)</h2>
       <p class="s-sub">결함 초안을 1.75점으로 기각하고 구체적 교정 피드백을 생성해 최종 5.00 PASS로 끌어올린 실제 JSON 출력입니다.</p>
       <div class="content">
         <div class="grid-2">
