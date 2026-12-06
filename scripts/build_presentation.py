@@ -54,6 +54,7 @@ def build_presentation() -> Path:
     img_moral_p2 = _b64("textbook_moral_p2-2.jpg", ASSET_DIR)
     img_moral_guide = _b64("guide_moral_p1-1.jpg", ASSET_DIR)
     img_mathed_p1 = _b64("mathed_p1-001.png", ASSET_DIR)
+    img_aihub_table = _b64("aihub_71855_sample_table.jpg", ASSET_DIR)
 
     lora_metrics = json.loads((ROOT / "docs" / "lora_before_after_metrics.json").read_text(encoding="utf-8"))
     qual = lora_metrics.get("qualitative_examples", [])[:2]
@@ -564,30 +565,28 @@ def build_presentation() -> Path:
       <p class="s-sub">실제 코퍼스에 적재된 AI-Hub #71855 JSON 어노테이션과 교육부 국정 교과서·지도서 실물 추출 데이터입니다.</p>
       <div class="content">
         <div class="grid-2">
-          <!-- AI-Hub #71855 -->
+          <!-- AI-Hub #71855 (REAL OFFICIAL NIA DATASET SAMPLE & JSON) -->
           <div class="card rose" style="padding:18px 20px;justify-content:space-between;gap:10px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
               <div style="display:flex;align-items:center;gap:10px;">
                 <div style="background:#FFF;padding:5px 10px;border-radius:8px;border:1px solid #E2E8F0;display:flex;align-items:center;">
                   <img src="{logo_aihub}" style="height:28px;object-fit:contain;" alt="AI-Hub" />
                 </div>
-                <h3 style="font-size:20px;">AI-Hub #71855 실제 레코드</h3>
+                <h3 style="font-size:20px;">AI-Hub #71855 공식 실제 샘플</h3>
               </div>
-              <span class="mono-pill">aihub-71855-clock-01</span>
+              <span class="mono-pill">S1_초등_6_국어_IMG_009431</span>
             </div>
-            <div style="display:grid;grid-template-columns:220px 1fr;gap:12px;align-items:center;">
-              <img src="{img_slide_3d}" style="width:100%;height:145px;object-fit:cover;border-radius:10px;border:1px solid #CBD5E1;" alt="모형시계 교과 삽화/교구" />
-              <div class="ex-box" style="padding:10px 12px;font-size:14.2px;line-height:1.5;">
-                <strong>연결 삽화 캡션(image_caption):</strong><br/>
-                “아날로그 모형시계 그림에서 12와 1 사이가 5개의 작은 눈금으로 분할되어 있고, 긴바늘이 12→1 이동하며 5분을 표시하는 교과서 삽화”
-              </div>
+            <div style="background:#FFF;border:1px solid #E2E8F0;border-radius:10px;padding:8px;text-align:center;">
+              <img src="{img_aihub_table}" style="width:100%;height:175px;object-fit:contain;border-radius:6px;" alt="AI-Hub #71855 실제 원천 이미지(표)" />
+              <div style="font-size:12.5px;font-weight:800;color:var(--ink);margin-top:4px;">AI-Hub #71855 실제 원천 이미지 · 초등 6학년 국어 「1. 비유하는 표현」 (class: 이미지(표))</div>
             </div>
-            <div class="ex-box dark" style="padding:12px 15px;font-size:13.6px;line-height:1.55;">
+            <div class="ex-box dark" style="padding:12px 15px;font-size:13.3px;line-height:1.52;">
               {{<br/>
-              &nbsp;&nbsp;"subject": "수학", "grade": "2", "unit": "시계 보기와 규칙 찾기",<br/>
-              &nbsp;&nbsp;"achievement_standard": "<span style="color:#FF7EB6;">[2수03-01] 시계를 보고 몇 시 몇 분까지 읽기</span>",<br/>
-              &nbsp;&nbsp;"text_content": "긴바늘 큰 눈금 1칸 = 작은 눈금 5칸(5분)...",<br/>
-              &nbsp;&nbsp;"qa_pairs": [{{"Q": "<span style="color:#58C4DD;">긴바늘 12→4 몇 분?</span>", "A": "<span style="color:#83C167;">5씩 뛰어 세어 20분</span>"}}]<br/>
+              &nbsp;&nbsp;"raw_data_info": {{"school": "초등학교", "grade": "6학년", "subject": "국어"}},<br/>
+              &nbsp;&nbsp;"source_data_info": {{"2022_achievement_standard": ["<span style="color:#FF7EB6;">[6국05-02] 비유적 표현의 효과에 유의하여 작품을 감상한다.</span>"]}},<br/>
+              &nbsp;&nbsp;"learning_data_info": {{"class_name": "이미지(표)", "bounding_box": [[18.95, 46.98, 932.95, 378.98]],<br/>
+              &nbsp;&nbsp;&nbsp;&nbsp;"text_qa": "<span style="color:#58C4DD;">비유하는 표현 능력을 기르는 단계는 어떻게 되나요?</span>",<br/>
+              &nbsp;&nbsp;&nbsp;&nbsp;"text_an": "<span style="color:#83C167;">우선 비유 표현을 살펴보고 직접 생각·표현한 뒤 낭송회로 실천합니다.</span>"}}<br/>
               }}
             </div>
           </div>
@@ -760,34 +759,34 @@ def build_presentation() -> Path:
       </div>
     </section>
 
-    <!-- SLIDE 11: FEATURE ENGINEERING (1/2) - MULTIMODAL FLATTENING EXAMPLE -->
+    <!-- SLIDE 11: FEATURE ENGINEERING (1/2) - MULTIMODAL FLATTENING EXAMPLE (REAL AI-HUB #71855) -->
     <section class="slide" data-title="6. Feature Engineering (1/2) · 멀티모달 필드 병합 실례">
       <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
       <h2 class="s-title">Feature Engineering (1/2): AI-Hub #71855 멀티모달 필드 병합</h2>
-      <p class="s-sub">실제 AI-Hub #71855 레코드의 성취기준·본문·이미지 캡션·QA가 하나의 검색 청크로 병합되는 과정입니다.</p>
-      <div class="content" style="gap:16px;">
-        <div class="card rose" style="padding:20px 24px;">
-          <div style="display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:center;">
-            <div class="img-showcase" style="padding:10px;">
-              <img src="{img_slide_3d}" style="width:100%;height:210px;object-fit:cover;border-radius:10px;border:1px solid #CBD5E1;" alt="모형시계 교과 삽화/교구 예시" />
-              <div class="img-cap">교과 삽화/교구 (시계 눈금 시각화)</div>
+      <p class="s-sub">실제 AI-Hub #71855 공식 레코드(<code>S1_초등_6_국어_IMG_009431</code>)의 원천 이미지·HTML 표·성취기준·QA를 단일 검색 청크로 병합합니다.</p>
+      <div class="content" style="gap:14px;">
+        <div class="card rose" style="padding:18px 22px;">
+          <div style="display:grid;grid-template-columns:430px 1fr;gap:20px;align-items:center;">
+            <div class="img-showcase" style="padding:10px;background:#FFF;">
+              <img src="{img_aihub_table}" style="width:100%;height:195px;object-fit:contain;border-radius:8px;border:1px solid #E2E8F0;" alt="AI-Hub #71855 실제 원천 표 이미지" />
+              <div class="img-cap">AI-Hub #71855 실제 원천 이미지 (bbox: 18.95, 46.98, 932.95, 378.98)</div>
             </div>
-            <div style="display:flex;flex-direction:column;gap:10px;font-size:17.5px;line-height:1.55;">
-              <div><strong style="color:var(--rose-deep);">① 성취기준:</strong> <code>[2수03-01]</code> 시계를 보고 몇 시 몇 분인지 읽을 수 있다.</div>
-              <div><strong style="color:var(--rose-deep);">② 교과 본문:</strong> 긴바늘이 큰 눈금 1칸 이동하면 작은 눈금 5칸(5분)이 지난다.</div>
-              <div><strong style="color:var(--rose-deep);">③ 이미지 캡션:</strong> <em>“12와 1 사이가 5개의 작은 눈금으로 분할된 아날로그 모형시계 삽화”</em></div>
-              <div><strong style="color:var(--rose-deep);">④ QA 쌍:</strong> Q. 긴바늘이 12에서 4까지 움직이면 몇 분? → A. 5씩 뛰어 세어 20분</div>
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:17px;line-height:1.54;">
+              <div><strong style="color:var(--rose-deep);">① 2022 성취기준:</strong> <code>[6국05-02]</code> 비유적 표현의 효과에 유의하여 작품을 감상한다.</div>
+              <div><strong style="color:var(--rose-deep);">② 클래스·위치:</strong> <code>class_name: "이미지(표)"</code> + Bounding Box 좌표 메타데이터</div>
+              <div><strong style="color:var(--rose-deep);">③ HTML 표 정제(<code>text_description</code>):</strong> <code>&lt;table&gt;</code> 태그 제거 → 단원·차시 학습목표(1~9차시) 추출</div>
+              <div><strong style="color:var(--rose-deep);">④ QA 쌍(<code>text_qa / text_an</code>):</strong> Q. 비유 표현 능력을 기르는 단계는? → A. 살펴보기→직접 표현→낭송회 실천</div>
             </div>
           </div>
         </div>
 
-        <div style="text-align:center;font-family:var(--font-mono);font-size:18px;font-weight:800;color:var(--rose-deep);">
-          ▼ Multimodal Flattening + Metadata Prefix Injection (343 chars 단일 청크) ▼
+        <div style="text-align:center;font-family:var(--font-mono);font-size:17.5px;font-weight:800;color:var(--rose-deep);">
+          ▼ HTML Tag Stripping + Multimodal Flattening + Metadata Prefix (aihub_71855.py) ▼
         </div>
 
-        <div class="ex-box dark" style="padding:20px 24px;font-size:16px;line-height:1.68;">
-          <div style="color:#FF7EB6;font-weight:700;margin-bottom:6px;">[수학 | AI-Hub 71855 | 시계 보기와 규칙 찾기 | 2학년 | 구체적 조작기 | Enactive-Iconic]</div>
-          <div>[2수03-01] 모형시계의 긴바늘이 큰 눈금 1칸 움직일 때 5분이 지나간다. 아날로그 모형시계 그림에서 12와 1 사이가 5개의 작은 눈금으로 분할되어 있으며, 숫자 1은 5분, 숫자 4는 20분을 나타낸다. Q: 긴바늘이 12→4 움직이면 몇 분? A: 20분</div>
+        <div class="ex-box dark" style="padding:18px 22px;font-size:15.5px;line-height:1.65;">
+          <div style="color:#FF7EB6;font-weight:700;margin-bottom:5px;">[국어 | AI-Hub 71855 | 1. 비유하는 표현 | 6학년 | 구체적 조작기 | Enactive-Iconic]</div>
+          <div>[6국05-02] 비유적 표현의 효과에 유의하여 작품을 감상한다. [이미지(표)] 1. 비유하는 표현 · 1~2차시 준비학습 → 3~6차시 기본학습(시 읽기·쓰기) → 7~9차시 시 낭송회 실천학습. Q: 비유하는 표현 능력을 기르는 단계는? A: 비유 표현 살펴보기 → 직접 표현 → 낭송회 실천.</div>
         </div>
       </div>
     </section>
