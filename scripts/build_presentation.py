@@ -1,8 +1,8 @@
 """Build self-contained 16:9 HTML presentation for EVA-Magi Multi Agent Orchestration System.
 
-Every slide pairs concise engineering explanations with concrete real examples and embedded
-images (real HWP pages, Processing 3D/2D slides, primary textbook pages, AI-Hub #71855
-multimodal records, 3Blue1Brown pure-black logo neural network, and Apple M6 charts).
+High-legibility 21-slide edition: large typography (17px-24px body/cards, 36px-40px headings),
+full-bleed high-visibility charts (490px-550px height), large real-artifact screenshots
+(HWP pages, Processing 3D/2D slides, primary textbooks), and Manim/KGW paper-style SVG architecture.
 """
 
 from __future__ import annotations
@@ -10,6 +10,7 @@ from __future__ import annotations
 import base64
 import html
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,22 +63,889 @@ def build_presentation() -> Path:
         b_rk = f"Rank #{ex['before_rank']}" if ex["before_rank"] else "Top-3 밖"
         a_rk = f"Rank #{ex['after_rank']}" if ex["after_rank"] else "Top-3 밖"
         qual_cards_html += f"""
-          <div class="card" style="padding:12px 14px;gap:7px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <span style="font-size:12.2px;font-weight:800;color:#1A1D24;">예시 {i + 1} · “{esc(ex['query'])}”</span>
-              <span class="mono-pill">{b_rk} → {a_rk}</span>
+          <div class="card" style="padding:20px 24px;gap:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;">
+              <span style="font-size:20px;font-weight:850;color:#1A1D24;">질의 예시 {i + 1} · “{esc(ex['query'])}”</span>
+              <span class="mono-pill" style="font-size:15px;padding:5px 14px;">정답 순위: {b_rk} → {a_rk}</span>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <div class="ex-box warn">
-                <div class="ex-head warn">LoRA 전 Top-1 (오검색 · {b0['id']})</div>
-                <div class="ex-txt">{esc(b0['snippet'])}…</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+              <div class="ex-box warn" style="padding:14px 18px;">
+                <div class="ex-head warn" style="font-size:15px;margin-bottom:6px;">LoRA 전 Top-1 (오검색 · {b0['id']})</div>
+                <div class="ex-txt" style="font-size:16px;line-height:1.55;">{esc(b0['snippet'])}…</div>
               </div>
-              <div class="ex-box ok">
-                <div class="ex-head ok">LoRA 후 Top-1 (정답 적중 · {a0['id']})</div>
-                <div class="ex-txt">{esc(a0['snippet'])}…</div>
+              <div class="ex-box ok" style="padding:14px 18px;">
+                <div class="ex-head ok" style="font-size:15px;margin-bottom:6px;">LoRA 후 Top-1 (정답 적중 · {a0['id']})</div>
+                <div class="ex-txt" style="font-size:16px;line-height:1.55;">{esc(a0['snippet'])}…</div>
               </div>
             </div>
           </div>"""
+
+    slides_html = f"""
+    <!-- SLIDE 01: CLEAN HERO COVER -->
+    <section class="slide active" data-title="표지 · EVA-Magi Multi Agent Orchestration System">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <div class="content" style="justify-content:center;padding:0 16px;">
+        <h1 class="hero-title">EVA-Magi<br/>Multi Agent Orchestration System</h1>
+        <p style="font-size:24px;color:var(--ink-2);line-height:1.62;max-width:1240px;font-weight:500;">
+          <strong>AI-Hub · 2022 개정 교육과정 · 교육론 원전 데이터셋</strong>을 직접 구축해 RAG로 검색하고,<br/>
+          신뢰할 수 있는 정량 메트릭 평가·교정 루프를 거쳐 <strong>수업안(HWP)과 인터랙티브 수업발표자료</strong>를 자동 생성하는 멀티 에이전트 시스템
+        </p>
+        <div class="hero-flow">
+          <div class="flow-node">AI-Hub · 교육과정 · 교육론 데이터셋</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">Fine-Tuned RAG 검색</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node accent">신뢰 메트릭 평가 · 교정 (Magi)</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">수업안(HWP) &amp; 수업발표자료 생성</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 02: MOTIVATION (1/2) -->
+    <section class="slide" data-title="1. 작품 제작 동기 (1/2) · 근거 및 교육론 부재">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">작품 제작 동기 (1/2): 제로샷 LLM 수업안의 내용적 한계</h2>
+      <p class="s-sub">단순 프롬프트로 수업안을 생성할 때 반복되는 근거 부재와 발달단계 미반영 문제입니다.</p>
+      <div class="content">
+        <div class="grid-2">
+          <div class="card rose" style="justify-content:space-between;">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <span class="card-kicker">문제 1 · 근거 Context 부재</span>
+              <h3>교육과정·지도서 기반 결여</h3>
+              <ul>
+                <li>제로샷 LLM은 2022 개정 성취기준과 단원별 지도 중점, 대표 오개념에 대한 검증된 컨텍스트 없이 일반 지식에 의존합니다.</li>
+                <li>실제 교과서 흐름과 어긋나거나 환각이 섞인 활동이 그대로 출력됩니다.</li>
+              </ul>
+            </div>
+            <div class="ex-box warn" style="padding:16px 18px;">
+              <div class="ex-head warn">구체 대비 예시</div>
+              <div class="ex-txt" style="line-height:1.6;">
+                <strong>일반 LLM:</strong> 출처 없는 임의 목표·추상적 설명 나열<br/>
+                <strong>EVA-Magi RAG:</strong> <code>[4과05-01]</code> 성취기준 + <code>AI-Hub #71855</code> 변인 통제 실험 근거 직접 인용
+              </div>
+            </div>
+          </div>
+
+          <div class="card indigo" style="justify-content:space-between;">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <span class="card-kicker indigo">문제 2 · 학습자 발달단계 미반영</span>
+              <h3>교육론 기반 설계·시각 자료 부재</h3>
+              <ul>
+                <li>초등 학습자의 인지 발달 특성과 구체적 조작·시각화 단계를 무시하고 추상 설명 위주로 구성합니다.</li>
+                <li>수업안 흐름과 연동되는 인터랙티브 수업발표자료가 함께 제공되지 않습니다.</li>
+              </ul>
+            </div>
+            <div class="img-showcase">
+              <img src="{img_slide_3d}" style="width:100%;height:230px;object-fit:cover;border-radius:10px;border:1px solid #CBD5E1;" alt="수업발표자료 해결 예시" />
+              <div class="img-cap">해결 예시: 발문·예상 반응과 1:1 연동되는 인터랙티브 수업발표자료 동시 생성</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 03: MOTIVATION (2/2) - LARGE REAL HWP PREVIEWS -->
+    <section class="slide" data-title="1. 작품 제작 동기 (2/2) · HOP 기반 HWP 양식 정밀 작성">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">작품 제작 동기 (2/2): 현장 수업안 양식 정밀 작성 (HOP 연동)</h2>
+      <p class="s-sub">글꼴·글자 크기·표 양식을 정확히 지키는 HOP 오픈소스 기반 HWP 자동 생성 구조와 실제 출력물입니다.</p>
+      <div class="content">
+        <div class="grid-12" style="grid-template-columns:0.86fr 1.14fr;">
+          <div class="card emerald" style="justify-content:space-between;">
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <span class="card-kicker emerald">문제 3 · 현장 문서 규격 정밀 작성</span>
+              <h3>글꼴·글자 크기·수업안 양식 정합</h3>
+              <ul>
+                <li>현장 수업안은 지정된 <strong>글꼴(명조 계열), 글자 크기, 표 테두리(실선/점선), 항목 구성</strong>을 정확히 지켜 HWP 문서로 작성해야 합니다.</li>
+                <li>일반 LLM의 마크다운 출력은 한글(HWP)에 옮길 때 표와 서식이 무너져 교사가 전면 재편집해야 합니다.</li>
+                <li><strong>HOP 오픈소스 프로그램</strong>을 에이전트에 연동해 양식 깨짐 없이 HWP 파일을 규격대로 자동 작성합니다.</li>
+              </ul>
+            </div>
+            <div class="ex-box ok" style="padding:16px 18px;">
+              <div class="ex-head ok">실제 자동 작성 항목</div>
+              <div class="ex-txt">표지(단원·일시·장소·대상·지도교사) + 본문(과정·시간·중심내용·교사 발문·학생 반응·자료 및 유의점 <code>※</code>)</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap:16px;">
+            <div class="img-showcase" style="background:#FFFFFF;justify-content:space-between;">
+              <img src="{img_hwp_cover}" style="width:100%;height:460px;object-fit:contain;border-radius:8px;border:1px solid #E2E8F0;background:#FFF;" alt="실제 HWP 표지 출력" />
+              <div class="img-cap">실제 생성 HWP 표지 (양식·글꼴 정합)</div>
+            </div>
+            <div class="img-showcase" style="background:#FFFFFF;justify-content:space-between;">
+              <img src="{img_hwp_body}" style="width:100%;height:460px;object-fit:contain;border-radius:8px;border:1px solid #E2E8F0;background:#FFF;" alt="실제 HWP 본문 출력" />
+              <div class="img-cap">실제 생성 HWP 본문 (과정·발문·유의점 표)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 04: PURPOSE (1/2) -->
+    <section class="slide" data-title="2. 제작 목적 (1/2) · 교육과정 결합 & 발표자료 생성">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">제작 목적 및 핵심 내용 (1/2): 근거 결합 수업안 &amp; 발표자료</h2>
+      <p class="s-sub">자연어 한 문장으로 교육과정·교육론 기반 수업안과 교실용 수업발표자료를 동시에 생성합니다.</p>
+      <div class="content">
+        <div class="grid-2">
+          <div class="card indigo" style="justify-content:space-between;">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <span class="card-kicker indigo">목적 1 · 자연어 기반 교육과정·교육론 결합</span>
+              <h3>신뢰할 수 있는 근거 중심 수업 설계</h3>
+              <p>교사가 자연어로 수업을 요청하면 관련 <strong>2022 개정 교육과정 내용·성취기준(Criteria)</strong>과 해당 수업에 적합한 <strong>교육철학·수업론 원리</strong>를 자동 결합해 수업안을 작성합니다.</p>
+            </div>
+            <div class="ex-box" style="padding:18px 20px;">
+              <div class="ex-head indigo">실제 자연어 입력 → 자동 매칭 예시</div>
+              <div class="ex-txt" style="line-height:1.68;">
+                <strong>입력:</strong> “초3 도덕 생명이 소중한 까닭 탐구 수업안 만들어줘”<br/>
+                <strong>자동 결합 원천:</strong> 국정 도덕3 교과서·지도서 + <code>[4도01-01]</code> 성취기준 + 공감·역할극·성찰 수업론 원리
+              </div>
+            </div>
+          </div>
+
+          <div class="card rose" style="justify-content:space-between;">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <span class="card-kicker">목적 2 · 수업안 연계 수업발표자료 자동 생성</span>
+              <h3>학습 흐름과 정합된 인터랙티브 발표자료</h3>
+              <p>수업안의 도입–전개–정리 흐름과 교사 발문을 그대로 반영해 교실에서 즉시 활용할 수 있는 인터랙티브 수업발표자료를 자동 구성합니다.</p>
+            </div>
+            <div class="grid-2" style="gap:12px;">
+              <div class="img-showcase" style="padding:8px;">
+                <img src="{img_slide_cover}" style="width:100%;height:200px;object-fit:cover;border-radius:8px;border:1px solid #E2E8F0;" alt="수업발표자료 표지" />
+                <div class="img-cap">자동 생성 발표자료 표지</div>
+              </div>
+              <div class="img-showcase" style="padding:8px;">
+                <img src="{img_slide_3d}" style="width:100%;height:200px;object-fit:cover;border-radius:8px;border:1px solid #E2E8F0;" alt="수업발표자료 활동" />
+                <div class="img-cap">자동 생성 활동 화면</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 05: PURPOSE (2/2) -->
+    <section class="slide" data-title="2. 제작 목적 (2/2) · 메트릭 하네싱 & 분산 파이프라인">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">제작 목적 및 핵심 내용 (2/2): 정량 하네싱 &amp; 분산 파이프라인</h2>
+      <p class="s-sub">단발성 LLM 출력을 배제하고, 로컬 ML 평가·교정 루프를 통과한 산출물만 최종 발행합니다.</p>
+      <div class="content">
+        <div class="grid-2">
+          <div class="card emerald" style="justify-content:space-between;">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <span class="card-kicker emerald">목적 3 · 하네싱 및 정량 메트릭 기반 출력</span>
+              <h3>평가·교정 루프를 통과한 산출물 보장</h3>
+              <p>단발성 생성이 아닌 Critic 모델의 4축 정량 평가와 자동 교정 하네싱을 통과한 수업안(HOP HWP)과 발표자료만 최종 출력합니다.</p>
+            </div>
+            <div class="ex-box ok" style="padding:18px 20px;">
+              <div class="ex-head ok">실제 하네스 자동 교정 흐름</div>
+              <div class="ex-txt" style="line-height:1.7;">
+                ① 초안 채점: <code>2.5 / 5.0</code> (발문 부족 · 조작 활동 누락 → FAIL)<br/>
+                ② 피드백 주입: Critic 교정 지시를 Generator에 재전달<br/>
+                ③ 교정본 채점: <strong><code>5.0 / 5.0 PASS</code></strong> → HOP HWP &amp; 발표자료 최종 출력
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="justify-content:space-between;">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <span class="card-kicker">목적 4 · 로컬 분산 멀티 에이전트 파이프라인</span>
+              <h3>Apple M6 로컬 ML + OpenCode Go 오케스트레이션</h3>
+              <p><strong>Mac mini M6 (32GB)</strong>가 Fine-Tuned 검색기·평가기를 전담 서빙하고, 개발 호스트는 <strong>OpenCode Go DeepSeek 4.1</strong>로 생성·오케스트레이션만 수행합니다.</p>
+            </div>
+            <div class="ex-box dark" style="padding:18px 20px;font-size:15.5px;line-height:1.75;">
+              <div><span style="color:#58C4DD;">[Mac M6 :8095]</span> /v1/embeddings → EmbeddingGemma-2 LoRA</div>
+              <div><span style="color:#83C167;">[OpenCode Go] </span> deepseek-v4.1-flash → Draft / Refine JSON</div>
+              <div><span style="color:#FF7EB6;">[Mac M6 :8095]</span> /v1/critic/score → Qwen3-4B MLX LoRA</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 06: MANIM / KGW ARCHITECTURE (MAXIMIZED CANVAS & LARGER FONTS) -->
+    <section class="slide" data-title="3. 시스템 전체 아키텍처 (Manim 블록·벡터 다이어그램)" style="padding:24px 36px 56px 36px;">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title" style="font-size:32px;margin-bottom:4px;">EVA-Magi 멀티 에이전트 데이터 · ML · LLM 아키텍처</h2>
+      <p class="s-sub" style="font-size:16.5px;margin-bottom:10px;">자연어 입력과 원천 데이터셋이 교과 게이트·병렬 하이브리드 RAG·DeepSeek 4.1·Qwen3-4B 4축 평가·교정을 거쳐 최종 출력되는 구조</p>
+      <div class="content" style="gap:0;">
+        <div class="stage-3b1b">
+          <div class="manim-wrap">
+            <svg id="arch-svg" viewBox="0 0 1324 510" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0 1 L10 5 L0 9 z" fill="#CBD5E1"/>
+                </marker>
+                <marker id="arr-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0 1 L10 5 L0 9 z" fill="#D99B58"/>
+                </marker>
+                <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0 1 L10 5 L0 9 z" fill="#6DA35C"/>
+                </marker>
+                <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0 1 L10 5 L0 9 z" fill="#D15B4E"/>
+                </marker>
+                <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0 1 L10 5 L0 9 z" fill="#58B8D0"/>
+                </marker>
+              </defs>
+
+              <text x="662" y="28" fill="#F8FAFC" font-size="20" font-weight="800" text-anchor="middle" font-family="Pretendard, sans-serif">EVA-Magi Multi Agent Orchestration Pipeline</text>
+
+              <!-- ── GROUP 1: INPUTS + SUBJECT GATE + HYBRID RETRIEVAL ── -->
+              <g class="m-group" data-group="rag">
+                <!-- 1A) Natural Language Query -->
+                <rect x="16" y="48" width="218" height="102" class="m-box"/>
+                <text x="125" y="74" class="m-title" style="font-size:15.5px;">자연어 수업 요청 (입력)</text>
+                <rect x="26" y="88" width="46" height="28" rx="5" fill="#4C9BB0" class="m-tile"/>
+                <text x="49" y="107" fill="#FFFFFF" font-size="13" font-weight="800" text-anchor="middle" font-family="Pretendard,sans-serif">초3</text>
+                <rect x="77" y="88" width="46" height="28" rx="5" fill="#D99B58" class="m-tile"/>
+                <text x="100" y="107" fill="#FFFFFF" font-size="13" font-weight="800" text-anchor="middle" font-family="Pretendard,sans-serif">도덕</text>
+                <rect x="128" y="88" width="46" height="28" rx="5" fill="#6DA35C" class="m-tile"/>
+                <text x="151" y="107" fill="#FFFFFF" font-size="13" font-weight="800" text-anchor="middle" font-family="Pretendard,sans-serif">생명</text>
+                <rect x="179" y="88" width="46" height="28" rx="5" fill="#8C6A9E" class="m-tile"/>
+                <text x="202" y="107" fill="#FFFFFF" font-size="12.5" font-weight="800" text-anchor="middle" font-family="Pretendard,sans-serif">수업</text>
+                <text x="125" y="139" class="m-sub" style="font-size:12.5px;">자유 자연어 문장 입력</text>
+
+                <!-- 1B) Trusted Corpus Box -->
+                <rect x="16" y="190" width="218" height="196" class="m-box orange"/>
+                <rect x="26" y="200" width="198" height="50" rx="8" fill="#FFFFFF"/>
+                <image href="{logo_aihub}" x="32" y="204" width="122" height="42" preserveAspectRatio="xMidYMid meet"/>
+                <image href="{logo_hf}" x="172" y="204" width="44" height="42" preserveAspectRatio="xMidYMid meet"/>
+                <rect x="26" y="258" width="198" height="46" rx="8" fill="#FFFFFF"/>
+                <image href="{logo_moe}" x="34" y="262" width="182" height="38" preserveAspectRatio="xMidYMid meet"/>
+                <text x="125" y="332" class="m-title" style="font-size:15.5px;">신뢰 원천 데이터셋</text>
+                <text x="125" y="354" class="m-sub" style="font-size:12.5px;">전처리·청킹 완료 (261청크)</text>
+                <text x="125" y="374" class="m-sub" style="fill:#D99B58;font-size:12.5px;">[과목|단원|출처] 태깅</text>
+
+                <!-- Arrows to Subject Gate -->
+                <path id="p-q-gate" d="M 234 99 L 252 99 L 252 204 L 268 204" class="m-edge" marker-end="url(#arr-w)"/>
+                <path id="p-db-gate" d="M 234 288 L 252 288 L 252 250 L 268 250" class="m-edge orange" marker-end="url(#arr-o)"/>
+
+                <!-- 1C) Subject Gate -->
+                <rect x="274" y="148" width="156" height="168" class="m-box orange"/>
+                <text x="352" y="176" class="m-title" style="font-size:16px;">교과 게이트</text>
+                <text x="352" y="196" class="m-sub" style="font-size:12px;">질의 과목 자동 추출</text>
+                <rect x="284" y="208" width="136" height="25" rx="4" fill="#1B3A24" stroke="#6DA35C" stroke-width="1.2"/>
+                <text x="352" y="225" fill="#86EFAC" font-size="13" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">해당 과목 (도덕) ✓</text>
+                <rect x="284" y="238" width="136" height="25" rx="4" fill="#1B3A24" stroke="#6DA35C" stroke-width="1.2"/>
+                <text x="352" y="255" fill="#86EFAC" font-size="13" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">공통 교육론 ✓</text>
+                <rect x="284" y="268" width="136" height="25" rx="4" fill="#3B1A1A" stroke="#D15B4E" stroke-width="1.2"/>
+                <text x="352" y="285" fill="#FCA5A5" font-size="13" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">타 교과 제외 ✕</text>
+                <text x="352" y="309" class="m-sub" style="fill:#D99B58;font-size:12px;">후보 풀 1차 필터링</text>
+
+                <!-- Subject Gate -> Parallel Dense + Lexical -->
+                <path id="p-gate-dense" d="M 430 204 L 448 204 L 448 122 L 464 122" class="m-edge cyan" marker-end="url(#arr-b)"/>
+                <path id="p-gate-lex" d="M 430 256 L 448 256 L 448 320 L 464 320" class="m-edge orange" marker-end="url(#arr-o)"/>
+
+                <!-- 1D-Top) EmbeddingGemma-2 LoRA -->
+                <rect x="470" y="46" width="222" height="156" class="m-box cyan"/>
+                <rect x="480" y="56" width="202" height="58" rx="8" fill="#FFFFFF"/>
+                <image href="{logo_google}" x="488" y="66" width="38" height="38" preserveAspectRatio="xMidYMid meet"/>
+                <image href="{logo_deepmind}" x="530" y="66" width="38" height="38" preserveAspectRatio="xMidYMid meet"/>
+                <image href="{logo_gemma}" x="572" y="66" width="38" height="38" preserveAspectRatio="xMidYMid meet"/>
+                <text x="646" y="83" fill="#0F172A" font-size="12.5" font-weight="900" text-anchor="middle" font-family="Pretendard,sans-serif">Google</text>
+                <text x="646" y="100" fill="#3730A3" font-size="12.5" font-weight="900" text-anchor="middle" font-family="Pretendard,sans-serif">Brain</text>
+                <text x="581" y="142" class="m-title" style="font-size:16.5px;">EmbeddingGemma-2</text>
+                <text x="581" y="164" class="m-sub" style="font-size:12.5px;">MPS LoRA (768d 의미 검색)</text>
+                <text x="581" y="186" class="m-sub" style="fill:#58B8D0;font-size:12.5px;font-weight:700;">Recall@5 1.000 · 마진 4.1×</text>
+
+                <!-- 1D-Bottom) TF-IDF -->
+                <rect x="470" y="266" width="222" height="108" class="m-box orange"/>
+                <text x="581" y="299" class="m-title" style="font-size:16px;">키워드 검색 (TF-IDF)</text>
+                <text x="581" y="324" class="m-sub" style="font-size:12.5px;">한국어 char(2~4) 어휘 일치</text>
+                <text x="581" y="348" class="m-sub" style="fill:#D99B58;font-size:12.5px;">성취기준 코드·용어 정밀 매칭</text>
+
+                <!-- Weighted Fusion into (+) -->
+                <path id="p-dense-plus" d="M 692 124 L 748 124 L 748 198" class="m-edge cyan" marker-end="url(#arr-b)"/>
+                <text x="724" y="112" fill="#58B8D0" font-size="13" font-weight="800" text-anchor="middle" font-family="Pretendard,sans-serif">의미 ×0.75</text>
+
+                <path id="p-lex-plus" d="M 692 320 L 748 320 L 748 254" class="m-edge orange" marker-end="url(#arr-o)"/>
+                <text x="724" y="342" fill="#D99B58" font-size="13" font-weight="800" text-anchor="middle" font-family="Pretendard,sans-serif">어휘 ×0.25</text>
+
+                <circle cx="748" cy="226" r="22" fill="#000000" stroke="#F8FAFC" stroke-width="2"/>
+                <text x="748" y="234" fill="#F8FAFC" font-size="24" font-weight="700" text-anchor="middle">+</text>
+                <text x="748" y="272" class="m-sub" style="fill:#86EFAC;font-size:12.5px;font-weight:700;">Top-6 근거</text>
+              </g>
+
+              <!-- ── GROUP 2: DEEPSEEK 4.1 GENERATOR ── -->
+              <g class="m-group" data-group="gen">
+                <path id="p-plus-gen" d="M 770 226 L 792 226 L 792 136 L 806 136" class="m-edge green" marker-end="url(#arr-g)"/>
+                <rect x="812" y="56" width="206" height="158" class="m-box green"/>
+                <rect x="822" y="66" width="186" height="58" rx="8" fill="#FFFFFF"/>
+                <image href="{logo_deepseek}" x="832" y="72" width="46" height="46" preserveAspectRatio="xMidYMid meet"/>
+                <text x="942" y="93" fill="#0F172A" font-size="17" font-weight="900" text-anchor="middle" font-family="Pretendard,sans-serif">DeepSeek</text>
+                <text x="942" y="113" fill="#2563EB" font-size="13.5" font-weight="800" text-anchor="middle" font-family="JetBrains Mono,monospace">v4.1 Flash</text>
+                <text x="915" y="152" class="m-title" style="font-size:16px;">수업안·자료 생성기</text>
+                <text x="915" y="176" class="m-sub" style="font-size:12.5px;">OpenCode Go CLI</text>
+                <text x="915" y="198" class="m-sub" style="fill:#6DA35C;font-size:12.5px;">근거 기반 초안·교정</text>
+              </g>
+
+              <!-- ── GROUP 3: QWEN3-4B MLX LORA CRITIC & LABELED 4-AXIS METRICS ── -->
+              <g class="m-group" data-group="critic">
+                <path id="p-gen-cri" d="M 1018 136 L 1068 136" class="m-edge" marker-end="url(#arr-w)"/>
+                <text x="1043" y="124" fill="#CBD5E1" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">초안</text>
+
+                <rect x="1074" y="56" width="230" height="158" class="m-box"/>
+                <rect x="1084" y="66" width="210" height="58" rx="8" fill="#FFFFFF"/>
+                <image href="{logo_qwen}" x="1096" y="73" width="46" height="44" preserveAspectRatio="xMidYMid meet"/>
+                <text x="1214" y="93" fill="#0F172A" font-size="17.5" font-weight="900" text-anchor="middle" font-family="Pretendard,sans-serif">Qwen3-4B</text>
+                <text x="1214" y="113" fill="#6D28D9" font-size="13" font-weight="800" text-anchor="middle" font-family="JetBrains Mono,monospace">MLX LoRA</text>
+                <text x="1189" y="152" class="m-title" style="font-size:16px;">Magi Critic 평가기</text>
+                <text x="1189" y="176" class="m-sub" style="font-size:12.5px;">Apple M6 32GB</text>
+                <text x="1189" y="198" class="m-sub" style="font-size:12.5px;">4축 루브릭 정량 채점</text>
+
+                <!-- 4 LABELED Metric Boxes -->
+                <path id="p-cri-s" d="M 1189 214 L 1189 234" class="m-edge"/>
+                <rect x="1094" y="236" width="190" height="25" rx="4" fill="#1B3A24" stroke="#6DA35C" stroke-width="1.3"/>
+                <text x="1189" y="253" fill="#86EFAC" font-size="13" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">S1 성취기준 정합성 (1~5)</text>
+                <rect x="1094" y="265" width="190" height="25" rx="4" fill="#1B3A24" stroke="#6DA35C" stroke-width="1.3"/>
+                <text x="1189" y="282" fill="#86EFAC" font-size="13" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">S2 학습자 발달적합성 (1~5)</text>
+                <rect x="1094" y="294" width="190" height="25" rx="4" fill="#1B3A24" stroke="#6DA35C" stroke-width="1.3"/>
+                <text x="1189" y="311" fill="#86EFAC" font-size="13" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">S3 표상 전개 구조 (1~5)</text>
+                <rect x="1094" y="323" width="190" height="25" rx="4" fill="#3B1A1A" stroke="#D15B4E" stroke-width="1.3"/>
+                <text x="1189" y="340" fill="#FCA5A5" font-size="13" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">S4 수업 구성 완결성 (1~5)</text>
+
+                <!-- Feedback Loop -->
+                <path id="p-loop" d="M 1094 335 L 915 335 L 915 220" class="m-edge coral" marker-end="url(#arr-c)"/>
+                <text x="1002" y="358" fill="#E06C60" font-size="13.5" font-weight="800" text-anchor="middle" font-family="Pretendard,sans-serif">평균 &lt; 4.0 : 피드백 교정 루프</text>
+              </g>
+
+              <!-- ── GROUP 4: FINAL OUTPUTS ── -->
+              <g class="m-group" data-group="out">
+                <path id="p-s-out1" d="M 1189 348 L 1189 378 L 948 378 L 948 394" class="m-edge green" marker-end="url(#arr-g)"/>
+                <path id="p-s-out2" d="M 1189 348 L 1189 394" class="m-edge cyan" marker-end="url(#arr-b)"/>
+                <text x="1244" y="372" fill="#86EFAC" font-size="13" font-weight="800" text-anchor="middle" font-family="JetBrains Mono,monospace">PASS ≥ 4.0</text>
+
+                <!-- Output 1: HOP HWP -->
+                <rect x="812" y="400" width="260" height="94" class="m-box green"/>
+                <rect x="826" y="422" width="52" height="52" rx="10" fill="#0095DA"/>
+                <text x="852" y="457" fill="#FFFFFF" font-size="28" font-weight="900" text-anchor="middle" font-family="Pretendard,sans-serif">한</text>
+                <text x="974" y="440" class="m-title" style="font-size:16.5px;">HOP · HWP 수업안</text>
+                <text x="974" y="465" class="m-sub" style="font-size:12.5px;">글꼴·크기·표 양식 정합</text>
+
+                <!-- Output 2: Processing + p5.js -->
+                <rect x="1096" y="400" width="208" height="94" class="m-box cyan"/>
+                <rect x="1108" y="410" width="184" height="46" rx="8" fill="#FFFFFF"/>
+                <image href="{logo_processing}" x="1122" y="416" width="36" height="34" preserveAspectRatio="xMidYMid meet"/>
+                <image href="{logo_p5}" x="1168" y="416" width="106" height="34" preserveAspectRatio="xMidYMid meet"/>
+                <text x="1200" y="480" class="m-title" style="font-size:16px;">수업발표자료</text>
+              </g>
+
+              <!-- Signal Packets -->
+              <circle class="m-pulse" r="4.5" fill="#F8FAFC"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#p-q-gate"/></animateMotion></circle>
+              <circle class="m-pulse" r="4.5" fill="#D99B58"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#p-db-gate"/></animateMotion></circle>
+              <circle class="m-pulse" r="4.5" fill="#58B8D0"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#p-gate-dense"/></animateMotion></circle>
+              <circle class="m-pulse" r="4.5" fill="#D99B58"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#p-gate-lex"/></animateMotion></circle>
+              <circle class="m-pulse" r="4.5" fill="#58B8D0"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#p-dense-plus"/></animateMotion></circle>
+              <circle class="m-pulse" r="4.5" fill="#6DA35C"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#p-plus-gen"/></animateMotion></circle>
+              <circle class="m-pulse" r="4.5" fill="#F8FAFC"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#p-gen-cri"/></animateMotion></circle>
+              <circle class="m-pulse" r="4.5" fill="#D15B4E"><animateMotion dur="3.2s" repeatCount="indefinite"><mpath href="#p-loop"/></animateMotion></circle>
+              <circle class="m-pulse" r="4.5" fill="#6DA35C"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#p-s-out1"/></animateMotion></circle>
+              <circle class="m-pulse" r="4.5" fill="#58B8D0"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#p-s-out2"/></animateMotion></circle>
+            </svg>
+          </div>
+
+          <div class="nn-footer-bar">
+            <div class="nn-legend">
+              <span><span class="leg-dot" style="background:#58B8D0;"></span>Dense 임베딩 / 발표자료</span>
+              <span><span class="leg-dot" style="background:#D99B58;"></span>원천 데이터 / 교과 게이트</span>
+              <span><span class="leg-dot" style="background:#6DA35C;"></span>근거 합성 / PASS 출력</span>
+              <span><span class="leg-dot" style="background:#D15B4E;"></span>Critic 피드백 교정 루프</span>
+              <span style="display:inline-flex;align-items:center;gap:6px;color:#CBD5E1;">
+                <img src="{logo_apple}" alt="Apple" style="height:14px;opacity:0.9;" /> Mac M6 32GB
+              </span>
+            </div>
+            <div class="b1b-btns">
+              <button class="b1b-btn active" type="button" onclick="setArchFocus('all', this)">전체 흐름</button>
+              <button class="b1b-btn" type="button" onclick="setArchFocus('rag', this)">① 데이터·RAG</button>
+              <button class="b1b-btn" type="button" onclick="setArchFocus('gen', this)">② DeepSeek</button>
+              <button class="b1b-btn" type="button" onclick="setArchFocus('critic', this)">③ Qwen Critic</button>
+              <button class="b1b-btn" type="button" onclick="setArchFocus('out', this)">④ 최종 출력</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 07: TRUSTED DATASETS (1/2) - LARGE READABLE TABLE -->
+    <section class="slide" data-title="4. 신뢰도 있는 RAG 데이터셋 (1/2) · 원천 및 역할">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">신뢰도 있는 RAG 데이터셋 (1/2): 원천 출처 및 핵심 활용 역할</h2>
+      <p class="s-sub">4대 신뢰 원천 자료가 파이프라인 내에서 어떤 역할을 수행하는지 구체적 데이터 예시와 함께 정리했습니다.</p>
+      <div class="content">
+        <table class="data-tbl">
+          <thead>
+            <tr>
+              <th style="width:23%">데이터 원천</th>
+              <th style="width:22%">원천 출처</th>
+              <th style="width:55%">구축 방식 및 핵심 활용 역할 (구체적 데이터 예시)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>AI-Hub 교과 단계별<br/>교과 데이터 (#71855)</strong></td>
+              <td>NIA AI-Hub 공식 데이터<br/>(<code>aihub_71855.py</code>)</td>
+              <td>성취기준·본문·삽화 캡션·QA를 단일 의미 단위로 정규화.<br/><strong>예시:</strong> <code>[2수03-01]</code> 모형시계 삽화 캡션 + “긴바늘 12→4 몇 분?” QA를 발문·활동 근거로 공급.</td>
+            </tr>
+            <tr>
+              <td><strong>2022 개정 교육과정 및<br/>국정 교과서</strong></td>
+              <td>교육부 고시 제2022-33호<br/>도덕3·통합·사회 PDF</td>
+              <td>전 교과 성취기준과 교과서 본문을 <code>pdftotext</code>로 정제 추출.<br/><strong>예시:</strong> <code>도덕3_7_1_교과서.pdf</code> “생명을 소중히 여기는 우리” 원문을 자연어 질의에 자동 매핑.</td>
+            </tr>
+            <tr>
+              <td><strong>초등 교육론 원전 &amp;<br/>교사용 지도서</strong></td>
+              <td>『초등수학교육론』 PDF<br/>도덕 지도서 · 통합 70문항</td>
+              <td>원전 992구간에서 목차·OCR 노이즈 제거 후 핵심 이론·오개념·지도 유의점 추출.<br/><strong>예시:</strong> <code>구체적 조작기·EIS</code> 원리와 <code>도덕3 지도서</code> 단원 취지를 수업자 의도·유의점에 반영.</td>
+            </tr>
+            <tr>
+              <td><strong>공개 한국어 교과 QA<br/>코퍼스</strong></td>
+              <td>HuggingFace<br/><code>orca-math-ko</code> · <code>KMMLU</code></td>
+              <td>Datasets API로 초등 서술형 풀이 및 과학·사회·교육학·윤리 QA를 균형 수집.<br/><strong>예시:</strong> 다교과 핵심 개념 QA로 활동 2·3 탐구 문제와 짝 미션 문항 다양성 확보.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLIDE 08: TRUSTED DATASETS (2/2) - LARGE VISUAL SOURCE GALLERY -->
+    <section class="slide" data-title="4. 신뢰도 있는 RAG 데이터셋 (2/2) · 실제 적재 자료">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">신뢰도 있는 RAG 데이터셋 (2/2): 실제 적재 원천 자료 예시</h2>
+      <p class="s-sub">실제 로컬 파이프라인에 적재된 국정 교과서·교육론 원전 PDF 및 공식 API 데이터셋 실물입니다.</p>
+      <div class="content">
+        <div class="grid-4" style="gap:18px;">
+          <div class="card" style="padding:16px;align-items:center;text-align:center;justify-content:space-between;">
+            <img src="{img_textbook_moral}" style="width:100%;height:330px;object-fit:contain;border-radius:10px;border:1px solid #E2E8F0;background:#FFF;" alt="도덕 3-2 국정 교과서" />
+            <div>
+              <h3 style="font-size:20px;margin-bottom:6px;">도덕 3-2 국정 교과서</h3>
+              <p style="font-size:15.5px;">7단원 「생명을 소중히 여기는 우리」 실제 PDF 원문·활동 추출 적재</p>
+            </div>
+          </div>
+          <div class="card" style="padding:16px;align-items:center;text-align:center;justify-content:space-between;">
+            <img src="{img_mathed_p1}" style="width:100%;height:330px;object-fit:contain;border-radius:10px;border:1px solid #E2E8F0;background:#FFF;" alt="2022 초등수학교육론" />
+            <div>
+              <h3 style="font-size:20px;margin-bottom:6px;">2022 초등수학교육론</h3>
+              <p style="font-size:15.5px;">김진호 외 원전 PDF 1~320p에서 핵심 교육이론·발달원리 균형 추출</p>
+            </div>
+          </div>
+          <div class="card rose" style="padding:20px;align-items:center;text-align:center;justify-content:space-between;">
+            <div style="width:100%;height:190px;background:#FFF;border-radius:12px;border:1px solid #E2E8F0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;">
+              <img src="{logo_aihub}" style="width:88%;max-height:72px;object-fit:contain;" alt="AI-Hub 로고" />
+              <img src="{logo_moe}" style="width:88%;max-height:52px;object-fit:contain;" alt="교육부 로고" />
+            </div>
+            <div>
+              <h3 style="font-size:20px;margin-bottom:8px;">AI-Hub #71855 &amp; 교육부</h3>
+              <p style="font-size:15.5px;">성취기준 코드 + 교과 본문 + 삽화 캡션 + QA 멀티모달 레코드 정규화</p>
+            </div>
+          </div>
+          <div class="card indigo" style="padding:20px;align-items:center;text-align:center;justify-content:space-between;">
+            <div style="width:100%;height:190px;background:#FFF;border-radius:12px;border:1px solid #E2E8F0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;">
+              <img src="{logo_hf}" style="width:96px;height:96px;object-fit:contain;" alt="HuggingFace 로고" />
+              <span style="font-family:var(--font-mono);font-size:15px;font-weight:800;color:#3730A3;">Datasets API</span>
+            </div>
+            <div>
+              <h3 style="font-size:20px;margin-bottom:8px;">OpenMath &amp; KMMLU</h3>
+              <p style="font-size:15.5px;">초등 서술형 수학 24건 + 교육학·생물·역사·사회 QA 70건 자동 적재</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 09: EDA (1/2) - FULL-SIZE CHART -->
+    <section class="slide" data-title="5. 데이터 엔지니어링 EDA (1/2) · 정량 분석 차트">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">원천 데이터 엔지니어링 EDA (1/2): 정량 진단 차트</h2>
+      <p class="s-sub">노이즈 정제 수율(좌), Base 임베딩 교과 간 유사도 중첩 히트맵(중), 청크 길이 분포(우) 실측 결과입니다.</p>
+      <div class="content">
+        <div class="fig-frame fig-large">
+          <img src="{fig1}" alt="엔지니어링 EDA 차트" />
+        </div>
+        <div class="metric-strip">
+          <span><strong>원천 노이즈 제거:</strong> 992구간 중 51건(5.14%) 자동 필터링 → 261개 균형 코퍼스</span>
+          <span><strong>교과 중첩 발견:</strong> Base 임베딩 교과 간 유사도 <code>0.80 ~ 0.93</code></span>
+          <span><strong>청크 최적화:</strong> 평균 280자 (512-token 안전 구간)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: EDA (2/2) - CONCRETE DISCOVERED SAMPLES -->
+    <section class="slide" data-title="5. 데이터 엔지니어링 EDA (2/2) · 실제 발견 사례">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">원천 데이터 엔지니어링 EDA (2/2): 실제 발견 사례 및 대응</h2>
+      <p class="s-sub">실제 추출 원문에서 발견한 3가지 데이터 결함을 파이프라인 엔지니어링 설계로 직접 해결했습니다.</p>
+      <div class="content">
+        <div class="grid-3">
+          <div class="card rose" style="justify-content:space-between;">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <span class="card-kicker">① 원천 PDF 노이즈 실례 (51건 제거)</span>
+              <h3>목차·OCR 잔여 텍스트 정제</h3>
+              <p>PDF 텍스트 추출 직후 목차 점선, 그림 파일 메타문자, 한글 25자 미만 파편이 대거 혼입됨을 확인하고 정규식 정제기를 적용했습니다.</p>
+            </div>
+            <div class="ex-box warn">
+              <div class="ex-head warn">제거된 실제 노이즈 문장</div>
+              <div class="ex-txt"><code>"그림입니다. 원본 그림의 이름: CLP00007..."</code><br/><code>"─── 284 제2부 각론 지도서 ───"</code></div>
+            </div>
+          </div>
+
+          <div class="card indigo" style="justify-content:space-between;">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <span class="card-kicker indigo">② Base 임베딩 교과 중첩 (0.80~0.93)</span>
+              <h3>Subject Gate + LoRA 필수성 입증</h3>
+              <p>사전학습 임베딩만으로는 교육 용어가 비슷해 타 교과 문서가 상위권에 혼입됩니다. 이에 <strong>교과 게이트 + Hard-Negative LoRA</strong>를 도입했습니다.</p>
+            </div>
+            <div class="ex-box">
+              <div class="ex-head indigo">실측 교과 간 코사인 유사도</div>
+              <div class="ex-txt"><code>사회 ↔ 공통 : 0.93</code><br/><code>과학 ↔ 공통 : 0.91</code> · <code>수학 ↔ 통합 : 0.87</code></div>
+            </div>
+          </div>
+
+          <div class="card emerald" style="justify-content:space-between;">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <span class="card-kicker emerald">③ 512-Token 청크 윈도우 설계</span>
+              <h3>문장 절단 없는 의미 단위 보존</h3>
+              <p>EmbeddingGemma-2의 512-token 입력 한계에 맞춰 <code>max 420자 / overlap 60자</code> 슬라이딩 윈도우로 단원 취지 문단을 온전히 보존했습니다.</p>
+            </div>
+            <div class="ex-box ok">
+              <div class="ex-head ok">실제 보존 청크 예시</div>
+              <div class="ex-txt">도덕3 지도서 1단원 취지 문단(<strong>312자</strong>)이 문장 절단 없이 단일 청크로 인코딩됨</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: FEATURE ENGINEERING (1/2) - MULTIMODAL FLATTENING EXAMPLE -->
+    <section class="slide" data-title="6. Feature Engineering (1/2) · 멀티모달 필드 병합 실례">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">Feature Engineering (1/2): AI-Hub #71855 멀티모달 필드 병합</h2>
+      <p class="s-sub">실제 AI-Hub #71855 레코드의 성취기준·본문·이미지 캡션·QA가 하나의 검색 청크로 병합되는 과정입니다.</p>
+      <div class="content" style="gap:16px;">
+        <div class="card rose" style="padding:20px 24px;">
+          <div style="display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:center;">
+            <div class="img-showcase" style="padding:10px;">
+              <img src="{img_slide_3d}" style="width:100%;height:210px;object-fit:cover;border-radius:10px;border:1px solid #CBD5E1;" alt="모형시계 교과 삽화/교구 예시" />
+              <div class="img-cap">교과 삽화/교구 (시계 눈금 시각화)</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:17.5px;line-height:1.55;">
+              <div><strong style="color:var(--rose-deep);">① 성취기준:</strong> <code>[2수03-01]</code> 시계를 보고 몇 시 몇 분인지 읽을 수 있다.</div>
+              <div><strong style="color:var(--rose-deep);">② 교과 본문:</strong> 긴바늘이 큰 눈금 1칸 이동하면 작은 눈금 5칸(5분)이 지난다.</div>
+              <div><strong style="color:var(--rose-deep);">③ 이미지 캡션:</strong> <em>“12와 1 사이가 5개의 작은 눈금으로 분할된 아날로그 모형시계 삽화”</em></div>
+              <div><strong style="color:var(--rose-deep);">④ QA 쌍:</strong> Q. 긴바늘이 12에서 4까지 움직이면 몇 분? → A. 5씩 뛰어 세어 20분</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align:center;font-family:var(--font-mono);font-size:18px;font-weight:800;color:var(--rose-deep);">
+          ▼ Multimodal Flattening + Metadata Prefix Injection (343 chars 단일 청크) ▼
+        </div>
+
+        <div class="ex-box dark" style="padding:20px 24px;font-size:16px;line-height:1.68;">
+          <div style="color:#FF7EB6;font-weight:700;margin-bottom:6px;">[수학 | AI-Hub 71855 | 시계 보기와 규칙 찾기 | 2학년 | 구체적 조작기 | Enactive-Iconic]</div>
+          <div>[2수03-01] 모형시계의 긴바늘이 큰 눈금 1칸 움직일 때 5분이 지나간다. 아날로그 모형시계 그림에서 12와 1 사이가 5개의 작은 눈금으로 분할되어 있으며, 숫자 1은 5분, 숫자 4는 20분을 나타낸다. Q: 긴바늘이 12→4 움직이면 몇 분? A: 20분</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: FEATURE ENGINEERING (2/2) - HARD NEGATIVE & HYBRID FORMULA -->
+    <section class="slide" data-title="6. Feature Engineering (2/2) · Hard Negative & 하이브리드 수식">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">Feature Engineering (2/2): Hard Negative 대조학습 실례 &amp; 수식</h2>
+      <p class="s-sub">같은 단원의 서로 다른 오개념 문서를 Hard Negative로 배치해 미세한 교육적 차이를 분리 학습합니다.</p>
+      <div class="content" style="gap:16px;">
+        <div class="ex-box" style="padding:16px 22px;border-width:1.5px;">
+          <div class="ex-head indigo" style="font-size:15.5px;">Query (비대칭 Task Prefix 적용)</div>
+          <div class="ex-txt" style="font-size:18px;color:var(--ink);"><code>task: search result | query:</code> “2시 55분을 3시 55분으로 잘못 읽는 시침 경계 오류 지도법”</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="ex-box ok" style="padding:18px 22px;border-width:1.5px;">
+            <div class="ex-head ok" style="font-size:16px;margin-bottom:8px;">Positive (+) · 정확히 일치하는 오개념 교정 문서</div>
+            <div class="ex-txt" style="font-size:16.5px;line-height:1.6;">
+              <code>title: none | text:</code> <strong>[guide-clock-misconception-01]</strong><br/>
+              짧은바늘이 3 근처에 있더라도 아직 3을 지나지 않았으므로 2시 영역임을 시침 궤적으로 먼저 확인시킨다.
+            </div>
+          </div>
+          <div class="ex-box warn" style="padding:18px 22px;border-width:1.5px;">
+            <div class="ex-head warn" style="font-size:16px;margin-bottom:8px;">Hard Negative (-) · 같은 단원의 다른 오개념 (의도적 난제)</div>
+            <div class="ex-txt" style="font-size:16.5px;line-height:1.6;">
+              <code>title: none | text:</code> <strong>[guide-clock-misconception-02]</strong><br/>
+              긴바늘이 숫자 4를 가리킬 때 ‘2시 4분’으로 읽는 분 눈금 혼동 오류는 5씩 뛰어 세기 모델로 교정한다.
+            </div>
+          </div>
+        </div>
+
+        <div class="formula-box" style="font-size:16px;padding:16px 22px;line-height:1.75;">
+          <div><span class="hl">Hybrid + Subject Gate</span> : S(q, d) = 0.75 · cos(E_LoRA(q), E_LoRA(d)) + 0.25 · TFIDF_char(2..4)(q, d),  d.subject ∈ {{resolved_subject, "공통"}}</div>
+          <div><span class="hl3">InfoNCE Contrastive</span>  : L = -log [ exp(sim(q, d⁺) / τ) / ( exp(sim(q, d⁺) / τ) + Σ exp(sim(q, d⁻_hard) / τ) ) ],  τ = 0.05</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 13: EXPERIMENT 1 (1/2) - LARGE CHART -->
+    <section class="slide" data-title="7. 실험 ① (1/2) · Retriever LoRA 전 vs 후 정량 차트">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">실험 ① (1/2): Retriever LoRA 전(Base) vs 후(FT) 정량 비교 차트</h2>
+      <p class="s-sub">동일 261개 균형 실원천 코퍼스에서 Base EmbeddingGemma-2와 LoRA 파인튜닝 후 성능을 실측했습니다.</p>
+      <div class="content">
+        <div class="fig-frame fig-large">
+          <img src="{fig2}" alt="Retriever LoRA 전후 정량 비교 차트" />
+        </div>
+        <div class="metric-strip">
+          <span><strong>MRR:</strong> <code>0.681 → 0.938 (+25.6%p)</code></span>
+          <span><strong>Recall@5:</strong> <code>0.875 → 1.000</code></span>
+          <span><strong>InfoNCE Loss:</strong> <code>3.695 → 0.510 (-86.2%)</code></span>
+          <span><strong>분리 마진 Δ:</strong> <code>0.076 → 0.310 (4.10×)</code></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 14: EXPERIMENT 1 (2/2) - KEY ENGINEERING TAKEAWAYS -->
+    <section class="slide" data-title="7. 실험 ① (2/2) · Retriever LoRA 정량 분석 요약">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">실험 ① (2/2): Retriever LoRA 핵심 성과 분석</h2>
+      <p class="s-sub">전체 파라미터의 0.28%만 학습하는 경량 어댑터로 순위 정확도와 오개념 분리력을 크게 끌어올렸습니다.</p>
+      <div class="content">
+        <div class="grid-3">
+          <div class="card indigo" style="justify-content:space-between;">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <span class="card-kicker indigo">① 순위 정확도 대폭 상승</span>
+              <h3>MRR +25.6%p · Recall@5 1.000</h3>
+              <p>평가 질의 전원이 Top-5 안에 적중했으며, 대부분 1순위(Rank #1)로 반환되어 LLM 프롬프트의 근거 밀도가 극대화되었습니다.</p>
+            </div>
+            <div class="ex-box">
+              <div class="ex-head indigo">실측 지표 변화</div>
+              <div class="ex-txt">Recall@5: <code>0.875 → 1.000</code><br/>MRR: <code>0.681 → 0.938</code><br/>nDCG@5: <code>0.727 → 0.954</code></div>
+            </div>
+          </div>
+
+          <div class="card rose" style="justify-content:space-between;">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <span class="card-kicker">② 경량 LoRA 고속 수렴</span>
+              <h3>전체 중 0.28%(2.09M)만 학습</h3>
+              <p>EmbeddingGemma-2(746.5M)의 text-backbone 96개 Linear 레이어(<code>q/k/v/o_proj</code>)만 Apple M6 MPS로 학습해 10 Epoch 만에 수렴했습니다.</p>
+            </div>
+            <div class="ex-box">
+              <div class="ex-head">학습 효율</div>
+              <div class="ex-txt">InfoNCE Loss: <code>3.695 → 0.510 (-86.2%)</code><br/>어댑터 용량: <strong>8.0 MB</strong> (로컬 즉시 서빙)</div>
+            </div>
+          </div>
+
+          <div class="card emerald" style="justify-content:space-between;">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <span class="card-kicker emerald">③ 정례·오개념 분리 마진 4.10×</span>
+              <h3>Hard-Negative 유사도 강제 억제</h3>
+              <p>같은 단원의 유사 오개념 문서와 정답 문서의 코사인 유사도 격차(Δ)를 4.1배 벌려 헷갈리는 교육 이론 오검색을 차단했습니다.</p>
+            </div>
+            <div class="ex-box ok">
+              <div class="ex-head ok">유사도 마진 변화</div>
+              <div class="ex-txt">Hard-Neg 유사도: <code>0.701 → 0.166</code><br/>분리 마진 Δ: <code>0.076 → 0.310 (4.10×)</code></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 15: EXPERIMENT 2 (1/2) - FULL-SIZE 2D PCA CHART -->
+    <section class="slide" data-title="8. 실험 ② (1/2) · 2D PCA 임베딩 공간 변화">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">실험 ② (1/2): LoRA 전 vs 후 2D PCA 임베딩 공간 변화</h2>
+      <p class="s-sub">Base 모델(좌)에서 한데 뭉쳐 있던 교과·오개념 벡터가 LoRA 파인튜닝(우) 이후 뚜렷하게 분리 재배치되었습니다.</p>
+      <div class="content">
+        <div class="fig-frame fig-large">
+          <img src="{fig3}" alt="2D PCA LoRA 전후 임베딩 공간 비교" />
+        </div>
+        <div class="metric-strip">
+          <span><strong>LoRA 전 (좌):</strong> 도덕·수학·교육론 문서가 동일 영역에 혼재</span>
+          <span><strong>LoRA 후 (우):</strong> 교과별·오개념별 명확한 클러스터 형성 및 정답 인접 이동</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 16: EXPERIMENT 2 (2/2) - LARGE QUALITATIVE BEFORE/AFTER EXAMPLES -->
+    <section class="slide" data-title="8. 실험 ② (2/2) · 실제 검색 문서 Before vs After 비교">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">실험 ② (2/2): 실제 교사 질의 검색 문서 Before vs After 비교</h2>
+      <p class="s-sub">임베딩 공간 재배치가 실제 교사 자연어 질의의 Top-1 검색 결과를 어떻게 개선했는지 원문으로 비교했습니다.</p>
+      <div class="content" style="gap:16px;">
+        {qual_cards_html}
+        <div class="card indigo" style="padding:14px 22px;">
+          <p style="font-size:17.5px;color:var(--ink);">
+            <strong>정성 검증 결론:</strong> LoRA 전에는 유사 키워드의 일반 교육론·성취기준이 1순위로 오검색되었으나, Hard-Negative LoRA 후 <strong>질의 의도에 정확히 부합하는 발달 원리 및 오개념 교정 문서가 Rank #1로 적중</strong>했습니다.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 17: EXPERIMENT 3 (1/2) - CRITIC METRIC & LARGE LOSS CHART -->
+    <section class="slide" data-title="9. 실험 ③ (1/2) · Qwen3-4B Critic 메트릭 & Loss 차트">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">실험 ③ (1/2): Qwen3-4B MLX LoRA Critic 메트릭 &amp; 학습 곡선</h2>
+      <p class="s-sub">4축 루브릭 메트릭을 설계해 Apple M6 MLX LoRA로 학습하고, Train/Val Loss 수렴 및 3-Way 품질 향상을 실측했습니다.</p>
+      <div class="content" style="gap:12px;">
+        <div class="formula-box" style="font-size:16px;padding:12px 20px;">
+          <div><span class="hl2">4-Axis Metric (1~5점)</span>: <span class="hl">S₁ 성취기준 정합성</span> · <span class="hl">S₂ 발달적합성</span> · <span class="hl">S₃ 표상 전개(EIS)</span> · <span class="hl">S₄ 수업 완결성</span>  |  <span class="hl3">PASS: 평균 ≥ 4.0</span></div>
+        </div>
+        <div class="fig-frame" style="flex:1;padding:10px;">
+          <img src="{fig4}" alt="Qwen3-4B MLX LoRA Loss 수렴 및 3-Way 품질 비교" style="max-height:475px;" />
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 18: EXPERIMENT 3 (2/2) - LARGE ACTUAL CRITIC JSON EXAMPLES -->
+    <section class="slide" data-title="9. 실험 ③ (2/2) · Critic 실제 채점 JSON (FAIL → PASS)">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">실험 ③ (2/2): Qwen3-4B Critic 실제 채점 예시 (FAIL → PASS)</h2>
+      <p class="s-sub">결함 초안을 1.75점으로 기각하고 구체적 교정 피드백을 생성해 최종 5.00 PASS로 끌어올린 실제 JSON 출력입니다.</p>
+      <div class="content">
+        <div class="grid-2">
+          <div class="card rose" style="justify-content:space-between;">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <span class="card-kicker">실제 Critic 출력 · 결함 초안 (Zero-shot, FAIL)</span>
+              <h3>평균 1.75 / 5.0 → 자동 교정 루프 진입</h3>
+              <p>추상 공식 암기 위주 초안에 대해 <code>S2 발달적합성(1점)</code>과 <code>S3 표상 전개(1점)</code> 결함을 정확히 포착해 구체적 수정 지시를 반환합니다.</p>
+            </div>
+            <div class="ex-box dark" style="padding:18px 20px;font-size:15.5px;line-height:1.7;">
+              {{<br/>
+              &nbsp;&nbsp;"scores": {{"S1": 3, "S2": 1, "S3": 1, "S4": 2}},<br/>
+              &nbsp;&nbsp;"overall": <span style="color:#FCA5A5;font-weight:700;">1.75</span>, "passed": <span style="color:#FCA5A5;font-weight:700;">false</span>,<br/>
+              &nbsp;&nbsp;"feedback": [<br/>
+              &nbsp;&nbsp;&nbsp;&nbsp;"추상 공식 암기 대신 구체 조작·시각 스캐폴딩을 우선 배치하세요."<br/>
+              &nbsp;&nbsp;]<br/>
+              }}
+            </div>
+          </div>
+
+          <div class="card emerald" style="justify-content:space-between;">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <span class="card-kicker emerald">실제 Critic 출력 · 하네스 교정본 (PASS)</span>
+              <h3>평균 5.00 / 5.0 → 최종 산출물 발행</h3>
+              <p>Train Loss <code>1.978 → 0.065</code>, Val Loss <code>3.895 → 1.383 (-64.5%)</code>으로 수렴한 Critic이 교정본의 4축 기준 충족을 최종 승인합니다.</p>
+            </div>
+            <div class="ex-box dark" style="padding:18px 20px;font-size:15.5px;line-height:1.7;">
+              {{<br/>
+              &nbsp;&nbsp;"scores": {{"S1": 5, "S2": 5, "S3": 5, "S4": 5}},<br/>
+              &nbsp;&nbsp;"overall": <span style="color:#86EFAC;font-weight:700;">5.00</span>, "passed": <span style="color:#86EFAC;font-weight:700;">true</span>,<br/>
+              &nbsp;&nbsp;"feedback": [<br/>
+              &nbsp;&nbsp;&nbsp;&nbsp;"성취기준·구체적 조작기·수업 구성 완결성 기준을 모두 충족함."<br/>
+              &nbsp;&nbsp;]<br/>
+              }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 19: E2E DEMO VIDEO WITH LARGE OUTPUT PREVIEWS -->
+    <section class="slide" data-title="10. E2E 실행 동영상 시연">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">EVA-Magi 전 교과 E2E 실행 시연 동영상</h2>
+      <p class="s-sub">자연어 입력부터 HOP HWP 수업안과 인터랙티브 수업발표자료 생성까지의 전체 로컬 실행 화면입니다.</p>
+      <div class="content">
+        <div class="grid-12" style="grid-template-columns:1.18fr 0.82fr;">
+          <div class="video-shell" id="video-dropzone">
+            <video id="demo-video" controls playsinline>
+              <source src="demo.mp4" type="video/mp4" />
+            </video>
+            <div class="video-placeholder" id="video-placeholder">
+              <div style="font-size:48px;">🎬</div>
+              <div style="font-size:22px;font-weight:800;">E2E 시연 영상 슬롯 (<code>docs/demo.mp4</code>)</div>
+              <p style="font-size:16px;color:#CBD5E1;max-width:520px;line-height:1.6;">
+                녹화한 영상을 <code>docs/demo.mp4</code>로 저장하면 자동 로드됩니다.<br/>
+                또는 아래 버튼으로 로컬 영상 파일을 선택하거나 드래그&amp;드롭해 바로 재생하세요.
+              </p>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+                <button class="video-btn" type="button" onclick="document.getElementById('video-picker').click()">📁 녹화 영상 불러오기</button>
+                <a class="video-btn secondary" href="http://127.0.0.1:7860" target="_blank" style="text-decoration:none;display:inline-flex;align-items:center;">라이브 시스템 열기 (:7860)</a>
+              </div>
+              <input type="file" id="video-picker" accept="video/*" style="display:none" onchange="loadLocalVideo(this.files[0])" />
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="card" style="padding:16px 20px;">
+              <span class="card-kicker">60초 E2E 시연 흐름</span>
+              <ul style="font-size:15.5px;gap:8px;">
+                <li><strong>1단계 [자연어 입력]:</strong> 자유 자연어 입력 → 교육과정 자동 매칭</li>
+                <li><strong>2단계 [멀티 에이전트]:</strong> M6 <code>EmbeddingGemma-2</code> → <code>DeepSeek 4.1</code> → <code>Qwen3-4B</code> 5.0 PASS</li>
+                <li><strong>3단계 [산출물 확인]:</strong> 인터랙티브 발표자료 조작 &amp; HOP 양식 수업안 확인</li>
+              </ul>
+            </div>
+            <div class="grid-2" style="gap:12px;flex:1;">
+              <div class="img-showcase" style="padding:10px;justify-content:space-between;">
+                <img src="{img_slide_3d}" style="width:100%;height:195px;object-fit:cover;border-radius:8px;border:1px solid #E2E8F0;" alt="생성 발표자료 실물" />
+                <div class="img-cap">실제 생성 수업발표자료</div>
+              </div>
+              <div class="img-showcase" style="padding:10px;justify-content:space-between;">
+                <img src="{img_hwp_body}" style="width:100%;height:195px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid #E2E8F0;" alt="생성 HWP 수업안 실물" />
+                <div class="img-cap">실제 생성 HWP 수업안</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 20: LIMITATIONS & IMPACT -->
+    <section class="slide" data-title="11. 보완할 점 및 기대효과">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">보완할 점 및 기대효과</h2>
+      <p class="s-sub">현 시점의 구체적 고도화 과제와 교육 현장 도입 시 기대되는 실질적 변화입니다.</p>
+      <div class="content">
+        <div class="grid-2">
+          <div class="card rose" style="gap:14px;">
+            <span class="card-kicker">보완할 점</span>
+            <h3>구체적 후속 고도화 과제</h3>
+            <ul style="gap:14px;">
+              <li><strong>대용량 전 교과 원천 확장:</strong> 현재 261개 균형 코퍼스에서 <code>AIHUB_APIKEY</code> 기반 <strong>AI-Hub #71855 풀셋(87만건)</strong>과 국어·과학·영어 전 학년 국정 교과서·지도서 추가 적재.</li>
+              <li><strong>현직 교사 평가 기반 Critic 확장:</strong> 현재 12개 정제 루브릭 쌍으로 학습된 MLX Critic을 현직 교사 검수 200+쌍으로 확장해 세부 피드백 정밀도 고도화.</li>
+              <li><strong>HOP 커스텀 서식 자동 인식:</strong> 학교별 HWP 템플릿(글꼴·표 여백·결재란)을 자동 파싱해 직접 <code>.hwp/.hwpx</code> 바이너리로 내보내는 기능 고도화.</li>
+            </ul>
+          </div>
+          <div class="card emerald" style="gap:14px;">
+            <span class="card-kicker emerald">기대효과</span>
+            <h3>교육 현장 및 기술적 파급 효과</h3>
+            <ul style="gap:14px;">
+              <li><strong>교사 수업 준비 시간 혁신:</strong> 기존 2~3시간 걸리던 교육과정 검토·수업안 문서 작성·발표자료 제작을 <strong>단일 자연어 입력(~20초)</strong>으로 단축.</li>
+              <li><strong>수업 설계 신뢰도·일관성 확보:</strong> 2022 성취기준·교육론 RAG 근거와 4축 메트릭 하네싱으로 환각을 억제하고 발달단계에 맞는 품질 보장.</li>
+              <li><strong>개인정보 안전한 온프레미스 AI:</strong> 대형 클라우드 GPU 없이 Apple Silicon 로컬 머신과 경량 LoRA(8MB/28MB)만으로 운영 가능한 에듀테크 모델 실증.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 21: REFERENCES (AI / ML ONLY) -->
+    <section class="slide" data-title="12. 참고문헌 (AI/ML)">
+      <div class="slide-top"><span class="slide-idx">__IDX__</span></div>
+      <h2 class="s-title">참고문헌 (AI · Machine Learning Literature)</h2>
+      <p class="s-sub">EVA-Magi의 각 ML/LLM 모듈 설계에 직접 적용된 핵심 AI·기계학습 문헌입니다.</p>
+      <div class="content">
+        <ul class="ref-list">
+          <li><span><strong>[1] Lewis et al. (2020).</strong> <em>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.</em> NeurIPS 2020.</span><span class="ref-use">근거 기반 RAG 파이프라인</span></li>
+          <li><span><strong>[2] Karpukhin et al. (2020).</strong> <em>Dense Passage Retrieval for Open-Domain Question Answering.</em> EMNLP 2020.</span><span class="ref-use">Bi-Encoder Dense 검색</span></li>
+          <li><span><strong>[3] Oord, Li, &amp; Vinyals (2018).</strong> <em>Representation Learning with Contrastive Predictive Coding (InfoNCE).</em> arXiv:1807.03748.</span><span class="ref-use">Retriever 대조학습 손실함수</span></li>
+          <li><span><strong>[4] Xiong et al. (2021).</strong> <em>Approximate Nearest Neighbor Negative Contrastive Learning (ANCE).</em> ICLR 2021.</span><span class="ref-use">동일 단원 Hard Negative Mining</span></li>
+          <li><span><strong>[5] Hu et al. (2022).</strong> <em>LoRA: Low-Rank Adaptation of Large Language Models.</em> ICLR 2022.</span><span class="ref-use">EmbeddingGemma-2 0.28% LoRA</span></li>
+          <li><span><strong>[6] Dettmers et al. (2023).</strong> <em>QLoRA: Efficient Finetuning of Quantized LLMs.</em> NeurIPS 2023.</span><span class="ref-use">Qwen3-4B 4-bit 경량 파인튜닝</span></li>
+          <li><span><strong>[7] Madaan et al. (2023).</strong> <em>Self-Refine: Iterative Refinement with Self-Feedback.</em> NeurIPS 2023.</span><span class="ref-use">Critic 기반 반복 교정 하네스</span></li>
+          <li><span><strong>[8] Qwen Team, DeepSeek-AI, &amp; Google DeepMind (2025).</strong> <em>Qwen3 / DeepSeek / EmbeddingGemma &amp; Apple MLX Framework.</em></span><span class="ref-use">로컬 M6 · OpenCode Go 백본</span></li>
+        </ul>
+      </div>
+    </section>
+"""
+
+    total_slides = slides_html.count("__IDX__")
+    counter = {"n": 0}
+
+    def _replace_idx(_m: re.Match[str]) -> str:
+        counter["n"] += 1
+        return f"{counter['n']:02d} / {total_slides:02d}"
+
+    slides_html = re.sub(r"__IDX__", _replace_idx, slides_html)
+    init_pct = round(100.0 / total_slides, 2)
 
     doc_html = f"""<!DOCTYPE html>
 <html lang="ko">
@@ -91,10 +959,10 @@ def build_presentation() -> Path:
   <style>
     :root {{
       --bg: #FFF7F9;
-      --glass: rgba(255, 255, 255, 0.88);
-      --border: rgba(235, 178, 203, 0.56);
+      --glass: rgba(255, 255, 255, 0.90);
+      --border: rgba(235, 178, 203, 0.58);
       --ink: #1A1D24;
-      --ink-2: #475569;
+      --ink-2: #334155;
       --ink-3: #64748B;
       --rose: #E56E94;
       --rose-deep: #BE185D;
@@ -136,134 +1004,147 @@ def build_presentation() -> Path:
 
     .slide {{
       position: absolute; inset: 0; z-index: 5; display: none; flex-direction: column;
-      padding: 34px 54px 64px 54px;
+      padding: 28px 48px 62px 48px;
     }}
     .slide.active {{ display: flex; }}
 
     .slide-top {{
       display: flex; align-items: center; justify-content: flex-end;
-      margin-bottom: 4px; flex-shrink: 0;
+      margin-bottom: 2px; flex-shrink: 0;
     }}
-    .slide-idx {{ font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--ink-3); }}
+    .slide-idx {{ font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--ink-3); }}
 
     h1.hero-title {{
-      font-size: 60px; font-weight: 900; line-height: 1.12; letter-spacing: -0.03em;
+      font-size: 68px; font-weight: 900; line-height: 1.12; letter-spacing: -0.03em;
       background: linear-gradient(95deg, #1A1D24 0%, #9D174D 54%, #635BFF 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin-bottom: 20px;
+      margin-bottom: 24px;
     }}
     .hero-flow {{
-      display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 26px;
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 30px;
     }}
     .flow-node {{
-      padding: 13px 20px; border-radius: 14px;
-      background: rgba(255, 255, 255, 0.92); border: 1.4px solid var(--border);
-      font-size: 15.5px; font-weight: 800; color: var(--ink);
+      padding: 15px 22px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.94); border: 1.5px solid var(--border);
+      font-size: 18px; font-weight: 800; color: var(--ink);
       box-shadow: 0 10px 24px -14px rgba(229, 110, 148, 0.32);
     }}
     .flow-node.accent {{
-      border-color: rgba(99, 91, 255, 0.45);
+      border-color: rgba(99, 91, 255, 0.48);
       background: linear-gradient(135deg, #FFF5F9, #EEF2FF);
       color: #312E81;
     }}
-    .flow-arrow {{ font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--rose); }}
+    .flow-arrow {{ font-family: var(--font-mono); font-size: 24px; font-weight: 800; color: var(--rose); }}
 
     h2.s-title {{
-      font-size: 31px; font-weight: 850; letter-spacing: -0.025em; color: var(--ink);
-      margin-bottom: 4px;
+      font-size: 36px; font-weight: 850; letter-spacing: -0.025em; color: var(--ink);
+      margin-bottom: 6px; line-height: 1.18;
     }}
-    p.s-sub {{ font-size: 15px; color: var(--ink-2); margin-bottom: 14px; line-height: 1.48; }}
+    p.s-sub {{ font-size: 18.5px; color: var(--ink-2); margin-bottom: 16px; line-height: 1.48; }}
 
-    .content {{ flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; min-height: 0; }}
-    .grid-2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }}
-    .grid-3 {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }}
-    .grid-4 {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: stretch; }}
-    .grid-12 {{ display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 18px; align-items: stretch; }}
+    .content {{ flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; min-height: 0; }}
+    .grid-2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }}
+    .grid-3 {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: stretch; }}
+    .grid-4 {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: stretch; }}
+    .grid-12 {{ display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 20px; align-items: stretch; }}
 
     .card {{
       background: var(--glass); backdrop-filter: blur(16px);
-      border: 1.2px solid var(--border); border-radius: 16px;
-      padding: 16px 18px;
+      border: 1.4px solid var(--border); border-radius: 18px;
+      padding: 22px 24px;
       box-shadow: 0 10px 28px -14px rgba(229, 110, 148, 0.2), 0 2px 6px rgba(26, 29, 36, 0.03);
-      display: flex; flex-direction: column; gap: 8px;
+      display: flex; flex-direction: column; gap: 12px;
     }}
-    .card.indigo {{ border-color: rgba(99, 91, 255, 0.35); background: rgba(248, 249, 255, 0.92); }}
-    .card.emerald {{ border-color: rgba(16, 185, 129, 0.35); background: rgba(240, 253, 244, 0.92); }}
-    .card.rose {{ border-color: rgba(229, 110, 148, 0.45); background: rgba(255, 245, 249, 0.94); }}
+    .card.indigo {{ border-color: rgba(99, 91, 255, 0.38); background: rgba(248, 249, 255, 0.94); }}
+    .card.emerald {{ border-color: rgba(16, 185, 129, 0.38); background: rgba(240, 253, 244, 0.94); }}
+    .card.rose {{ border-color: rgba(229, 110, 148, 0.48); background: rgba(255, 245, 249, 0.95); }}
 
-    .card-kicker {{ font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--rose-deep); }}
+    .card-kicker {{ font-family: var(--font-mono); font-size: 14.5px; font-weight: 800; color: var(--rose-deep); }}
     .card-kicker.indigo {{ color: #3730A3; }}
     .card-kicker.emerald {{ color: #047857; }}
 
-    .card h3 {{ font-size: 17.5px; font-weight: 800; color: var(--ink); letter-spacing: -0.015em; }}
-    .card p, .card li {{ font-size: 13.6px; color: var(--ink-2); line-height: 1.52; }}
-    .card ul {{ padding-left: 17px; display: flex; flex-direction: column; gap: 5px; }}
+    .card h3 {{ font-size: 23px; font-weight: 850; color: var(--ink); letter-spacing: -0.018em; line-height: 1.28; }}
+    .card p, .card li {{ font-size: 17.8px; color: var(--ink-2); line-height: 1.56; }}
+    .card ul {{ padding-left: 20px; display: flex; flex-direction: column; gap: 10px; }}
 
-    /* Concrete Example Callout & Thumbnail Strip */
+    code {{
+      font-family: var(--font-mono); font-size: 0.92em;
+      background: rgba(99, 91, 255, 0.08); color: #3730A3;
+      padding: 1px 6px; border-radius: 5px;
+    }}
+    .ex-box.dark code {{ background: transparent; color: inherit; padding: 0; }}
+
+    /* Concrete Example Callout & Large Image Showcase */
     .ex-box {{
-      border-radius: 10px; padding: 8px 10px; font-size: 12.2px; line-height: 1.46;
-      border: 1px solid rgba(235, 178, 203, 0.5); background: #FFFFFF; color: var(--ink);
+      border-radius: 12px; padding: 14px 16px; font-size: 16px; line-height: 1.54;
+      border: 1.2px solid rgba(235, 178, 203, 0.55); background: #FFFFFF; color: var(--ink);
     }}
-    .ex-box.warn {{ background: #FFFBEB; border-color: #FDE68A; }}
-    .ex-box.ok {{ background: #ECFDF5; border-color: #A7F3D0; }}
+    .ex-box.warn {{ background: #FFFBEB; border-color: #FCD34D; }}
+    .ex-box.ok {{ background: #ECFDF5; border-color: #6EE7B7; }}
     .ex-box.dark {{
-      background: #141726; border-color: rgba(99, 91, 255, 0.4); color: #E2E8F0;
-      font-family: var(--font-mono); font-size: 11.4px; line-height: 1.5;
+      background: #141726; border-color: rgba(99, 91, 255, 0.45); color: #F1F5F9;
+      font-family: var(--font-mono); font-size: 15px; line-height: 1.62;
     }}
-    .ex-head {{ font-size: 11px; font-weight: 800; margin-bottom: 3px; color: var(--rose-deep); }}
+    .ex-head {{ font-size: 14.5px; font-weight: 850; margin-bottom: 5px; color: var(--rose-deep); }}
     .ex-head.warn {{ color: #B45309; }}
     .ex-head.ok {{ color: #047857; }}
     .ex-head.indigo {{ color: #3730A3; }}
-    .ex-txt {{ font-size: 11.8px; color: var(--ink-2); line-height: 1.42; }}
+    .ex-txt {{ font-size: 15.8px; color: var(--ink-2); line-height: 1.54; }}
+
+    .img-showcase {{
+      background: rgba(255, 255, 255, 0.94); border: 1.4px solid var(--border);
+      border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+      box-shadow: 0 8px 22px -12px rgba(15, 23, 42, 0.16);
+    }}
+    .img-cap {{ font-size: 14.5px; font-weight: 800; color: var(--ink); text-align: center; }}
 
     .mono-pill {{
-      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
-      padding: 2px 8px; border-radius: 999px; background: var(--indigo-soft); color: #3730A3;
+      font-family: var(--font-mono); font-size: 13.5px; font-weight: 800;
+      padding: 4px 12px; border-radius: 999px; background: var(--indigo-soft); color: #3730A3;
       white-space: nowrap;
     }}
 
-    .thumb-card {{
-      background: #FFFFFF; border: 1.2px solid var(--border); border-radius: 12px;
-      padding: 8px; display: flex; gap: 10px; align-items: center;
-      box-shadow: 0 6px 16px -10px rgba(15, 23, 42, 0.16);
-    }}
-    .thumb-img {{
-      border-radius: 8px; border: 1px solid #E2E8F0; object-fit: cover; display: block; flex-shrink: 0;
-    }}
-
     table.data-tbl {{
-      width: 100%; border-collapse: collapse; font-size: 12.8px;
-      background: rgba(255,255,255,0.92); border-radius: 14px; overflow: hidden;
-      border: 1px solid var(--border);
+      width: 100%; border-collapse: collapse; font-size: 17px;
+      background: rgba(255,255,255,0.94); border-radius: 16px; overflow: hidden;
+      border: 1.4px solid var(--border);
     }}
     table.data-tbl th, table.data-tbl td {{
-      padding: 9px 12px; text-align: left; border-bottom: 1px solid rgba(235, 178, 203, 0.35);
-      vertical-align: top; line-height: 1.45;
+      padding: 16px 18px; text-align: left; border-bottom: 1px solid rgba(235, 178, 203, 0.4);
+      vertical-align: top; line-height: 1.55;
     }}
     table.data-tbl th {{
       background: linear-gradient(90deg, #FFF0F5, #EEF2FF);
-      font-weight: 800; color: var(--ink); font-size: 12.5px;
+      font-weight: 850; color: var(--ink); font-size: 17.5px;
     }}
     table.data-tbl tr:last-child td {{ border-bottom: none; }}
 
     .fig-frame {{
-      background: #FFFFFF; border: 1.4px solid var(--border); border-radius: 14px;
-      padding: 8px; box-shadow: 0 10px 28px -12px rgba(99, 91, 255, 0.14);
+      background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 12px; box-shadow: 0 12px 32px -12px rgba(99, 91, 255, 0.16);
       display: flex; align-items: center; justify-content: center; overflow: hidden;
     }}
-    .fig-frame img {{ max-width: 100%; max-height: 365px; object-fit: contain; display: block; }}
+    .fig-frame img {{ max-width: 100%; max-height: 525px; object-fit: contain; display: block; }}
+    .fig-frame.fig-large {{ flex: 1; }}
+    .fig-frame.fig-large img {{ max-height: 530px; width: 100%; }}
+
+    .metric-strip {{
+      display: flex; align-items: center; justify-content: space-around; flex-wrap: wrap; gap: 14px;
+      background: rgba(255, 255, 255, 0.94); border: 1.4px solid var(--border); border-radius: 14px;
+      padding: 12px 20px; font-size: 16.5px; color: var(--ink);
+    }}
 
     .formula-box {{
-      font-family: var(--font-mono); font-size: 12.4px; font-weight: 600;
-      padding: 10px 15px; border-radius: 12px;
-      background: #141726; color: #F8FAFC; line-height: 1.58;
-      border: 1px solid rgba(99, 91, 255, 0.38);
+      font-family: var(--font-mono); font-size: 15.5px; font-weight: 600;
+      padding: 14px 20px; border-radius: 14px;
+      background: #141726; color: #F8FAFC; line-height: 1.65;
+      border: 1.2px solid rgba(99, 91, 255, 0.42);
     }}
     .formula-box .hl {{ color: #FF7EB6; }}
     .formula-box .hl2 {{ color: #58C4DD; }}
     .formula-box .hl3 {{ color: #83C167; }}
 
-    /* Pure-Black Manim / KGW Paper-Style Architecture Diagram (Slide 4) */
+    /* Pure-Black Manim / KGW Paper-Style Architecture Diagram (Slide 6) */
     .stage-3b1b {{
       background: #000000; border-radius: 14px;
       border: 1px solid #262A34;
@@ -272,26 +1153,22 @@ def build_presentation() -> Path:
       display: flex; flex-direction: column;
     }}
     .manim-wrap {{
-      position: relative; width: 100%; height: 500px; background: #000000;
+      position: relative; width: 100%; height: 558px; background: #000000;
     }}
     #arch-svg {{ width: 100%; height: 100%; display: block; }}
-    .m-box {{ fill: #000000; stroke: #E2E8F0; stroke-width: 1.6; }}
+    .m-box {{ fill: #000000; stroke: #E2E8F0; stroke-width: 1.8; }}
     .m-box.orange {{ stroke: #D99B58; }}
     .m-box.green {{ stroke: #6DA35C; }}
     .m-box.cyan {{ stroke: #58B8D0; }}
     .m-box.coral {{ stroke: #D15B4E; }}
-    .m-title {{ fill: #F8FAFC; font-family: var(--font-sans); font-size: 15px; font-weight: 700; text-anchor: middle; }}
-    .m-sub {{ fill: #94A3B8; font-family: var(--font-mono); font-size: 11px; font-weight: 500; text-anchor: middle; }}
-    .m-math {{ fill: #F8FAFC; font-family: 'Georgia', 'Times New Roman', serif; font-style: italic; font-size: 18px; }}
-    .m-math.green {{ fill: #78B866; }}
-    .m-math.orange {{ fill: #E2A35E; }}
-    .m-math.coral {{ fill: #E06C60; }}
-    .m-edge {{ fill: none; stroke: #CBD5E1; stroke-width: 1.5; }}
+    .m-title {{ fill: #F8FAFC; font-family: var(--font-sans); font-size: 16px; font-weight: 800; text-anchor: middle; }}
+    .m-sub {{ fill: #CBD5E1; font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; text-anchor: middle; }}
+    .m-edge {{ fill: none; stroke: #CBD5E1; stroke-width: 1.8; }}
     .m-edge.orange {{ stroke: #D99B58; }}
     .m-edge.green {{ stroke: #6DA35C; }}
     .m-edge.coral {{ stroke: #D15B4E; stroke-dasharray: 6 5; }}
     .m-edge.cyan {{ stroke: #58B8D0; }}
-    .m-tile {{ stroke: #E2E8F0; stroke-width: 1; }}
+    .m-tile {{ stroke: #E2E8F0; stroke-width: 1.1; }}
     .m-group {{ transition: opacity 0.25s ease; }}
     .m-group.dim {{ opacity: 0.16; }}
     .m-pulse {{ opacity: 0.95; }}
@@ -299,13 +1176,13 @@ def build_presentation() -> Path:
       display: flex; align-items: center; justify-content: space-between;
       padding: 10px 20px; background: #080A0F; border-top: 1px solid #1E222D;
     }}
-    .nn-legend {{ display: flex; align-items: center; gap: 18px; font-size: 12.2px; color: #CBD5E1; font-weight: 600; }}
-    .leg-dot {{ display: inline-block; width: 18px; height: 2.5px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }}
+    .nn-legend {{ display: flex; align-items: center; gap: 18px; font-size: 13.5px; color: #E2E8F0; font-weight: 600; }}
+    .leg-dot {{ display: inline-block; width: 18px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }}
     .b1b-btns {{ display: flex; gap: 8px; flex-wrap: wrap; }}
     .b1b-btn {{
-      padding: 5px 12px; border-radius: 999px;
-      border: 1px solid #2C3344; background: #11151E; color: #CBD5E1;
-      font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;
+      padding: 6px 14px; border-radius: 999px;
+      border: 1px solid #2C3344; background: #11151E; color: #E2E8F0;
+      font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;
     }}
     .b1b-btn:hover, .b1b-btn.active {{
       background: #1B283A; color: #FFFFFF; border-color: #58B8D0;
@@ -313,48 +1190,48 @@ def build_presentation() -> Path:
 
     /* Video Slot */
     .video-shell {{
-      background: #14121D; border-radius: 16px; border: 2px solid rgba(229, 110, 148, 0.55);
+      background: #14121D; border-radius: 16px; border: 2px solid rgba(229, 110, 148, 0.58);
       overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      min-height: 410px; position: relative;
+      min-height: 495px; position: relative;
     }}
-    .video-shell video {{ width: 100%; height: 100%; max-height: 430px; object-fit: contain; display: none; background: #000; }}
+    .video-shell video {{ width: 100%; height: 100%; max-height: 515px; object-fit: contain; display: none; background: #000; }}
     .video-placeholder {{
-      text-align: center; color: #F8FAFC; padding: 26px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+      text-align: center; color: #F8FAFC; padding: 28px; display: flex; flex-direction: column; align-items: center; gap: 16px;
     }}
     .video-btn {{
-      padding: 9px 17px; border-radius: 11px; border: none; cursor: pointer;
+      padding: 11px 20px; border-radius: 12px; border: none; cursor: pointer;
       background: linear-gradient(90deg, #E56E94, #635BFF); color: #fff;
-      font-weight: 700; font-size: 13.5px;
+      font-weight: 800; font-size: 15.5px;
     }}
-    .video-btn.secondary {{ background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); }}
+    .video-btn.secondary {{ background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.3); }}
 
-    .ref-list {{ display: flex; flex-direction: column; gap: 8px; list-style: none; }}
+    .ref-list {{ display: flex; flex-direction: column; gap: 10px; list-style: none; }}
     .ref-list li {{
-      background: rgba(255,255,255,0.92); border: 1px solid var(--border);
-      border-radius: 11px; padding: 9px 14px; font-size: 13.2px; color: var(--ink-2); line-height: 1.45;
-      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      background: rgba(255,255,255,0.94); border: 1.2px solid var(--border);
+      border-radius: 12px; padding: 12px 18px; font-size: 16px; color: var(--ink-2); line-height: 1.48;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
     }}
     .ref-list strong {{ color: var(--ink); }}
     .ref-use {{
-      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
-      padding: 3px 9px; border-radius: 8px; background: var(--rose-soft); color: var(--rose-deep);
+      font-family: var(--font-mono); font-size: 13.5px; font-weight: 700;
+      padding: 5px 12px; border-radius: 8px; background: var(--rose-soft); color: var(--rose-deep);
       white-space: nowrap; flex-shrink: 0;
     }}
 
     .nav-bar {{
-      position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 30;
+      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 30;
       display: flex; align-items: center; gap: 10px;
-      padding: 5px 15px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(16px);
+      padding: 5px 16px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(16px);
       border: 1.2px solid var(--border);
-      box-shadow: 0 8px 24px rgba(229, 110, 148, 0.2);
+      box-shadow: 0 8px 24px rgba(229, 110, 148, 0.22);
     }}
     .nav-bar button {{
-      padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border);
-      background: #FFF7F9; color: var(--ink); font-size: 12.5px; font-weight: 700; cursor: pointer;
+      padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: #FFF7F9; color: var(--ink); font-size: 13.5px; font-weight: 700; cursor: pointer;
     }}
     .nav-bar button:hover {{ background: var(--rose-soft); color: var(--rose-deep); }}
-    #counter {{ font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--ink); min-width: 62px; text-align: center; }}
+    #counter {{ font-family: var(--font-mono); font-size: 13.5px; font-weight: 800; color: var(--ink); min-width: 70px; text-align: center; }}
 
     #toc-modal {{
       position: absolute; inset: 0; z-index: 60; background: rgba(20, 18, 29, 0.65);
@@ -362,12 +1239,12 @@ def build_presentation() -> Path:
     }}
     #toc-modal.open {{ display: flex; }}
     .toc-box {{
-      width: 1060px; max-height: 680px; overflow-y: auto; background: #FFFFFF;
+      width: 1180px; max-height: 720px; overflow-y: auto; background: #FFFFFF;
       border-radius: 20px; padding: 24px 28px; border: 1.5px solid var(--border);
     }}
-    .toc-grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }}
+    .toc-grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }}
     .toc-item {{
-      padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+      padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border);
       background: #FFFBFD; cursor: pointer;
     }}
     .toc-item:hover, .toc-item.cur {{ background: var(--rose-soft); border-color: var(--rose); }}
@@ -380,678 +1257,11 @@ def build_presentation() -> Path:
       <div class="orb orb-b"></div>
       <div class="orb orb-c"></div>
     </div>
-    <div id="progress" style="width: 7.7%"></div>
-
-    <!-- SLIDE 1: CLEAN HERO COVER -->
-    <section class="slide active" data-title="표지 · EVA-Magi Multi Agent Orchestration System">
-      <div class="slide-top"><span class="slide-idx">01 / 13</span></div>
-      <div class="content" style="justify-content:center;padding:0 12px;">
-        <h1 class="hero-title">EVA-Magi<br/>Multi Agent Orchestration System</h1>
-        <p style="font-size:21px;color:var(--ink-2);line-height:1.62;max-width:1160px;font-weight:500;">
-          <strong>AI-Hub · 2022 개정 교육과정 · 교육론 원전 데이터셋</strong>을 직접 구축해 RAG로 검색하고,<br/>
-          신뢰할 수 있는 정량 메트릭 평가·교정 루프를 거쳐 <strong>수업안(HWP)과 인터랙티브 수업발표자료</strong>를 자동 생성하는 멀티 에이전트 시스템
-        </p>
-        <div class="hero-flow">
-          <div class="flow-node">AI-Hub · 교육과정 · 교육론 데이터셋</div>
-          <span class="flow-arrow">→</span>
-          <div class="flow-node">Fine-Tuned RAG 검색</div>
-          <span class="flow-arrow">→</span>
-          <div class="flow-node accent">신뢰 메트릭 평가 · 교정 (Magi)</div>
-          <span class="flow-arrow">→</span>
-          <div class="flow-node">수업안(HWP) &amp; 수업발표자료 생성</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 2: MOTIVATION WITH CONCRETE VISUAL EXAMPLES -->
-    <section class="slide" data-title="1. 작품 제작 동기">
-      <div class="slide-top"><span class="slide-idx">02 / 13</span></div>
-      <h2 class="s-title">작품 제작 동기: 기존 제로샷 AI 수업안의 구조적 한계</h2>
-      <p class="s-sub">일반 LLM에 단순 프롬프트로 수업안을 요청할 때 발생하는 3가지 핵심 문제를 실제 출력 사례와 함께 진단했습니다.</p>
-      <div class="content">
-        <div class="grid-3">
-          <div class="card rose">
-            <span class="card-kicker">문제 1 · 근거 Context 부재</span>
-            <h3>교육과정·지도서 기반 결여</h3>
-            <ul>
-              <li>제로샷 LLM은 국가 2022 개정 성취기준과 단원별 지도 중점, 대표 오개념에 대한 검증된 컨텍스트 없이 일반 지식에 의존함.</li>
-              <li>실제 교과서 흐름과 어긋나거나 환각이 섞인 활동이 출력됨.</li>
-            </ul>
-            <div class="ex-box warn" style="margin-top:auto;">
-              <div class="ex-head warn">구체 대비 예시</div>
-              <div class="ex-txt"><strong>일반 LLM:</strong> 출처 없는 임의 목표·추상적 설명 나열<br/><strong>EVA-Magi RAG:</strong> <code>[4과05-01]</code> 성취기준 + <code>AI-Hub #71855</code> 변인 통제 실험 근거 직접 인용</div>
-            </div>
-          </div>
-
-          <div class="card indigo">
-            <span class="card-kicker indigo">문제 2 · 학습자 발달단계 미반영</span>
-            <h3>교육론 기반 수업 설계 부재</h3>
-            <ul>
-              <li>초등 학습자의 인지 발달 특성과 구체적 조작·시각화 단계를 무시하고 추상 설명이나 단순 문제 풀이 위주로 구성함.</li>
-              <li>수업안 흐름과 직관적으로 연결되는 인터랙티브 수업발표자료가 함께 제공되지 않음.</li>
-            </ul>
-            <div class="ex-box" style="margin-top:auto;display:flex;gap:8px;align-items:center;">
-              <img src="{img_slide_3d}" class="thumb-img" style="width:94px;height:62px;" alt="수업발표자료 예시" />
-              <div class="ex-txt"><strong>해결 예시:</strong> 교사 발문·예상 반응과 1:1 연동되는 3D/2D 인터랙티브 수업자료 동시 생성</div>
-            </div>
-          </div>
-
-          <div class="card emerald">
-            <span class="card-kicker emerald">문제 3 · 현장 문서 규격 정밀 작성</span>
-            <h3>글꼴·글자 크기·수업안 양식 정합</h3>
-            <ul>
-              <li>현장 수업안은 지정된 글꼴, 글자 크기, 표 테두리, 항목 구성을 정확히 지켜 HWP 문서로 작성해야 함.</li>
-              <li><strong>HOP 오픈소스 프로그램</strong>을 에이전트에 연동해 양식 깨짐 없이 HWP 파일을 규격대로 자동 작성함.</li>
-            </ul>
-            <div class="ex-box ok" style="margin-top:auto;display:flex;gap:8px;align-items:center;">
-              <img src="{img_hwp_body}" class="thumb-img" style="width:66px;height:84px;" alt="실제 HWP 본문 출력 예시" />
-              <div class="ex-txt"><strong>실제 출력 예시:</strong> 명조 글꼴·표 점선/실선·과정(분)·중심내용·발문·유의점(※) 칸이 정확히 정렬된 HWP 문서</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 3: PURPOSE & CONTENT WITH CONCRETE EXAMPLES & IMAGES -->
-    <section class="slide" data-title="2. 제작 목적 및 핵심 내용">
-      <div class="slide-top"><span class="slide-idx">03 / 13</span></div>
-      <h2 class="s-title">제작 목적 및 핵심 작품 내용</h2>
-      <p class="s-sub">자연어 입력부터 검증된 수업안·수업발표자료 출력까지 4가지 핵심 목표와 실제 산출 예시입니다.</p>
-      <div class="content">
-        <div class="grid-2">
-          <div class="card indigo">
-            <span class="card-kicker indigo">목적 1 · 자연어 기반 교육과정·교육론 결합 수업안</span>
-            <h3>신뢰할 수 있는 근거 중심 수업 설계</h3>
-            <p>교사가 자연어로 수업을 요청하면 관련 <strong>2022 개정 교육과정 내용·성취기준(Criteria)</strong>과 해당 수업에 적합한 <strong>교육철학·수업론 원리</strong>를 자동 결합해 수업안을 작성합니다.</p>
-            <div class="ex-box">
-              <div class="ex-head indigo">실제 자연어 → 자동 매칭 예시</div>
-              <div class="ex-txt"><strong>입력:</strong> “초3 도덕 생명이 소중한 까닭 탐구 수업안 만들어줘”<br/><strong>자동 결합:</strong> 국정 도덕3 교과서·지도서 + <code>[4도01-01]</code> + 공감·역할극·성찰 수업론</div>
-            </div>
-          </div>
-
-          <div class="card rose">
-            <span class="card-kicker">목적 2 · 수업안 연계 수업발표자료 자동 생성</span>
-            <h3>학습 흐름과 정합된 인터랙티브 발표자료</h3>
-            <p>수업안의 도입–전개–정리 흐름과 발문을 그대로 반영해 교실에서 즉시 활용할 수 있는 인터랙티브 수업발표자료를 자동 구성합니다.</p>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;">
-              <img src="{img_slide_cover}" class="thumb-img" style="width:100%;height:92px;" alt="수업발표자료 표지 예시" />
-              <img src="{img_slide_3d}" class="thumb-img" style="width:100%;height:92px;" alt="수업발표자료 활동 예시" />
-            </div>
-          </div>
-
-          <div class="card emerald">
-            <span class="card-kicker emerald">목적 3 · 하네싱 및 정량 메트릭 기반 출력</span>
-            <h3>평가·교정 루프를 통과한 산출물 보장</h3>
-            <p>단발성 생성이 아닌 Critic 모델의 4축 정량 평가와 자동 교정 하네싱을 통과한 수업안(HOP HWP)과 발표자료만 최종 출력합니다.</p>
-            <div class="ex-box ok" style="display:flex;gap:10px;align-items:center;margin-top:auto;">
-              <img src="{img_hwp_cover}" class="thumb-img" style="width:58px;height:76px;" alt="HWP 표지 예시" />
-              <div class="ex-txt"><strong>하네스 교정 예시:</strong> 초안 <code>2.5/5.0 (발문 부족·조작 누락)</code> → Critic 피드백 반영 → <strong>교정본 5.0/5.0 PASS</strong> → HOP HWP 출력</div>
-            </div>
-          </div>
-
-          <div class="card">
-            <span class="card-kicker">목적 4 · 로컬 분산 멀티 에이전트 파이프라인</span>
-            <h3>Apple M6 로컬 ML + OpenCode Go 오케스트레이션</h3>
-            <p><strong>Mac mini M6 (32GB)</strong>가 Fine-Tuned 검색기·평가기를 전담 서빙하고, 개발 호스트는 <strong>OpenCode Go DeepSeek 4.1</strong>로 생성·오케스트레이션만 수행합니다.</p>
-            <div class="ex-box dark" style="margin-top:auto;">
-              Mac M6 (:8095) → /v1/embeddings (EmbeddingGemma-2 LoRA)<br/>
-              OpenCode Go    → deepseek-v4.1-flash (Draft/Refine JSON)<br/>
-              Mac M6 (:8095) → /v1/critic/score (Qwen3-4B MLX LoRA)
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 4: MANIM / KGW PAPER-STYLE BLOCK & VECTOR ARCHITECTURE WITH OFFICIAL LOGOS -->
-    <section class="slide" data-title="3. 시스템 전체 아키텍처 (Manim 블록·벡터 다이어그램)">
-      <div class="slide-top"><span class="slide-idx">04 / 13</span></div>
-      <h2 class="s-title">EVA-Magi 멀티 에이전트 데이터 · ML · LLM 아키텍처</h2>
-      <p class="s-sub">자연어 입력(q)이 Fine-Tuned RAG 검색, DeepSeek 4.1 생성, Qwen3-4B 4축 메트릭 평가·교정을 거쳐 최종 산출물로 출력되는 실제 구조</p>
-      <div class="content">
-        <div class="stage-3b1b">
-          <div class="manim-wrap">
-            <svg id="arch-svg" viewBox="0 0 1324 500" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <marker id="arr-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                  <path d="M0 1 L10 5 L0 9 z" fill="#CBD5E1"/>
-                </marker>
-                <marker id="arr-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                  <path d="M0 1 L10 5 L0 9 z" fill="#D99B58"/>
-                </marker>
-                <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                  <path d="M0 1 L10 5 L0 9 z" fill="#6DA35C"/>
-                </marker>
-                <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                  <path d="M0 1 L10 5 L0 9 z" fill="#D15B4E"/>
-                </marker>
-                <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                  <path d="M0 1 L10 5 L0 9 z" fill="#58B8D0"/>
-                </marker>
-              </defs>
-
-              <!-- Title inside black board -->
-              <text x="662" y="28" fill="#F8FAFC" font-size="19" font-weight="700" text-anchor="middle" font-family="Pretendard, sans-serif">EVA-Magi Multi Agent Orchestration Pipeline</text>
-
-              <!-- ── GROUP 1: INPUTS + SUBJECT GATE + HYBRID RETRIEVAL ── -->
-              <g class="m-group" data-group="rag">
-                <!-- 1A) Natural Language Query with LABELED concrete Korean tokens -->
-                <rect x="20" y="54" width="212" height="92" class="m-box"/>
-                <text x="126" y="77" class="m-title" style="font-size:13.5px;">자연어 수업 요청 (입력)</text>
-                <rect x="30" y="90" width="44" height="24" rx="4" fill="#4C9BB0" class="m-tile"/>
-                <text x="52" y="106" fill="#FFFFFF" font-size="11.5" font-weight="800" text-anchor="middle" font-family="Pretendard,sans-serif">초3</text>
-                <rect x="79" y="90" width="44" height="24" rx="4" fill="#D99B58" class="m-tile"/>
-                <text x="101" y="106" fill="#FFFFFF" font-size="11.5" font-weight="800" text-anchor="middle" font-family="Pretendard,sans-serif">도덕</text>
-                <rect x="128" y="90" width="44" height="24" rx="4" fill="#6DA35C" class="m-tile"/>
-                <text x="150" y="106" fill="#FFFFFF" font-size="11.5" font-weight="800" text-anchor="middle" font-family="Pretendard,sans-serif">생명</text>
-                <rect x="177" y="90" width="45" height="24" rx="4" fill="#8C6A9E" class="m-tile"/>
-                <text x="199" y="106" fill="#FFFFFF" font-size="11" font-weight="800" text-anchor="middle" font-family="Pretendard,sans-serif">수업안</text>
-                <text x="126" y="135" class="m-sub">자유 자연어 문장 입력</text>
-
-                <!-- 1B) Trusted Corpus Box (LARGE Official AI-Hub + 교육부 + HF Logos) -->
-                <rect x="20" y="198" width="212" height="176" class="m-box orange"/>
-                <rect x="30" y="208" width="192" height="46" rx="8" fill="#FFFFFF"/>
-                <image href="{logo_aihub}" x="36" y="212" width="118" height="38" preserveAspectRatio="xMidYMid meet"/>
-                <image href="{logo_hf}" x="172" y="212" width="40" height="38" preserveAspectRatio="xMidYMid meet"/>
-                <rect x="30" y="260" width="192" height="42" rx="8" fill="#FFFFFF"/>
-                <image href="{logo_moe}" x="38" y="264" width="176" height="34" preserveAspectRatio="xMidYMid meet"/>
-                <text x="126" y="328" class="m-title" style="font-size:14px;">신뢰 원천 데이터셋</text>
-                <text x="126" y="348" class="m-sub">전처리·청킹 완료 (261청크)</text>
-                <text x="126" y="364" class="m-sub" style="fill:#D99B58;">[과목|단원|출처] 메타 태깅</text>
-
-                <!-- Both Query & Corpus enter Subject Gate -->
-                <path id="p-q-gate" d="M 232 100 L 252 100 L 252 204 L 270 204" class="m-edge" marker-end="url(#arr-w)"/>
-                <path id="p-db-gate" d="M 232 286 L 252 286 L 252 246 L 270 246" class="m-edge orange" marker-end="url(#arr-o)"/>
-
-                <!-- 1C) Subject Gate (Real-time subject filtering box) -->
-                <rect x="276" y="152" width="150" height="156" class="m-box orange"/>
-                <text x="351" y="178" class="m-title" style="font-size:14px;">교과 게이트</text>
-                <text x="351" y="196" class="m-sub">질의 과목 자동 추출</text>
-                <rect x="288" y="208" width="126" height="22" rx="4" fill="#1B3A24" stroke="#6DA35C" stroke-width="1"/>
-                <text x="351" y="223" fill="#86EFAC" font-size="11.5" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">해당 과목 (도덕) ✓</text>
-                <rect x="288" y="235" width="126" height="22" rx="4" fill="#1B3A24" stroke="#6DA35C" stroke-width="1"/>
-                <text x="351" y="250" fill="#86EFAC" font-size="11.5" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">공통 교육론 ✓</text>
-                <rect x="288" y="262" width="126" height="22" rx="4" fill="#3B1A1A" stroke="#D15B4E" stroke-width="1"/>
-                <text x="351" y="277" fill="#FCA5A5" font-size="11.5" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">타 교과 제외 ✕</text>
-                <text x="351" y="300" class="m-sub" style="fill:#D99B58;">후보 풀 1차 필터링</text>
-
-                <!-- Subject Gate sends filtered docs + query to BOTH Dense (EmbeddingGemma-2) and Lexical (TF-IDF) -->
-                <path id="p-gate-dense" d="M 426 204 L 448 204 L 448 118 L 466 118" class="m-edge cyan" marker-end="url(#arr-b)"/>
-                <path id="p-gate-lex" d="M 426 254 L 448 254 L 448 312 L 466 312" class="m-edge orange" marker-end="url(#arr-o)"/>
-
-                <!-- 1D-Top) EmbeddingGemma-2 LoRA (LARGE Official Google + Google Brain + Gemma Logos) -->
-                <rect x="472" y="48" width="218" height="146" class="m-box cyan"/>
-                <rect x="482" y="58" width="198" height="54" rx="8" fill="#FFFFFF"/>
-                <image href="{logo_google}" x="490" y="67" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>
-                <image href="{logo_deepmind}" x="532" y="67" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>
-                <image href="{logo_gemma}" x="574" y="67" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>
-                <text x="646" y="83" fill="#0F172A" font-size="11.5" font-weight="900" text-anchor="middle" font-family="Pretendard,sans-serif">Google</text>
-                <text x="646" y="99" fill="#3730A3" font-size="11.5" font-weight="900" text-anchor="middle" font-family="Pretendard,sans-serif">Brain</text>
-                <text x="581" y="138" class="m-title" style="font-size:15px;">EmbeddingGemma-2</text>
-                <text x="581" y="158" class="m-sub">MPS LoRA (768d 의미 검색)</text>
-                <text x="581" y="177" class="m-sub" style="fill:#58B8D0;">Recall@5 1.000 · 마진 4.1×</text>
-
-                <!-- 1D-Bottom) Korean Char TF-IDF Lexical Scorer -->
-                <rect x="472" y="264" width="218" height="96" class="m-box orange"/>
-                <text x="581" y="295" class="m-title" style="font-size:14.5px;">키워드 검색 (TF-IDF)</text>
-                <text x="581" y="317" class="m-sub">한국어 char(2~4) 어휘 일치</text>
-                <text x="581" y="336" class="m-sub" style="fill:#D99B58;">성취기준 코드·용어 정밀 매칭</text>
-
-                <!-- Explicit Korean-labeled weighted fusion into (+) -->
-                <path id="p-dense-plus" d="M 690 120 L 748 120 L 748 198" class="m-edge cyan" marker-end="url(#arr-b)"/>
-                <text x="720" y="110" fill="#58B8D0" font-size="11.5" font-weight="800" text-anchor="middle" font-family="Pretendard,sans-serif">의미 ×0.75</text>
-
-                <path id="p-lex-plus" d="M 690 312 L 748 312 L 748 250" class="m-edge orange" marker-end="url(#arr-o)"/>
-                <text x="720" y="332" fill="#D99B58" font-size="11.5" font-weight="800" text-anchor="middle" font-family="Pretendard,sans-serif">어휘 ×0.25</text>
-
-                <circle cx="748" cy="224" r="20" fill="#000000" stroke="#F8FAFC" stroke-width="1.8"/>
-                <text x="748" y="231" fill="#F8FAFC" font-size="22" font-weight="600" text-anchor="middle">+</text>
-                <text x="748" y="266" class="m-sub" style="fill:#86EFAC;">Top-6 근거</text>
-              </g>
-
-              <!-- ── GROUP 2: DEEPSEEK 4.1 GENERATOR (LARGE OFFICIAL DEEPSEEK LOGO) ── -->
-              <g class="m-group" data-group="gen">
-                <path id="p-plus-gen" d="M 768 224 L 792 224 L 792 142 L 808 142" class="m-edge green" marker-end="url(#arr-g)"/>
-                <rect x="814" y="68" width="204" height="148" class="m-box green"/>
-                <rect x="824" y="78" width="184" height="54" rx="8" fill="#FFFFFF"/>
-                <image href="{logo_deepseek}" x="834" y="84" width="44" height="42" preserveAspectRatio="xMidYMid meet"/>
-                <text x="940" y="103" fill="#0F172A" font-size="15.5" font-weight="900" text-anchor="middle" font-family="Pretendard,sans-serif">DeepSeek</text>
-                <text x="940" y="122" fill="#2563EB" font-size="12.5" font-weight="800" text-anchor="middle" font-family="JetBrains Mono,monospace">v4.1 Flash</text>
-                <text x="916" y="160" class="m-title" style="font-size:15px;">수업안·자료 생성기</text>
-                <text x="916" y="182" class="m-sub">OpenCode Go CLI</text>
-                <text x="916" y="200" class="m-sub" style="fill:#6DA35C;">근거 기반 초안·교정 생성</text>
-              </g>
-
-              <!-- ── GROUP 3: QWEN3-4B MLX LORA CRITIC & LABELED 4-AXIS METRICS ── -->
-              <g class="m-group" data-group="critic">
-                <path id="p-gen-cri" d="M 1018 142 L 1068 142" class="m-edge" marker-end="url(#arr-w)"/>
-                <text x="1043" y="132" fill="#CBD5E1" font-size="11" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">초안</text>
-
-                <rect x="1074" y="68" width="214" height="148" class="m-box"/>
-                <rect x="1084" y="78" width="194" height="54" rx="8" fill="#FFFFFF"/>
-                <image href="{logo_qwen}" x="1096" y="85" width="42" height="40" preserveAspectRatio="xMidYMid meet"/>
-                <text x="1204" y="103" fill="#0F172A" font-size="16" font-weight="900" text-anchor="middle" font-family="Pretendard,sans-serif">Qwen3-4B</text>
-                <text x="1204" y="122" fill="#6D28D9" font-size="11.5" font-weight="800" text-anchor="middle" font-family="JetBrains Mono,monospace">MLX LoRA</text>
-                <text x="1181" y="160" class="m-title" style="font-size:15px;">Magi Critic 평가기</text>
-                <text x="1181" y="182" class="m-sub">Apple M6 32GB</text>
-                <text x="1181" y="200" class="m-sub">4축 루브릭 정량 채점</text>
-
-                <!-- 4 LABELED Metric Boxes (clear Korean labels, zero mystery squares!) -->
-                <path id="p-cri-s" d="M 1181 216 L 1181 240" class="m-edge"/>
-                <rect x="1102" y="242" width="158" height="22" rx="4" fill="#1B3A24" stroke="#6DA35C" stroke-width="1.2"/>
-                <text x="1181" y="257" fill="#86EFAC" font-size="11.5" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">S1 성취기준 정합성 (1~5)</text>
-                <rect x="1102" y="268" width="158" height="22" rx="4" fill="#1B3A24" stroke="#6DA35C" stroke-width="1.2"/>
-                <text x="1181" y="283" fill="#86EFAC" font-size="11.5" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">S2 학습자 발달적합성 (1~5)</text>
-                <rect x="1102" y="294" width="158" height="22" rx="4" fill="#1B3A24" stroke="#6DA35C" stroke-width="1.2"/>
-                <text x="1181" y="309" fill="#86EFAC" font-size="11.5" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">S3 표상 전개 구조 (1~5)</text>
-                <rect x="1102" y="320" width="158" height="22" rx="4" fill="#3B1A1A" stroke="#D15B4E" stroke-width="1.2"/>
-                <text x="1181" y="335" fill="#FCA5A5" font-size="11.5" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">S4 수업 구성 완결성 (1~5)</text>
-
-                <!-- Iterative Refinement Feedback Loop back to DeepSeek 4.1 -->
-                <path id="p-loop" d="M 1102 331 L 916 331 L 916 222" class="m-edge coral" marker-end="url(#arr-c)"/>
-                <text x="1008" y="352" fill="#E06C60" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Pretendard,sans-serif">평균 &lt; 4.0 : 피드백 교정 루프</text>
-              </g>
-
-              <!-- ── GROUP 4: FINAL OUTPUTS (LARGE HOP HWP + PROCESSING / P5.JS LOGOS) ── -->
-              <g class="m-group" data-group="out">
-                <path id="p-s-out1" d="M 1181 342 L 1181 372 L 948 372 L 948 388" class="m-edge green" marker-end="url(#arr-g)"/>
-                <path id="p-s-out2" d="M 1181 342 L 1181 388" class="m-edge cyan" marker-end="url(#arr-b)"/>
-                <text x="1226" y="366" fill="#86EFAC" font-size="12" font-weight="800" text-anchor="middle" font-family="JetBrains Mono,monospace">PASS ≥ 4.0</text>
-
-                <!-- Output 1: HOP HWP Lesson Plan -->
-                <rect x="814" y="394" width="256" height="88" class="m-box green"/>
-                <rect x="828" y="414" width="48" height="48" rx="10" fill="#0095DA"/>
-                <text x="852" y="447" fill="#FFFFFF" font-size="26" font-weight="900" text-anchor="middle" font-family="Pretendard,sans-serif">한</text>
-                <text x="970" y="432" class="m-title" style="font-size:15px;">HOP · HWP 수업안</text>
-                <text x="970" y="454" class="m-sub">글꼴·크기·표 양식 정합</text>
-
-                <!-- Output 2: Processing + p5.js Interactive Slides -->
-                <rect x="1096" y="394" width="192" height="88" class="m-box cyan"/>
-                <rect x="1108" y="404" width="168" height="42" rx="8" fill="#FFFFFF"/>
-                <image href="{logo_processing}" x="1120" y="409" width="34" height="32" preserveAspectRatio="xMidYMid meet"/>
-                <image href="{logo_p5}" x="1164" y="409" width="96" height="32" preserveAspectRatio="xMidYMid meet"/>
-                <text x="1192" y="468" class="m-title" style="font-size:14.5px;">수업발표자료</text>
-              </g>
-
-              <!-- Animated signal packets traveling along the real dataflow paths -->
-              <circle class="m-pulse" r="4" fill="#F8FAFC"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#p-q-gate"/></animateMotion></circle>
-              <circle class="m-pulse" r="4" fill="#D99B58"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#p-db-gate"/></animateMotion></circle>
-              <circle class="m-pulse" r="4" fill="#58B8D0"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#p-gate-dense"/></animateMotion></circle>
-              <circle class="m-pulse" r="4" fill="#D99B58"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#p-gate-lex"/></animateMotion></circle>
-              <circle class="m-pulse" r="4" fill="#58B8D0"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#p-dense-plus"/></animateMotion></circle>
-              <circle class="m-pulse" r="4" fill="#6DA35C"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#p-plus-gen"/></animateMotion></circle>
-              <circle class="m-pulse" r="4" fill="#F8FAFC"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#p-gen-cri"/></animateMotion></circle>
-              <circle class="m-pulse" r="4" fill="#D15B4E"><animateMotion dur="3.2s" repeatCount="indefinite"><mpath href="#p-loop"/></animateMotion></circle>
-              <circle class="m-pulse" r="4" fill="#6DA35C"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#p-s-out1"/></animateMotion></circle>
-              <circle class="m-pulse" r="4" fill="#58B8D0"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#p-s-out2"/></animateMotion></circle>
-            </svg>
-          </div>
-
-          <div class="nn-footer-bar">
-            <div class="nn-legend">
-              <span><span class="leg-dot" style="background:#58B8D0;"></span>Dense 임베딩 / 발표자료</span>
-              <span><span class="leg-dot" style="background:#D99B58;"></span>원천 데이터 / 메타 게이트</span>
-              <span><span class="leg-dot" style="background:#6DA35C;"></span>근거 합성 / PASS 출력</span>
-              <span><span class="leg-dot" style="background:#D15B4E;"></span>Critic 피드백 교정 루프</span>
-              <span style="display:inline-flex;align-items:center;gap:5px;color:#94A3B8;">
-                <img src="{logo_apple}" alt="Apple" style="height:12px;opacity:0.85;" /> Mac M6 32GB
-              </span>
-            </div>
-            <div class="b1b-btns">
-              <button class="b1b-btn active" type="button" onclick="setArchFocus('all', this)">전체 흐름</button>
-              <button class="b1b-btn" type="button" onclick="setArchFocus('rag', this)">① 데이터·RAG</button>
-              <button class="b1b-btn" type="button" onclick="setArchFocus('gen', this)">② DeepSeek</button>
-              <button class="b1b-btn" type="button" onclick="setArchFocus('critic', this)">③ Qwen Critic</button>
-              <button class="b1b-btn" type="button" onclick="setArchFocus('out', this)">④ 최종 출력</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 5: TRUSTED DATASETS WITH REAL SOURCE THUMBNAILS & SAMPLE SNIPPETS -->
-    <section class="slide" data-title="4. 신뢰도 있는 RAG 데이터셋 구축">
-      <div class="slide-top"><span class="slide-idx">05 / 13</span></div>
-      <h2 class="s-title">신뢰도 있는 RAG 데이터셋 원천 · 실물 자료 및 활용 목적</h2>
-      <p class="s-sub">각 원천 자료가 파이프라인에서 어떤 구체적 역할을 수행하는지 실제 적재 샘플과 함께 구성했습니다.</p>
-      <div class="content">
-        <table class="data-tbl">
-          <thead>
-            <tr>
-              <th style="width:22%">데이터 원천</th>
-              <th style="width:23%">원천 출처</th>
-              <th style="width:55%">구축 방식 및 핵심 활용 역할 (구체적 데이터 예시 포함)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>AI-Hub 교과 단계별 교과 데이터 (#71855)</strong></td>
-              <td>NIA AI-Hub 공식 데이터<br/>(<code>aihub_71855.py</code>)</td>
-              <td>성취기준·본문·삽화 캡션·QA를 단일 의미 단위로 정규화. <strong>실제 예시:</strong> <code>[2수03-01]</code> 모형시계 삽화 캡션 + “긴바늘 12→4 몇 분?” QA를 발문·활동 생성 근거로 공급.</td>
-            </tr>
-            <tr>
-              <td><strong>2022 개정 교육과정 및 국정 교과서</strong></td>
-              <td>교육부 고시 제2022-33호<br/>도덕3 교과서 · 통합·사회 PDF</td>
-              <td>전 교과 성취기준과 교과서 본문을 <code>pdftotext</code>로 정제 추출. <strong>실제 예시:</strong> <code>도덕3_7_1_교과서.pdf</code> “생명을 소중히 여기는 우리” 단원 원문을 자연어 질의에 자동 매핑.</td>
-            </tr>
-            <tr>
-              <td><strong>초등 교육론 원전 &amp; 교사용 지도서</strong></td>
-              <td>『초등수학교육론』 PDF<br/>도덕 지도서 · 통합 70문항</td>
-              <td>원전 992구간에서 목차·OCR 노이즈 제거 후 핵심 이론·오개념·지도 유의점 추출. <strong>실제 예시:</strong> <code>구체적 조작기·EIS</code> 원리와 <code>도덕3 지도서</code> 단원 취지를 수업자 의도·유의점에 반영.</td>
-            </tr>
-            <tr>
-              <td><strong>공개 한국어 교과 QA 코퍼스</strong></td>
-              <td>HuggingFace <code>orca-math-ko</code><br/><code>HAERAE-HUB/KMMLU</code></td>
-              <td>Datasets API로 초등 서술형 풀이 및 과학·사회·교육학·윤리 QA를 균형 수집. <strong>실제 예시:</strong> 다교과 핵심 개념 QA로 활동 2·3 탐구 문제와 짝 미션 문항 다양성 확보.</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <!-- Visual Gallery of Real Ingested Primary Sources -->
-        <div class="grid-4">
-          <div class="thumb-card">
-            <img src="{img_textbook_moral}" class="thumb-img" style="width:52px;height:68px;" alt="도덕3 교과서 원천" />
-            <div>
-              <div style="font-size:11.5px;font-weight:800;color:var(--ink);">도덕 3-2 국정 교과서</div>
-              <div style="font-size:10.8px;color:var(--ink-2);line-height:1.35;">7단원 「생명을 소중히 여기는 우리」 실제 PDF 적재</div>
-            </div>
-          </div>
-          <div class="thumb-card">
-            <img src="{img_mathed_p1}" class="thumb-img" style="width:52px;height:68px;" alt="초등수학교육론 원전" />
-            <div>
-              <div style="font-size:11.5px;font-weight:800;color:var(--ink);">2022 초등수학교육론</div>
-              <div style="font-size:10.8px;color:var(--ink-2);line-height:1.35;">김진호 외 원전 PDF 1~320p 핵심 이론 균형 추출</div>
-            </div>
-          </div>
-          <div class="thumb-card">
-            <img src="{logo_aihub}" style="width:64px;height:auto;flex-shrink:0;" alt="AI-Hub 로고" />
-            <div>
-              <div style="font-size:11.5px;font-weight:800;color:var(--ink);">AI-Hub #71855</div>
-              <div style="font-size:10.8px;color:var(--ink-2);line-height:1.35;">성취기준+텍스트+삽화캡션+QA 멀티모달 정규화</div>
-            </div>
-          </div>
-          <div class="thumb-card">
-            <img src="{logo_hf}" style="width:42px;height:42px;flex-shrink:0;" alt="HuggingFace 로고" />
-            <div>
-              <div style="font-size:11.5px;font-weight:800;color:var(--ink);">HF OpenMath &amp; KMMLU</div>
-              <div style="font-size:10.8px;color:var(--ink-2);line-height:1.35;">초등 서술형 수학 + 과학·사회·교육학 QA 보강</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 6: ENGINEERING EDA WITH CONCRETE DISCOVERED SAMPLES -->
-    <section class="slide" data-title="5. 데이터 엔지니어링 EDA 분석">
-      <div class="slide-top"><span class="slide-idx">06 / 13</span></div>
-      <h2 class="s-title">원천 데이터 엔지니어링 EDA: 실제 발견 사례와 정량 진단</h2>
-      <p class="s-sub">실제 추출 원문을 진단해 노이즈 필터링, 교과 간 중첩 차단, 청크 길이 설계로 직접 연결했습니다.</p>
-      <div class="content">
-        <div class="fig-frame">
-          <img src="{fig1}" alt="엔지니어링 EDA 차트" style="max-height:325px;" />
-        </div>
-        <div class="grid-3">
-          <div class="card rose" style="padding:12px 14px;">
-            <span class="card-kicker">① 원천 PDF 노이즈 실례 (51건 제거)</span>
-            <div class="ex-box warn" style="font-size:11.4px;">
-              <strong>제거된 실제 노이즈:</strong> <code>"그림입니다. 원본 그림의 이름: CLP00007..."</code>, <code>"─── 284 제2부 각론 지도서 ───"</code>
-            </div>
-            <p style="font-size:12.5px;">목차 점선·이미지 메타·한글 25자 미만 단문을 정제하고 교과별 균형 샘플링(992→261)을 적용했습니다.</p>
-          </div>
-          <div class="card indigo" style="padding:12px 14px;">
-            <span class="card-kicker indigo">② Base 임베딩 교과 중첩 실례 (0.80~0.93)</span>
-            <div class="ex-box" style="font-size:11.4px;">
-              <strong>실측 중첩:</strong> <code>사회↔공통 0.93</code>, <code>과학↔공통 0.91</code>, <code>수학↔통합 0.87</code> → 타 교과 청크 혼입 유발
-            </div>
-            <p style="font-size:12.5px;">사전학습 임베딩만으로는 교과 경계가 뭉개지므로 Subject Gate + Hard-Negative LoRA가 필수임을 확인했습니다.</p>
-          </div>
-          <div class="card emerald" style="padding:12px 14px;">
-            <span class="card-kicker emerald">③ 512-Token 청크 윈도우 실례</span>
-            <div class="ex-box ok" style="font-size:11.4px;">
-              <strong>실제 청크:</strong> 도덕3 지도서 1단원 취지 문단(<code>312자</code>)이 <code>max 420 / overlap 60</code> 안에 문장 절단 없이 보존
-            </div>
-            <p style="font-size:12.5px;">평균 280자 분포로 EmbeddingGemma-2의 512-token 컨텍스트에 최적화된 의미 단위를 확보했습니다.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 7: FEATURE ENGINEERING & MULTIMODAL FLATTENING CONCRETE EXAMPLE -->
-    <section class="slide" data-title="6. Feature Engineering 및 멀티모달 청킹 실례">
-      <div class="slide-top"><span class="slide-idx">07 / 13</span></div>
-      <h2 class="s-title">Feature Engineering: 멀티모달 필드 병합 &amp; Hard Negative 실례</h2>
-      <p class="s-sub">실제 AI-Hub #71855 레코드가 어떻게 단일 임베딩 청크로 평탄화되고, 대조학습(InfoNCE)에 투입되는지 예시로 보여줍니다.</p>
-      <div class="content">
-        <div class="grid-2">
-          <!-- Left: Concrete Multimodal Flattening Visual Example -->
-          <div class="card rose" style="gap:8px;">
-            <span class="card-kicker">1. 실제 AI-Hub #71855 멀티모달 필드 병합 예시</span>
-            <div style="display:flex;gap:10px;align-items:center;">
-              <img src="{img_slide_3d}" class="thumb-img" style="width:128px;height:86px;" alt="모형시계 교과 삽화/교구 예시" />
-              <div class="ex-box" style="flex:1;font-size:11.4px;">
-                <div><strong>성취기준:</strong> <code>[2수03-01]</code> 시계를 보고 몇 시 몇 분 읽기</div>
-                <div><strong>본문:</strong> 긴바늘 큰 눈금 1칸 = 작은 눈금 5칸(5분)</div>
-                <div><strong>이미지 캡션:</strong> <em>“12와 1 사이 5개 눈금이 분할된 아날로그 시계 삽화”</em></div>
-                <div><strong>QA 쌍:</strong> Q. 12→4 이동 시 몇 분? A. 5씩 뛰어 세어 20분</div>
-              </div>
-            </div>
-            <div style="text-align:center;font-family:var(--font-mono);font-size:12px;font-weight:800;color:var(--rose-deep);">
-              ▼ Multimodal Flattening + Metadata Prefix (343 chars) ▼
-            </div>
-            <div class="ex-box dark" style="font-size:11px;">
-              [수학 | AI-Hub 71855 | 시계 보기와 규칙 찾기 | 2학년 | 구체적 조작기 | Enactive-Iconic]<br/>
-              [2수03-01] 모형시계의 긴바늘이 큰 눈금 1칸 움직일 때 5분이 지나간다. 아날로그 모형시계 그림에서 12와 1 사이가 5개의 작은 눈금으로 분할되어... Q: 긴바늘이 12→4 움직이면? A: 20분
-            </div>
-          </div>
-
-          <!-- Right: Concrete Hard Negative Contrastive Triplet Example -->
-          <div class="card indigo" style="gap:8px;">
-            <span class="card-kicker indigo">2. Task Prefix + Hard Negative 대조학습 실제 쌍</span>
-            <div class="ex-box" style="font-size:11.8px;">
-              <div class="ex-head indigo">Query (비대칭 Task Prefix 적용)</div>
-              <code>task: search result | query:</code> “2시 55분을 3시 55분으로 잘못 읽는 시침 경계 오류 지도법”
-            </div>
-            <div class="ex-box ok" style="font-size:11.8px;">
-              <div class="ex-head ok">Positive (+) · 정확히 일치하는 오개념 문서</div>
-              <code>title: none | text:</code> <strong>[guide-clock-misconception-01]</strong> 짧은바늘이 3 근처여도 아직 3을 지나지 않았으므로 2시 영역임을 시침 궤적으로 확인…
-            </div>
-            <div class="ex-box warn" style="font-size:11.8px;">
-              <div class="ex-head warn">Hard Negative (-) · 같은 단원의 다른 오개념 (의도적 난제)</div>
-              <code>title: none | text:</code> <strong>[guide-clock-misconception-02]</strong> 긴바늘이 숫자 4를 가리킬 때 ‘2시 4분’으로 읽는 분 눈금 혼동 오류…
-            </div>
-          </div>
-        </div>
-
-        <div class="formula-box">
-          <div><span class="hl">Hybrid + Subject Gate</span> : S(q, d) = 0.75 · cos(E_LoRA(q), E_LoRA(d)) + 0.25 · TFIDF_char(2..4)(q, d),  d.subject ∈ {{resolved_subject, "공통"}}</div>
-          <div><span class="hl3">InfoNCE Contrastive</span>  : L = -log [ exp(sim(q, d⁺) / τ) / ( exp(sim(q, d⁺) / τ) + Σ exp(sim(q, d⁻_hard) / τ) ) ],  τ = 0.05</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 8: EXPERIMENT 1 - RETRIEVER LORA BEFORE VS AFTER -->
-    <section class="slide" data-title="7. 실험 ①: Retriever LoRA 전 vs 후 정량 비교">
-      <div class="slide-top"><span class="slide-idx">08 / 13</span></div>
-      <h2 class="s-title">Retriever LoRA 파인튜닝 전(Base) vs 후(FT) 정량 실험 결과</h2>
-      <p class="s-sub">동일 261개 균형 실원천 코퍼스에서 Base EmbeddingGemma-2(LoRA 전)와 LoRA FT(LoRA 후)의 성능 변화를 실측했습니다.</p>
-      <div class="content">
-        <div class="fig-frame">
-          <img src="{fig2}" alt="Retriever LoRA 전후 정량 비교 차트" style="max-height:340px;" />
-        </div>
-        <div class="grid-3">
-          <div class="card indigo" style="padding:12px 15px;">
-            <span class="card-kicker indigo">① 순위 정확도 대폭 상승</span>
-            <p><strong>MRR 0.681 → 0.938 (+25.6%p)</strong>, <strong>nDCG@5 0.727 → 0.954 (+22.7%p)</strong>, <strong>Recall@5 0.875 → 1.000</strong>.</p>
-            <div class="ex-box" style="font-size:11.5px;"><strong>의미:</strong> 8개 평가 질의 전원이 Top-5 안에 적중, 대부분 1순위 반환</div>
-          </div>
-          <div class="card rose" style="padding:12px 15px;">
-            <span class="card-kicker">② 경량 LoRA 고속 수렴</span>
-            <p>전체 746.5M 중 <strong>0.28%(2.09M)</strong>만 학습해 10 Epoch 만에 InfoNCE Loss <strong>3.695 → 0.510 (-86.2%)</strong> 수렴.</p>
-            <div class="ex-box" style="font-size:11.5px;"><strong>대상 레이어:</strong> text-backbone 96개 <code>q/k/v/o_proj</code> (8.0MB 어댑터)</div>
-          </div>
-          <div class="card emerald" style="padding:12px 15px;">
-            <span class="card-kicker emerald">③ 정례·오개념 분리 마진 4.10×</span>
-            <p>Hard-Negative 유사도를 <strong>0.701 → 0.166</strong>으로 억제해 분리 마진 Δ가 <strong>0.076 → 0.310</strong>으로 4.1배 확대.</p>
-            <div class="ex-box ok" style="font-size:11.5px;"><strong>효과:</strong> 같은 단원의 비슷한 오개념 문서와 정답 문서를 확실히 구분</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 9: EXPERIMENT 2 - PCA + CONCRETE BEFORE/AFTER DOCUMENT EXAMPLES -->
-    <section class="slide" data-title="8. 실험 ②: 임베딩 공간 변화 & 실제 검색 문서 비교">
-      <div class="slide-top"><span class="slide-idx">09 / 13</span></div>
-      <h2 class="s-title">LoRA 전 vs 후 임베딩 공간 변화(2D PCA) 및 실제 검색 문서 비교</h2>
-      <p class="s-sub">벡터 공간 재배치가 실제 교사 질의의 Top-1 검색 문서를 어떻게 바꿨는지 정성 사례와 함께 검증했습니다.</p>
-      <div class="content">
-        <div class="grid-12" style="align-items:stretch;">
-          <div class="fig-frame" style="padding:8px;">
-            <img src="{fig3}" alt="2D PCA LoRA 전후 임베딩 공간 비교" style="max-height:430px;" />
-          </div>
-          <div style="display:flex;flex-direction:column;gap:11px;justify-content:center;">
-            {qual_cards_html}
-            <div class="card indigo" style="padding:11px 14px;">
-              <p style="font-size:12.8px;color:var(--ink);">
-                <strong>결론:</strong> LoRA 전에는 유사 키워드의 일반 교육론·성취기준이 1순위로 오검색되었으나, Hard-Negative LoRA 후 <strong>질의 의도에 정확히 부합하는 발달 원리 및 오개념 교정 문서가 Rank #1로 적중</strong>했습니다.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 10: EXPERIMENT 3 - QWEN3-4B CRITIC METRIC DESIGN, EXAMPLE JSON & LOSS -->
-    <section class="slide" data-title="9. 실험 ③: Qwen3-4B Critic 메트릭 설계 및 학습 검증">
-      <div class="slide-top"><span class="slide-idx">10 / 13</span></div>
-      <h2 class="s-title">Qwen3-4B MLX LoRA Critic: 메트릭 설계 · 실제 채점 예시 · Loss 수렴</h2>
-      <p class="s-sub">4축 루브릭 메트릭을 설계해 MLX LoRA로 학습하고, 실제 결함 초안이 교정·통과되는 과정을 검증했습니다.</p>
-      <div class="content">
-        <div class="formula-box" style="font-size:12.2px;padding:9px 14px;">
-          <div><span class="hl2">4-Axis Metric (1~5점)</span>: <span class="hl">S₁ 성취기준 정합성</span> · <span class="hl">S₂ 발달단계 적합성</span> · <span class="hl">S₃ 표상 전개(EIS)</span> · <span class="hl">S₄ 수업 구성 완결성</span>  |  <span class="hl3">PASS: (ΣSᵢ)/4 ≥ 4.0</span></div>
-        </div>
-        <div class="fig-frame">
-          <img src="{fig4}" alt="Qwen3-4B MLX LoRA Loss 수렴 및 3-Way 품질 비교" style="max-height:295px;" />
-        </div>
-        <div class="grid-2">
-          <div class="card rose" style="padding:11px 14px;gap:6px;">
-            <span class="card-kicker">실제 Critic 채점 예시 · 결함 초안 (Zero-shot, FAIL)</span>
-            <div class="ex-box dark" style="font-size:11px;">
-              {{"scores": {{"S1": 3, "S2": 1, "S3": 1, "S4": 2}}, "overall": 1.75, "passed": false,<br/>
-              &nbsp;"feedback": ["추상 공식 암기 대신 구체 조작·시각 스캐폴딩을 우선 배치하세요."]}}
-            </div>
-          </div>
-          <div class="card emerald" style="padding:11px 14px;gap:6px;">
-            <span class="card-kicker emerald">실제 Critic 채점 예시 · 하네스 교정본 (PASS · Val Loss -64.5%)</span>
-            <div class="ex-box dark" style="font-size:11px;">
-              {{"scores": {{"S1": 5, "S2": 5, "S3": 5, "S4": 5}}, "overall": 5.0, "passed": true,<br/>
-              &nbsp;"feedback": ["성취기준·구체적 조작기·수업 구성 완결성 기준을 모두 충족함."]}}
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 11: E2E DEMO VIDEO WITH REAL DELIVERABLE PREVIEWS -->
-    <section class="slide" data-title="10. E2E 실행 동영상 시연">
-      <div class="slide-top"><span class="slide-idx">11 / 13</span></div>
-      <h2 class="s-title">EVA-Magi 전 교과 E2E 실행 시연 동영상</h2>
-      <p class="s-sub">자연어 입력부터 최종 HOP HWP 수업안과 인터랙티브 수업발표자료 생성까지의 전체 실행 화면입니다.</p>
-      <div class="content">
-        <div class="grid-12">
-          <div class="video-shell" id="video-dropzone">
-            <video id="demo-video" controls playsinline>
-              <source src="demo.mp4" type="video/mp4" />
-            </video>
-            <div class="video-placeholder" id="video-placeholder">
-              <div style="font-size:42px;">🎬</div>
-              <div style="font-size:18px;font-weight:800;">E2E 시연 영상 슬롯 (<code>docs/demo.mp4</code>)</div>
-              <p style="font-size:13px;color:#CBD5E1;max-width:460px;line-height:1.55;">
-                녹화한 영상을 <code>docs/demo.mp4</code>로 저장하면 자동 로드됩니다.<br/>
-                또는 아래 버튼으로 로컬 영상 파일을 선택하거나 드래그&amp;드롭해 바로 재생하세요.
-              </p>
-              <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-                <button class="video-btn" type="button" onclick="document.getElementById('video-picker').click()">📁 녹화 영상 불러오기</button>
-                <a class="video-btn secondary" href="http://127.0.0.1:7860" target="_blank" style="text-decoration:none;display:inline-flex;align-items:center;">라이브 시스템 열기 (:7860)</a>
-              </div>
-              <input type="file" id="video-picker" accept="video/*" style="display:none" onchange="loadLocalVideo(this.files[0])" />
-            </div>
-          </div>
-
-          <div style="display:flex;flex-direction:column;gap:12px;">
-            <div class="card" style="padding:14px 16px;">
-              <span class="card-kicker">60초 E2E 시연 흐름</span>
-              <ul style="font-size:13px;">
-                <li><strong>1단계 [자연어 입력]:</strong> “초3 도덕 생명이 소중한 까닭” 또는 “초2 수학 시계 보기” 자유 입력 → 교육과정 자동 매칭</li>
-                <li><strong>2단계 [멀티 에이전트]:</strong> M6 <code>EmbeddingGemma-2</code> 검색 → <code>DeepSeek 4.1</code> 생성 → <code>Qwen3-4B</code> 5.0 PASS</li>
-                <li><strong>3단계 [산출물 확인]:</strong> 인터랙티브 발표자료 직접 조작 &amp; HOP 양식 수업안 출력</li>
-              </ul>
-            </div>
-            <div class="grid-2" style="gap:10px;">
-              <div class="thumb-card" style="flex-direction:column;align-items:stretch;gap:6px;">
-                <img src="{img_slide_3d}" class="thumb-img" style="width:100%;height:112px;" alt="생성 발표자료 실물" />
-                <div style="font-size:11.5px;font-weight:800;text-align:center;">실제 생성 수업발표자료</div>
-              </div>
-              <div class="thumb-card" style="flex-direction:column;align-items:stretch;gap:6px;">
-                <img src="{img_hwp_body}" class="thumb-img" style="width:100%;height:112px;object-position:top;" alt="생성 HWP 수업안 실물" />
-                <div style="font-size:11.5px;font-weight:800;text-align:center;">실제 생성 HWP 양식 수업안</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 12: LIMITATIONS & IMPACT WITH CONCRETE EXAMPLES -->
-    <section class="slide" data-title="11. 보완할 점 및 기대효과">
-      <div class="slide-top"><span class="slide-idx">12 / 13</span></div>
-      <h2 class="s-title">보완할 점 및 기대효과</h2>
-      <p class="s-sub">현 시점의 구체적 보완 과제와 교육 현장 도입 시 예상되는 실질적 변화입니다.</p>
-      <div class="content">
-        <div class="grid-2">
-          <div class="card rose">
-            <span class="card-kicker">보완할 점</span>
-            <h3>구체적 후속 고도화 과제</h3>
-            <ul>
-              <li><strong>대용량 전 교과 원천 확장:</strong> 현재 261개 균형 코퍼스에서 <code>AIHUB_APIKEY</code> 기반 <strong>AI-Hub #71855 원천 풀셋(87만건)</strong>과 국어·과학·영어 전 학년 국정 교과서·지도서 PDF 추가 적재.</li>
-              <li><strong>현직 교사 평가 기반 Critic 확장:</strong> 현재 12개 정제 루브릭 쌍으로 학습된 MLX Critic을 현직 교사 검수 200+쌍(다교과 세안/약안)으로 확장해 세부 피드백 정밀도 고도화.</li>
-              <li><strong>HOP 기반 커스텀 서식 자동 인식:</strong> 학교별 HWP 템플릿(글꼴·표 여백·결재란)을 자동 파싱해 직접 <code>.hwp/.hwpx</code> 바이너리로 내보내는 기능 고도화.</li>
-            </ul>
-          </div>
-          <div class="card emerald">
-            <span class="card-kicker emerald">기대효과</span>
-            <h3>교육 현장 및 기술적 파급 효과</h3>
-            <ul>
-              <li><strong>교사 수업 준비 시간 혁신:</strong> 기존 2~3시간 걸리던 교육과정 검토·수업안 문서 작성·인터랙티브 슬라이드 제작을 <strong>단일 자연어 입력(~20초)</strong>으로 단축.</li>
-              <li><strong>수업 설계 신뢰도·일관성 확보:</strong> 2022 성취기준·교육론 RAG 근거와 4축 메트릭 하네싱을 통해 환각을 억제하고 학습자 발달단계에 맞는 수업 품질 보장.</li>
-              <li><strong>개인정보 안전한 온프레미스 AI:</strong> 외부 대형 GPU 서버 없이 학교 내 Apple Silicon 로컬 머신과 경량 LoRA(8MB/28MB)만으로 운영 가능한 지속 가능 에듀테크 모델 실증.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 13: REFERENCES (AI / ML ONLY WITH APPLIED ROLE) -->
-    <section class="slide" data-title="12. 참고문헌 (AI/ML)">
-      <div class="slide-top"><span class="slide-idx">13 / 13</span></div>
-      <h2 class="s-title">참고문헌 (AI · Machine Learning Literature)</h2>
-      <p class="s-sub">EVA-Magi의 각 ML/LLM 모듈 설계에 직접 적용된 핵심 AI·기계학습 문헌입니다.</p>
-      <div class="content">
-        <ul class="ref-list">
-          <li><span><strong>[1] Lewis et al. (2020).</strong> <em>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.</em> NeurIPS 2020.</span><span class="ref-use">근거 기반 RAG 파이프라인</span></li>
-          <li><span><strong>[2] Karpukhin et al. (2020).</strong> <em>Dense Passage Retrieval for Open-Domain Question Answering.</em> EMNLP 2020.</span><span class="ref-use">Bi-Encoder Dense 검색</span></li>
-          <li><span><strong>[3] Oord, Li, &amp; Vinyals (2018).</strong> <em>Representation Learning with Contrastive Predictive Coding (InfoNCE).</em> arXiv:1807.03748.</span><span class="ref-use">Retriever 대조학습 손실함수</span></li>
-          <li><span><strong>[4] Xiong et al. (2021).</strong> <em>Approximate Nearest Neighbor Negative Contrastive Learning (ANCE).</em> ICLR 2021.</span><span class="ref-use">동일 단원 Hard Negative Mining</span></li>
-          <li><span><strong>[5] Hu et al. (2022).</strong> <em>LoRA: Low-Rank Adaptation of Large Language Models.</em> ICLR 2022.</span><span class="ref-use">EmbeddingGemma-2 0.28% LoRA</span></li>
-          <li><span><strong>[6] Dettmers et al. (2023).</strong> <em>QLoRA: Efficient Finetuning of Quantized LLMs.</em> NeurIPS 2023.</span><span class="ref-use">Qwen3-4B 4-bit 경량 파인튜닝</span></li>
-          <li><span><strong>[7] Madaan et al. (2023).</strong> <em>Self-Refine: Iterative Refinement with Self-Feedback.</em> NeurIPS 2023.</span><span class="ref-use">Critic 기반 반복 교정 하네스</span></li>
-          <li><span><strong>[8] Qwen Team, DeepSeek-AI, &amp; Google DeepMind (2025).</strong> <em>Qwen3 / DeepSeek / EmbeddingGemma &amp; Apple MLX Framework.</em></span><span class="ref-use">로컬 M6 · OpenCode Go 백본</span></li>
-        </ul>
-      </div>
-    </section>
-
+    <div id="progress" style="width: {init_pct}%"></div>
+{slides_html}
     <nav class="nav-bar">
       <button type="button" onclick="prevSlide()">◀ 이전</button>
-      <span id="counter">1 / 13</span>
+      <span id="counter">1 / {total_slides}</span>
       <button type="button" onclick="nextSlide()">다음 ▶</button>
       <button type="button" onclick="toggleToc()">📋 목차</button>
       <button type="button" onclick="toggleFs()">⛶ 전체화면</button>
@@ -1060,8 +1270,8 @@ def build_presentation() -> Path:
     <div id="toc-modal" onclick="if(event.target===this) toggleToc()">
       <div class="toc-box">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h3 style="font-size:20px;font-weight:800;">EVA-Magi 발표자료 목차 (13 Slides)</h3>
-          <button type="button" class="video-btn" style="padding:6px 14px;font-size:13px;" onclick="toggleToc()">닫기</button>
+          <h3 style="font-size:22px;font-weight:850;">EVA-Magi 발표자료 목차 ({total_slides} Slides)</h3>
+          <button type="button" class="video-btn" style="padding:7px 16px;font-size:14px;" onclick="toggleToc()">닫기</button>
         </div>
         <div class="toc-grid" id="toc-grid"></div>
       </div>
@@ -1097,13 +1307,12 @@ def build_presentation() -> Path:
       slides.forEach((s, i) => {{
         const div = document.createElement("div");
         div.className = "toc-item" + (i === idx ? " cur" : "");
-        div.innerHTML = `<div style="font-family:var(--font-mono);font-size:11px;color:#BE185D;font-weight:700;">SLIDE ${{String(i + 1).padStart(2, "0")}}</div><div style="font-size:14px;font-weight:700;margin-top:4px;">${{s.dataset.title || ""}}</div>`;
+        div.innerHTML = `<div style="font-family:var(--font-mono);font-size:12px;color:#BE185D;font-weight:700;">SLIDE ${{String(i + 1).padStart(2, "0")}}</div><div style="font-size:14.5px;font-weight:700;margin-top:3px;">${{s.dataset.title || ""}}</div>`;
         div.onclick = () => {{ idx = i; renderSlide(); toggleToc(); }};
         grid.appendChild(div);
       }});
     }}
 
-    // ── Manim / KGW Paper-Style Architecture Focus Controller (Slide 4) ──
     function setArchFocus(mode, btn) {{
       document.querySelectorAll(".b1b-btn").forEach((b) => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
@@ -1113,7 +1322,6 @@ def build_presentation() -> Path:
       }});
     }}
 
-    // Video loader
     const vid = document.getElementById("demo-video");
     const ph = document.getElementById("video-placeholder");
     vid.addEventListener("loadeddata", () => {{ vid.style.display = "block"; ph.style.display = "none"; }});
@@ -1126,10 +1334,10 @@ def build_presentation() -> Path:
     }}
     const dz = document.getElementById("video-dropzone");
     dz.addEventListener("dragover", (e) => {{ e.preventDefault(); dz.style.borderColor = "#635BFF"; }});
-    dz.addEventListener("dragleave", () => {{ dz.style.borderColor = "rgba(229, 110, 148, 0.55)"; }});
+    dz.addEventListener("dragleave", () => {{ dz.style.borderColor = "rgba(229, 110, 148, 0.58)"; }});
     dz.addEventListener("drop", (e) => {{
       e.preventDefault();
-      dz.style.borderColor = "rgba(229, 110, 148, 0.55)";
+      dz.style.borderColor = "rgba(229, 110, 148, 0.58)";
       if (e.dataTransfer.files && e.dataTransfer.files[0]) loadLocalVideo(e.dataTransfer.files[0]);
     }});
 
@@ -1145,7 +1353,7 @@ def build_presentation() -> Path:
 </html>
 """
     OUT_HTML.write_text(doc_html, encoding="utf-8")
-    print(f"Built EVA-Magi visual-example deck: {OUT_HTML} ({OUT_HTML.stat().st_size // 1024} KB)")
+    print(f"Built EVA-Magi large-type {total_slides}-slide deck: {OUT_HTML} ({OUT_HTML.stat().st_size // 1024} KB)")
     return OUT_HTML
 
 
